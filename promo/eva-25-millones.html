@@ -258,7 +258,7 @@ const ESC = ['gancho', 'contador', 'donde', 'nadie', 'fugas', 'eva', 'cierre'];
 const ini = {}; ESC.forEach((e) => { ini[e] = F.find((f) => f.escena === e).ini - .3; });
 ESC.forEach((e, k) => show($('#e-' + e), Math.max(0, ini[e]), k + 1 < ESC.length ? ini[ESC[k + 1]] : D / 1000 - 1.6));
 const idx = (e) => F.findIndex((f) => f.escena === e);
-{ const i = idx('gancho'); pop($('#g1'), tw(i, 'millones') - .3); pop($('#gx'), tw(i, 'al') - .1); pop($('#g2'), tw(i, 'mes') + .3); }
+{ const i = idx('gancho'); pop($('#g1'), ini.gancho + .35); pop($('#gx'), tw(i, 'millones')); pop($('#g2'), tw(i, 'al')); }
 // contador: de 0 a 26.000.000 con pasos cada vez más lentos
 { const i = idx('contador'), cnt = $('#cnt'), t0 = ini.contador + .4, t1 = tw(i, '$25') + .1, N = 28;
   for (let k = 0; k <= N; k++) {

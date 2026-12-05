@@ -914,6 +914,17 @@ function agentesConMeta(){
  return base.filter(a=>METAS_MES.some(n=>sameAgent(n,a.nombre)));
 }
 function metaAgente(){ if(ROLE!=='director') return ME; if(META_AG) return META_AG; const l=agentesConMeta(); return (l[0]&&l[0].nombre)||(AGENTES[0]&&AGENTES[0].nombre)||''; }
+// FTD del mes desde Nexus: SOLO IQ Option (los de Exnova no suman a la meta). Tabla nexus_cuentas (sync cada 10 min).
+let NX_IQ=null; // [{agente,ftd_at}]
+async function loadFtdIq(){
+ const desde=mesActual()+'-01T05:00:00Z'; // inicio del mes en hora Colombia
+ try{const r=await fetch(SUPABASE_URL+'/rest/v1/nexus_cuentas?broker=eq.IQOPTION&ftd_at=gte.'+encodeURIComponent(desde)+'&select=agente,ftd_at&limit=20000',{headers:HDRS});const j=await r.json();NX_IQ=Array.isArray(j)?j:[];}catch(e){if(!NX_IQ)NX_IQ=[];}
+}
+function ftdIqDias(ag){const m={};(NX_IQ||[]).filter(x=>sameAgent(x.agente,ag)).forEach(x=>{const f=fechaBog(x.ftd_at);m[f]=(m[f]||0)+1;});return m;}
+function ftdIqTotal(ag){return (NX_IQ||[]).filter(x=>sameAgent(x.agente,ag)).length;}
+// facturación del Google Sheet: algunos nombres en la hoja difieren del de la plataforma
+const VENTAS_ALIAS={'maria jose guzman':'Maria Jose Rivera','keiner suarez':'Keiner Santiago Suárez','juliana facundo':'Keren Juliana Facundo Legendary'};
+function ventaDe(ag){const L=Array.isArray(VENTAS)?VENTAS:[];return L.find(v=>sameAgent(v.name,ag))||L.find(v=>{const a=VENTAS_ALIAS[norm(v.name)];return a&&sameAgent(a,ag);})||null;}
 async function loadMeta(){
  const ag=metaAgente(); const mes=mesActual();
  try{
@@ -1340,13 +1351,13 @@ async function startApp(){
  showView('meta');
  await loadAgentes().catch(()=>{});
  await loadMetasMes().catch(()=>{});
- Promise.all([loadMeta().catch(()=>{}),loadAportes().catch(()=>{}),loadLeadsDetalle().catch(()=>{}),loadVentas().catch(()=>{}),loadPosibles().catch(()=>{}),loadPanel().catch(()=>{})]).then(()=>{renderMeta();procesarPendientesVencidos().catch(()=>{});renderMetaBanner();});
+ Promise.all([loadMeta().catch(()=>{}),loadFtdIq().catch(()=>{}),loadAportes().catch(()=>{}),loadLeadsDetalle().catch(()=>{}),loadVentas().catch(()=>{}),loadPosibles().catch(()=>{}),loadPanel().catch(()=>{})]).then(()=>{renderMeta();procesarPendientesVencidos().catch(()=>{});renderMetaBanner();});
  await loadMetricas().catch(()=>{METRICAS=[];});renderMeta();
  loadMeta24k().then(()=>{renderMetaBanner();if(PAGE==='meta24k')renderMeta24k();}).catch(()=>{});
  showAvisoDiario().catch(()=>{});
  // refresco de Mi Meta cada 60s: leads nuevos + aportes + facturación del Sheet (sin pisar lo que se esté escribiendo)
- setInterval(async()=>{if(PAGE==='meta'){const ae=document.activeElement;const editing=ae&&(['mMetaFtd','mMetaDia','mMetaFact','posNombre','lbusca'].includes(ae.id)||(ae.classList&&(ae.classList.contains('obsin')||ae.classList.contains('regidin')||ae.classList.contains('posnota')||ae.classList.contains('posregid')||ae.classList.contains('posftdhora'))));if(editing)return;await Promise.all([loadMetricas().catch(()=>{}),loadAportes().catch(()=>{}),loadLeadsDetalle().catch(()=>{}),loadVentas().catch(()=>{}),loadMetasMes().catch(()=>{}),loadPosibles().catch(()=>{}),loadPanel().catch(()=>{})]);renderMeta();procesarPendientesVencidos().catch(()=>{});}
-  await loadMeta24k().catch(()=>{}); renderMetaBanner(); if(PAGE==='meta24k') renderMeta24k();
+ setInterval(async()=>{if(PAGE==='meta'){const ae=document.activeElement;const editing=ae&&(['mMetaFtd','mMetaDia','mMetaFact','posNombre','lbusca'].includes(ae.id)||(ae.classList&&(ae.classList.contains('obsin')||ae.classList.contains('regidin')||ae.classList.contains('posnota')||ae.classList.contains('posregid')||ae.classList.contains('posftdhora'))));if(editing)return;await Promise.all([loadMetricas().catch(()=>{}),loadFtdIq().catch(()=>{}),loadAportes().catch(()=>{}),loadLeadsDetalle().catch(()=>{}),loadVentas().catch(()=>{}),loadMetasMes().catch(()=>{}),loadPosibles().catch(()=>{}),loadPanel().catch(()=>{})]);renderMeta();procesarPendientesVencidos().catch(()=>{});}
+  await Promise.all([loadMeta24k().catch(()=>{}),loadFtdIq().catch(()=>{})]); renderMetaBanner(); if(PAGE==='meta24k') renderMeta24k();
   if(PAGE==='nexus'){await loadNexus().catch(()=>{});renderNexus();}
   if(PAGE==='nexuscli'&&document.activeElement&&document.activeElement.id!=='ncBusca'){await loadNexusClientes().catch(()=>{});renderNexusClientes();}},60000);
 }
@@ -1394,8 +1405,8 @@ function metaTotales(){
 }
 function bannerMetaPersonal(){
  const m=META_ROW||{};
- const ftdAcum=(APORTES||[]).reduce((s,a)=>s+(+a.ftd||0),0);
- const vrow=(Array.isArray(VENTAS)?VENTAS:[]).find(v=>sameAgent(v.name,ME));
+ const ftdAcum=ftdIqTotal(ME);
+ const vrow=ventaDe(ME);
  const factAcum=vrow?(+vrow.total||0):0;
  const metaFtd=+m.meta_ftd||0, metaFact=+m.meta_fact_usd||0;
  const pF=metaFtd?Math.min(100,ftdAcum/metaFtd*100):0, pV=metaFact?Math.min(100,factAcum/metaFact*100):0;
@@ -1413,7 +1424,7 @@ function bannerMetaPersonal(){
    <div class="mpb-dias">Quedan <b>${dRest}</b> días del mes</div></div>
   <div class="mpb-grid">
    ${fila('🚀','FTD del mes',ftdAcum,metaFtd||'—',pF,pFr,fFtd,fFtd+' FTD','linear-gradient(90deg,#7c3aed,#2fd18d)',!metaFtd)}
-   ${fila('💰','Facturación del mes',money(factAcum)||'$0',metaFact?money(metaFact):'—',pV,pVr,fFact,money(fFact),'linear-gradient(90deg,#f5c518,#2fd18d)',!metaFact)}
+   ${fila('💰','Facturación del mes',factAcum?money(factAcum):'$0',metaFact?money(metaFact):'—',pV,pVr,fFact,money(fFact),'linear-gradient(90deg,#f5c518,#2fd18d)',!metaFact)}
   </div>
  </div>`;
 }
@@ -1551,15 +1562,16 @@ function renderMeta(){
  const el=$('viewMeta'); if(!el) return;
  const ag=metaAgente();
  const m=META_ROW||{meta_ftd:0,meta_diaria_ftd:0,meta_fact_usd:0};
- const ftdAcum=APORTES.reduce((s,a)=>s+(+a.ftd||0),0);
- const vrow=(Array.isArray(VENTAS)?VENTAS:[]).find(v=>sameAgent(v.name,ag));
+ const ftdAcum=ftdIqTotal(ag); // FTD de IQ Option en Nexus (Exnova no suma)
+ const vrow=ventaDe(ag);
  const factAcum=vrow?(+vrow.total||0):0; // facturación directa del Google Sheet
  const metaFtd=+m.meta_ftd||0, metaDia=+m.meta_diaria_ftd||0, metaFact=+m.meta_fact_usd||0;
  const faltaFtd=Math.max(0,metaFtd-ftdAcum), faltaFact=Math.max(0,metaFact-factAcum);
  const pctFtd=metaFtd?ftdAcum/metaFtd*100:0, pctFact=metaFact?factAcum/metaFact*100:0;
  const dRest=diasRestantes();
  const ritmo=faltaFtd>0?(faltaFtd/dRest):0;
- const apById={}; APORTES.forEach(a=>apById[a.fecha]=a);
+ const apById={}; APORTES.forEach(a=>apById[a.fecha]=Object.assign({},a,{ftd:0}));
+ {const d=ftdIqDias(ag);Object.keys(d).forEach(f=>{apById[f]=Object.assign({fecha:f,fact_usd:0},apById[f]||{},{ftd:d[f]});});}
  // leads del agente por día
  const porDia={}; METRICAS.filter(x=>sameAgent(x.agente,ag)).forEach(x=>{porDia[x.fecha]=porDia[x.fecha]||{leads:0,registros:0,ftd:0};porDia[x.fecha].leads+=(+x.leads||0);porDia[x.fecha].registros+=(+x.registros||0);porDia[x.fecha].ftd+=(+x.ftd||0);});
  const diasLeads=Object.keys(porDia).sort().reverse();
@@ -1934,8 +1946,8 @@ function renderPanel(){
  const set={}; agentesConMeta().forEach(a=>set[a.nombre]=1); Object.keys(EQUIPO_FTD).forEach(n=>set[n]=1);
  const lista=[]; const ext=[];
  Object.keys(set).filter(n=>n && !excluido(n) && n!=='sin asignar').forEach(n=>{
-   const m=EQUIPO_METAS[n]||{}; const ftd=EQUIPO_FTD[n]||0;
-   const vrow=(Array.isArray(VENTAS)?VENTAS:[]).find(v=>sameAgent(v.name,n));
+   const m=EQUIPO_METAS[n]||{}; const ftd=NX_IQ?ftdIqTotal(n):(EQUIPO_FTD[n]||0);
+   const vrow=ventaDe(n);
    const fact=vrow?(+vrow.total||0):0;
    const row={n,ftd,metaFtd:+m.meta_ftd||0,fact,metaFact:+m.meta_fact_usd||0};
    if(esExtension(n)) ext.push(row); else lista.push(row);   // la extensión va en su propio cuadro, aparte del total

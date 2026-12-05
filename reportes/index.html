@@ -414,6 +414,17 @@ input[type=date].minp::-webkit-calendar-picker-indicator{filter:invert(.8);curso
 .mlb-sub{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px;font-size:12.5px;color:var(--mut);flex-wrap:wrap}
 .mlb-sub b{color:#eceaf6}
 .mlb-pct{font-family:'Space Grotesk',sans-serif;font-weight:800;color:#2fd18d}
+.mpbanner{padding:22px 24px}
+.mpb-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.mpb-ttl{font-size:22px}
+.mpb-dias{font-size:13px;color:var(--mut)}.mpb-dias b{color:#eceaf6}
+.mpb-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.mpb-lbl{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:14px;color:#eceaf6}
+.mpb-row .mlb-goal{font-size:24px}
+.mpb-de{font-size:15px;color:var(--mut);font-weight:700}
+.mpb-bar{height:24px;border-radius:13px}
+.mpb-row .mlb-pct{font-size:16px}
+@media(max-width:760px){.mpb-grid{grid-template-columns:1fr;gap:16px}.mpb-ttl{font-size:18px}}
 .m24-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line)}
 .m24-row:last-child{border-bottom:0}
 .m24-rank{width:24px;text-align:center;font-family:'Space Grotesk',sans-serif;font-weight:800;color:var(--mut)}
@@ -1329,7 +1340,7 @@ async function startApp(){
  showView('meta');
  await loadAgentes().catch(()=>{});
  await loadMetasMes().catch(()=>{});
- Promise.all([loadMeta().catch(()=>{}),loadAportes().catch(()=>{}),loadLeadsDetalle().catch(()=>{}),loadVentas().catch(()=>{}),loadPosibles().catch(()=>{}),loadPanel().catch(()=>{})]).then(()=>{renderMeta();procesarPendientesVencidos().catch(()=>{});});
+ Promise.all([loadMeta().catch(()=>{}),loadAportes().catch(()=>{}),loadLeadsDetalle().catch(()=>{}),loadVentas().catch(()=>{}),loadPosibles().catch(()=>{}),loadPanel().catch(()=>{})]).then(()=>{renderMeta();procesarPendientesVencidos().catch(()=>{});renderMetaBanner();});
  await loadMetricas().catch(()=>{METRICAS=[];});renderMeta();
  loadMeta24k().then(()=>{renderMetaBanner();if(PAGE==='meta24k')renderMeta24k();}).catch(()=>{});
  showAvisoDiario().catch(()=>{});
@@ -1381,8 +1392,35 @@ function metaTotales(){
  const pct=META_LEGENDARY>0?(total/META_LEGENDARY*100):0;
  return {total,pct:Math.max(0,Math.min(100,pct)),meta:META_LEGENDARY,falta:Math.max(0,META_LEGENDARY-total)};
 }
+function bannerMetaPersonal(){
+ const m=META_ROW||{};
+ const ftdAcum=(APORTES||[]).reduce((s,a)=>s+(+a.ftd||0),0);
+ const vrow=(Array.isArray(VENTAS)?VENTAS:[]).find(v=>sameAgent(v.name,ME));
+ const factAcum=vrow?(+vrow.total||0):0;
+ const metaFtd=+m.meta_ftd||0, metaFact=+m.meta_fact_usd||0;
+ const pF=metaFtd?Math.min(100,ftdAcum/metaFtd*100):0, pV=metaFact?Math.min(100,factAcum/metaFact*100):0;
+ const pFr=metaFtd?ftdAcum/metaFtd*100:0, pVr=metaFact?factAcum/metaFact*100:0;
+ const nombre=esc((ME||'').split(' ')[0]||'');
+ const dRest=diasRestantes();
+ const fila=(ic,lbl,val,meta,p,pr,faltaN,falta,grad,sinMeta)=>`<div class="mpb-row">
+   <div class="mlb-top"><div class="mpb-lbl">${ic} ${lbl}</div><div class="mlb-goal">${val} <span class="mpb-de">/ ${meta}</span></div></div>
+   <div class="mlb-bar mpb-bar"><div class="mlb-fill" style="width:${p}%;background:${grad}"></div></div>
+   <div class="mlb-sub"><span>${sinMeta?'Aún no tienes meta definida':(faltaN>0?'Te faltan <b>'+falta+'</b>':'<b>¡Meta cumplida! 🎉</b>')}</span><span class="mlb-pct">${pr.toFixed(1)}%</span></div>
+  </div>`;
+ const fFtd=Math.max(0,metaFtd-ftdAcum), fFact=Math.max(0,metaFact-factAcum);
+ return `<div class="mlbanner mpbanner">
+  <div class="mpb-head"><div class="mlb-ttl mpb-ttl"><span class="crown">🎯</span> ASÍ VAS DE TU META${nombre?', '+nombre.toUpperCase():''}</div>
+   <div class="mpb-dias">Quedan <b>${dRest}</b> días del mes</div></div>
+  <div class="mpb-grid">
+   ${fila('🚀','FTD del mes',ftdAcum,metaFtd||'—',pF,pFr,fFtd,fFtd+' FTD','linear-gradient(90deg,#7c3aed,#2fd18d)',!metaFtd)}
+   ${fila('💰','Facturación del mes',money(factAcum)||'$0',metaFact?money(metaFact):'—',pV,pVr,fFact,money(fFact),'linear-gradient(90deg,#f5c518,#2fd18d)',!metaFact)}
+  </div>
+ </div>`;
+}
 function renderMetaBanner(){
  const el=$('metaBanner'); if(!el) return;
+ // agentes: su meta personal es lo primero que ven; la META LEGENDARY solo dentro de la vista META 23K
+ if(ROLE!=='director' && PAGE!=='meta24k'){ el.innerHTML=bannerMetaPersonal(); return; }
  const t=metaTotales();
  el.innerHTML=`<div class="mlbanner">
    <div class="mlb-top">
@@ -1416,6 +1454,7 @@ function renderMeta24k(){
 }
 function showView(v){
  PAGE=v;
+ try{renderMetaBanner();}catch(e){}
  document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active',n.dataset.view===v));
  const pv=v==='pventas', ftd=v==='misftd', m24=v==='meta24k', nx=v==='nexus', nc=v==='nexuscli';
  $('viewMeta').classList.toggle('hide',pv||ftd||m24||nx||nc);
@@ -1508,6 +1547,7 @@ function carreraChartSVG(apById, metaFtd, ftdAcum, pctFtd){
  <div class="rc-stat"><div class="rc-lb">Avance hacia tu meta</div><div class="rc-n">${pct}%<span class="rc-ar">↗</span></div><div class="rc-sub">${ftdAcum} de ${metaFtd} FTD este mes</div></div>`;
 }
 function renderMeta(){
+ try{renderMetaBanner();}catch(e){}
  const el=$('viewMeta'); if(!el) return;
  const ag=metaAgente();
  const m=META_ROW||{meta_ftd:0,meta_diaria_ftd:0,meta_fact_usd:0};

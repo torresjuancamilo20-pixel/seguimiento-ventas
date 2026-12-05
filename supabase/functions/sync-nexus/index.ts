@@ -86,7 +86,21 @@ Deno.serve(async (req: Request) => {
     };
 
     const reg: Record<string, number> = {}, ftd: Record<string, number> = {};
-    let cuentas = 0;
+    // Detalle por cuenta (para que cada agente vea sus clientes): FTD desde DETALLE_DESDE + registros de la ventana
+    const DETALLE_DESDE = "2026-07-01";
+    const detalle: Record<string, any> = {};
+    const nowIso = new Date().toISOString();
+    const addDetalle = (r: any) => {
+      const a = r.activity || {}, u = r.user || {};
+      if (!r.id) return;
+      detalle[r.id] = {
+        id: r.id, agente: agente(r.referrer), broker: r.broker?.name || null, cuenta: r.accountId || null, estado: r.status || null,
+        titular: ((u.firstName || "") + " " + (u.lastName || "")).replace(/\s+/g, " ").trim() || null, pais: a.countryCode || null,
+        registrado_at: a.registeredAt || r.declaredAt || null, ftd_at: a.firstDepositAt || null,
+        monto_ftd: a.firstDepositAmount ?? null, depositos_total: a.depositsTotal ?? null, operaciones: a.operationsCount ?? null,
+        primera_operacion_at: a.firstOperationAt || null, ultima_operacion_at: a.lastOperationAt || null, updated_at: nowIso,
+      };
+    };
     // 1) Registros, del más reciente hacia atrás
     for (let p = 0; p < 200; p++) {
       const rows = await page("registeredAt,desc", p);
@@ -96,26 +110,39 @@ Deno.serve(async (req: Request) => {
         const d = dloc(ts);
         if (d < desde) { viejo = true; continue; }
         if (d > hoy) continue;
-        const k = d + "|" + agente(r.referrer); reg[k] = (reg[k] || 0) + 1; cuentas++;
+        const k = d + "|" + agente(r.referrer); reg[k] = (reg[k] || 0) + 1;
+        addDetalle(r);
       }
       if (viejo || rows.length < 100) break;
     }
-    // 2) FTD, por fecha del primer depósito
+    // 2) FTD, por fecha del primer depósito (se recorre hasta DETALLE_DESDE para refrescar depósitos y operaciones)
+    const hastaFtd = desde < DETALLE_DESDE ? desde : DETALLE_DESDE;
     for (let p = 0; p < 200; p++) {
       const rows = await page("firstDepositAt,desc", p);
       let viejo = false;
       for (const r of rows) {
         const ts = r.activity?.firstDepositAt; if (!ts) { viejo = true; continue; }
         const d = dloc(ts);
-        if (d < desde) { viejo = true; continue; }
+        if (d < hastaFtd) { viejo = true; continue; }
         if (d > hoy) continue;
+        addDetalle(r);
+        if (d < desde) continue;
         const k = d + "|" + agente(r.referrer); ftd[k] = (ftd[k] || 0) + 1;
       }
       if (viejo || rows.length < 100) break;
     }
+    const det = Object.values(detalle);
+    for (let i = 0; i < det.length; i += 500) {
+      const { error } = await sb.from("nexus_cuentas").upsert(det.slice(i, i + 500), { onConflict: "id" });
+      if (error) throw new Error("nexus_cuentas: " + error.message);
+    }
+    // Avance del equipo en la liquidación del mes (niveles por FTD)
+    try {
+      const pr = await fetch(`${API}/api/v1/afftrack-settlements/mine/progress`, { headers: H });
+      if (pr.ok) await sb.from("nexus_resumen").upsert({ clave: "equipo_mes", datos: await pr.json(), updated_at: nowIso }, { onConflict: "clave" });
+    } catch (_) {}
 
     // Poner en 0 lo que ya había en la ventana y ahora no aparece; luego guardar los conteos
-    const nowIso = new Date().toISOString();
     const { data: prev } = await sb.from("metricas_diarias").select("fecha,agente").gte("fecha", desde).lte("fecha", hoy).limit(10000);
     const keys = new Set<string>([...Object.keys(reg), ...Object.keys(ftd)]);
     const ups: any[] = [];
@@ -129,7 +156,7 @@ Deno.serve(async (req: Request) => {
     }
     await sb.from("app_config").upsert([{ key: "nexus_last_ok", value: nowIso }, { key: "nexus_last_error", value: "" }], { onConflict: "key" });
     const totReg = Object.values(reg).reduce((a, b) => a + b, 0), totFtd = Object.values(ftd).reduce((a, b) => a + b, 0);
-    return json({ ok: true, desde, hasta: hoy, registros: totReg, ftd: totFtd, filas: guardadas });
+    return json({ ok: true, desde, hasta: hoy, registros: totReg, ftd: totFtd, filas: guardadas, cuentas: det.length });
   } catch (e) {
     const msg = String((e as Error)?.message || e).slice(0, 500);
     await sb.from("app_config").upsert({ key: "nexus_last_error", value: new Date().toISOString() + " " + msg }, { onConflict: "key" });

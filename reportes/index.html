@@ -517,6 +517,7 @@ input[type=date].minp::-webkit-calendar-picker-indicator{filter:invert(.8);curso
    <div class="nav-item" data-view="pventas"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h2l.4 2M7 13h10l3-7H6.4M7 13 5.4 5M7 13l-2 4h12"/><circle cx="9" cy="20" r="1.2"/><circle cx="17" cy="20" r="1.2"/></svg></span> Posibles ventas</div>
    <div class="nav-item" data-view="misftd"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span> Mis FTD's</div>
    <div class="nav-item" data-view="meta24k"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></span> META 23K</div>
+   <div class="nav-item hide" data-view="nexus" id="navNexus"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg></span> Nexus FTD</div>
   </nav>
   <div class="side-foot"><button class="side-btn" id="logoutBtn">↩ Cerrar sesión</button></div>
  </aside>
@@ -538,6 +539,7 @@ input[type=date].minp::-webkit-calendar-picker-indicator{filter:invert(.8);curso
   <div id="viewPV" class="hide"></div>
   <div id="viewFTD" class="hide"></div>
   <div id="viewMeta24k" class="hide"></div>
+  <div id="viewNexus" class="hide"></div>
  </main>
 </div>
 
@@ -1320,6 +1322,7 @@ async function startApp(){
  $('waName').textContent=ME;$('waRole').textContent=ROLE==='director'?'Director':'Agente';
  $('waAv').textContent=initials(ME);$('waAv').classList.toggle('dir',ROLE==='director');
  document.querySelectorAll('.nav-item').forEach(n=>n.onclick=()=>showView(n.dataset.view));
+ {const nn=$('navNexus');if(nn)nn.classList.toggle('hide',ROLE!=='director');}
  showView('meta');
  await loadAgentes().catch(()=>{});
  await loadMetasMes().catch(()=>{});
@@ -1329,7 +1332,8 @@ async function startApp(){
  showAvisoDiario().catch(()=>{});
  // refresco de Mi Meta cada 60s: leads nuevos + aportes + facturación del Sheet (sin pisar lo que se esté escribiendo)
  setInterval(async()=>{if(PAGE==='meta'){const ae=document.activeElement;const editing=ae&&(['mMetaFtd','mMetaDia','mMetaFact','posNombre','lbusca'].includes(ae.id)||(ae.classList&&(ae.classList.contains('obsin')||ae.classList.contains('regidin')||ae.classList.contains('posnota')||ae.classList.contains('posregid')||ae.classList.contains('posftdhora'))));if(editing)return;await Promise.all([loadMetricas().catch(()=>{}),loadAportes().catch(()=>{}),loadLeadsDetalle().catch(()=>{}),loadVentas().catch(()=>{}),loadMetasMes().catch(()=>{}),loadPosibles().catch(()=>{}),loadPanel().catch(()=>{})]);renderMeta();procesarPendientesVencidos().catch(()=>{});}
-  await loadMeta24k().catch(()=>{}); renderMetaBanner(); if(PAGE==='meta24k') renderMeta24k();},60000);
+  await loadMeta24k().catch(()=>{}); renderMetaBanner(); if(PAGE==='meta24k') renderMeta24k();
+  if(PAGE==='nexus'){await loadNexus().catch(()=>{});renderNexus();}},60000);
 }
 async function showAvisoDiario(){
  if(!ME) return;
@@ -1409,12 +1413,18 @@ function renderMeta24k(){
 function showView(v){
  PAGE=v;
  document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active',n.dataset.view===v));
- const pv=v==='pventas', ftd=v==='misftd', m24=v==='meta24k';
- $('viewMeta').classList.toggle('hide',pv||ftd||m24);
+ const pv=v==='pventas', ftd=v==='misftd', m24=v==='meta24k', nx=v==='nexus';
+ $('viewMeta').classList.toggle('hide',pv||ftd||m24||nx);
+ $('viewNexus').classList.toggle('hide',!nx);
  $('viewPV').classList.toggle('hide',!pv);
  $('viewFTD').classList.toggle('hide',!ftd);
  $('viewMeta24k').classList.toggle('hide',!m24);
- if(m24){
+ if(nx){
+   $('eyebrow').textContent='Nexus';
+   $('viewTitle').textContent='Registros y FTD de Nexus';
+   $('viewSub').textContent='Datos de comunidadnexus.com.co cruzados con los leads de la plataforma. Se actualizan solos cada 10 min.';
+   loadNexus().then(renderNexus).catch(()=>{NX_ROWS=[];renderNexus();}); renderNexus();
+ }else if(m24){
    $('eyebrow').textContent='Equipo';
    $('viewTitle').textContent='Meta Legendary · 23K';
    $('viewSub').textContent='Cuánto lleva cada agente y cómo vamos hacia los $23,000 del mes.';
@@ -2153,6 +2163,70 @@ function ftdClientesPanel(agent,perLbl){
    <div class="note" style="margin:12px 0 0">Toca un ítem para marcar el avance de cada cliente: <b>${ITEMS_FTD.join(' · ')}</b>. Se guarda automáticamente.${nExt?` Los marcados como <b>externo</b> vienen del registro del evento y <b>no se suman</b> al conteo de FTD.`:''}</div></div>`;
 }
 function ftdItemFiltro(v){FTD_ITEM_FILTRO=(FTD_ITEM_FILTRO===v?'':v);renderFtds();}
+
+/* ---------- NEXUS (registros y FTD de comunidadnexus.com.co, sincronizados por sync-nexus cada 10 min) ---------- */
+const NX_CPL=7600; // costo por lead en COP
+let NX_ROWS=null, NX_PER='mes', NX_FROM='', NX_TO='', NX_SEL='';
+function nxRango(){
+ const hoy=bogotaHoy(), d=n=>new Date(Date.parse(hoy+'T12:00:00Z')-n*864e5).toISOString().slice(0,10);
+ if(NX_PER==='hoy')return [hoy,hoy];
+ if(NX_PER==='7')return [d(6),hoy];
+ if(NX_PER==='mesant'){const m=new Date(Date.parse(hoy.slice(0,8)+'01T12:00:00Z')-864e5).toISOString().slice(0,10);return [m.slice(0,8)+'01',m];}
+ if(NX_PER==='rango')return [NX_FROM||hoy.slice(0,8)+'01',NX_TO||hoy];
+ if(NX_PER==='todo')return ['2026-07-01',hoy];
+ return [hoy.slice(0,8)+'01',hoy];
+}
+async function loadNexus(){
+ const r=await fetch(SUPABASE_URL+'/rest/v1/metricas_diarias?select=fecha,agente,leads,registros_nexus,ftd_nexus,nexus_at&fecha=gte.2026-07-01&order=fecha.desc&limit=20000',{headers:HDRS});
+ const j=await r.json(); NX_ROWS=Array.isArray(j)?j:[];
+}
+function nxSet(p){NX_PER=p;if(p==='rango'&&!NX_FROM){const h=bogotaHoy();NX_FROM=h.slice(0,8)+'01';NX_TO=h;}renderNexus();}
+function nxSelIdx(i){const x=NX_LIST[i];const a=x?x.a:'';NX_SEL=(NX_SEL===a?'':a);renderNexus();}
+let NX_LIST=[];
+function nxCop(v){return v>0?'$'+Math.round(v).toLocaleString('es-CO'):'<span class=z>—</span>';}
+function nxPct(a,b){return b>0?(Math.round(a/b*1000)/10)+'%':'<span class=z>—</span>';}
+function renderNexus(){
+ const el=$('viewNexus'); if(!el)return;
+ if(NX_ROWS===null){el.innerHTML='<div class="loading">Cargando datos de Nexus…</div>';return;}
+ const [a,b]=nxRango();
+ const rows=NX_ROWS.filter(r=>r.fecha>=a&&r.fecha<=b);
+ const ag={}, dia={};
+ rows.forEach(r=>{const k=r.agente||'';const L=+r.leads||0,R=+r.registros_nexus||0,F=+r.ftd_nexus||0;if(!L&&!R&&!F)return;
+  ag[k]=ag[k]||{a:k,leads:0,reg:0,ftd:0};ag[k].leads+=L;ag[k].reg+=R;ag[k].ftd+=F;
+  if(!NX_SEL||NX_SEL===k){dia[r.fecha]=dia[r.fecha]||{f:r.fecha,leads:0,reg:0,ftd:0};dia[r.fecha].leads+=L;dia[r.fecha].reg+=R;dia[r.fecha].ftd+=F;}});
+ const list=Object.values(ag).sort((x,y)=>y.ftd-x.ftd||y.reg-x.reg||y.leads-x.leads);
+ NX_LIST=list;
+ const tot=list.reduce((s,x)=>({leads:s.leads+x.leads,reg:s.reg+x.reg,ftd:s.ftd+x.ftd}),{leads:0,reg:0,ftd:0});
+ const ult=NX_ROWS.reduce((m,r)=>r.nexus_at&&r.nexus_at>m?r.nexus_at:m,'');
+ const ultTxt=ult?new Date(ult).toLocaleString('es-CO',{timeZone:'America/Bogota',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'sin datos';
+ const cpf=tot.ftd?tot.leads*NX_CPL/tot.ftd:0;
+ const kpis=`<div class="kpis" style="grid-template-columns:repeat(5,1fr)">
+  <div class="kpi"><div class="kpi-top"><div class="kpi-ic ic-blue">${ICONS.tray}</div><div class="kpi-l">Leads plataforma</div></div><div class="kpi-n">${tot.leads.toLocaleString('es-CO')}</div></div>
+  <div class="kpi"><div class="kpi-top"><div class="kpi-ic ic-violet">${ICONS.check}</div><div class="kpi-l">Registros Nexus</div></div><div class="kpi-n">${tot.reg.toLocaleString('es-CO')}</div></div>
+  <div class="kpi"><div class="kpi-top"><div class="kpi-ic ic-green">${ICONS.coins}</div><div class="kpi-l">FTD Nexus</div></div><div class="kpi-n" style="color:#4ade80">${tot.ftd.toLocaleString('es-CO')}</div></div>
+  <div class="kpi"><div class="kpi-top"><div class="kpi-ic ic-gold">${ICONS.target}</div><div class="kpi-l">Lead → FTD</div></div><div class="kpi-n" style="color:#f5c518">${nxPct(tot.ftd,tot.leads)}</div></div>
+  <div class="kpi"><div class="kpi-top"><div class="kpi-ic ic-gold">${ICONS.dollar}</div><div class="kpi-l">Costo por FTD</div></div><div class="kpi-n">${nxCop(cpf)}</div></div>
+ </div>`;
+ const c=(p,t)=>`<div class="chip ${NX_PER===p?'on':''}" onclick="nxSet('${p}')">${t}</div>`;
+ const bar=`<div class="bar">${c('hoy','Hoy')}${c('7','7 días')}${c('mes','Este mes')}${c('mesant','Mes anterior')}${c('todo','Desde julio')}${c('rango','Rango')}
+  ${NX_PER==='rango'?`<input type="date" id="nxFrom" value="${NX_FROM}" min="2026-07-01"><span style="color:var(--mut)">→</span><input type="date" id="nxTo" value="${NX_TO}">`:''}
+  <span class="sp"></span><span style="color:var(--mut);font-size:12px">Última actualización: ${esc(ultTxt)}</span></div>`;
+ const fila=(x,i)=>`<tr class="${NX_SEL===x.a?'me':''}" onclick="nxSelIdx(${i})" style="cursor:pointer"><td class="rk">${i+1}</td><td class="ag">${avatar(x.a)}${esc(x.a)}</td>
+  <td class="b" data-label="Leads">${x.leads}</td><td data-label="Registros">${x.reg}</td><td class="g" data-label="FTD">${x.ftd}</td>
+  <td class="conv" data-label="Lead→Reg">${nxPct(x.reg,x.leads)}</td><td class="conv" data-label="Reg→FTD">${nxPct(x.ftd,x.reg)}</td><td class="conv" data-label="Lead→FTD">${nxPct(x.ftd,x.leads)}</td>
+  <td data-label="Inversión">${nxCop(x.leads*NX_CPL)}</td><td class="b" data-label="Costo/FTD">${x.ftd&&x.leads?nxCop(x.leads*NX_CPL/x.ftd):'<span class=z>—</span>'}</td></tr>`;
+ const head=`<th>#</th><th>Agente</th><th>Leads</th><th>Registros</th><th>FTD</th><th>Lead→Reg</th><th>Reg→FTD</th><th>Lead→FTD</th><th>Inversión</th><th>Costo/FTD</th>`;
+ const foot=`<td></td><td class="lb">Total</td><td>${tot.leads}</td><td>${tot.reg}</td><td class="g">${tot.ftd}</td><td>${nxPct(tot.reg,tot.leads)}</td><td>${nxPct(tot.ftd,tot.reg)}</td><td>${nxPct(tot.ftd,tot.leads)}</td><td>${nxCop(tot.leads*NX_CPL)}</td><td>${nxCop(cpf)}</td>`;
+ const dias=Object.values(dia).sort((x,y)=>y.f.localeCompare(x.f));
+ const tdia=dias.map(d=>`<tr><td class="ag">${fechaCorta(d.f)}</td><td class="b" data-label="Leads">${d.leads}</td><td data-label="Registros">${d.reg}</td><td class="g" data-label="FTD">${d.ftd}</td><td class="conv" data-label="Lead→FTD">${nxPct(d.ftd,d.leads)}</td><td data-label="Costo/FTD">${d.ftd&&d.leads?nxCop(d.leads*NX_CPL/d.ftd):'<span class=z>—</span>'}</td></tr>`).join('');
+ const cpl=NX_CPL.toLocaleString('es-CO');
+ el.innerHTML=kpis+bar+`<div class="panel scroll"><table><thead><tr>${head}</tr></thead><tbody>${list.map(fila).join('')||'<tr><td colspan="10" style="text-align:center;color:var(--mut)">Sin datos en este periodo</td></tr>'}</tbody><tfoot><tr>${foot}</tr></tfoot></table></div>
+  <div class="panel scroll" style="margin-top:14px"><div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:14px 14px 4px"><b style="font-size:15px">Por día · ${NX_SEL?esc(NX_SEL):'todo el equipo'}</b>${NX_SEL?`<button class="icobtn" onclick="NX_SEL='';renderNexus()" style="margin-left:auto">Ver todo el equipo ✕</button>`:'<span style="color:var(--mut);font-size:12px">Toca un agente para ver solo sus días</span>'}</div>
+  <table><thead><tr><th>Fecha</th><th>Leads</th><th>Registros</th><th>FTD</th><th>Lead→FTD</th><th>Costo/FTD</th></tr></thead><tbody>${tdia||'<tr><td colspan="6" style="text-align:center;color:var(--mut)">Sin datos</td></tr>'}</tbody></table></div>
+  <div class="note"><b>Leads</b>: leads de pauta asignados en la plataforma (GHL), a $${cpl} COP cada uno. <b>Registros</b> y <b>FTD</b>: cuentas de broker en Nexus del link de cada agente; registros por fecha de registro y FTD por fecha del primer depósito (hora Colombia). <b>Costo/FTD</b> = Leads × $${cpl} ÷ FTD. Nexus también incluye registros que no vienen de pauta (referidos, orgánicos).</div>`;
+ if($('nxFrom'))$('nxFrom').onchange=e=>{NX_FROM=e.target.value;renderNexus();};
+ if($('nxTo'))$('nxTo').onchange=e=>{NX_TO=e.target.value;renderNexus();};
+}
 
 /* ---------- PRODUCTIVIDAD ---------- */
 function minsSince(iso){return iso?Math.floor((Date.now()-Date.parse(iso))/60000):null;}

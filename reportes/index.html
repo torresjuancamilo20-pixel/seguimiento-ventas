@@ -2239,7 +2239,10 @@ function renderNexus(){
 }
 
 /* ---------- MIS CLIENTES NEXUS (detalle por cuenta: FTD, depósitos y operaciones; tabla nexus_cuentas, sync-nexus cada 10 min) ---------- */
-let NC_ROWS=null, NC_RES=null, NC_PER='mes', NC_EST='', NC_AG='', NC_Q='';
+let NC_ROWS=null, NC_RES=null, NC_PER='mes', NC_EST='', NC_AG='', NC_Q='', NC_BRK='';
+const NC_BROKERS=[['IQOPTION','IQ Option','#38bdf8'],['EXNOVA','Exnova','#f59e0b'],['EXOPTION','ExOption','#a78bfa']];
+function ncBrokerNom(b){const x=NC_BROKERS.find(k=>k[0]===b);return x?x[1]:(b||'—');}
+function ncBrokerCol(b){const x=NC_BROKERS.find(k=>k[0]===b);return x?x[2]:'#94a3b8';}
 async function loadNexusClientes(){
  const sel='select=id,agente,broker,cuenta,estado,titular,registrado_at,ftd_at,monto_ftd,depositos_total,operaciones,ultima_operacion_at,updated_at';
  const base=SUPABASE_URL+'/rest/v1/nexus_cuentas?'+sel+'&order=ftd_at.desc.nullslast,registrado_at.desc&limit=20000';
@@ -2254,7 +2257,7 @@ async function loadNexusClientes(){
   NC_ROWS=j;
  }
 }
-function ncSet(k,v){if(k==='per')NC_PER=v;else if(k==='est')NC_EST=(NC_EST===v?'':v);else if(k==='ag')NC_AG=v;renderNexusClientes();}
+function ncSet(k,v){if(k==='per')NC_PER=v;else if(k==='est')NC_EST=(NC_EST===v?'':v);else if(k==='ag')NC_AG=v;else if(k==='brk')NC_BRK=v;renderNexusClientes();}
 function ncUsd(v){v=+v||0;return v?'$'+(Math.round(v*100)/100).toLocaleString('en-US'):'<span class=z>$0</span>';}
 function ncDias(iso){return iso?Math.floor((Date.now()-Date.parse(iso))/864e5):null;}
 function ncEstado(c){
@@ -2289,6 +2292,8 @@ function renderNexusClientes(){
  let rows=NC_ROWS.filter(c=>{const f=c.ftd_at?fechaBog(c.ftd_at):null, r=c.registrado_at?fechaBog(c.registrado_at):null;
   return (f&&f>=a&&f<=b)||(!f&&r&&r>=a&&r<=b);});
  if(dir&&NC_AG)rows=rows.filter(c=>c.agente===NC_AG);
+ const rowsTodos=rows;
+ if(NC_BRK)rows=rows.filter(c=>c.broker===NC_BRK);
  const ftds=rows.filter(c=>c.ftd_at);
  const cnt={operando:0,inactivo:0,sinop:0,sinftd:0};rows.forEach(c=>cnt[ncEstado(c).k]++);
  const dep=ftds.reduce((s,c)=>s+(+c.depositos_total||0),0), dep1=ftds.reduce((s,c)=>s+(+c.monto_ftd||0),0);
@@ -2314,7 +2319,7 @@ function renderNexusClientes(){
  const body=disp.map((x,i)=>{const e=ncEstado(x);const ud=ncDias(x.ultima_operacion_at);
   return `<tr><td class="rk">${i+1}</td><td class="ag">${avatar(x.titular||'?')}${x.titular?esc(x.titular):'<span style="color:var(--mut)">Sin nombre en Nexus</span>'}</td>
   ${dir&&!NC_AG?`<td data-label="Agente">${esc(x.agente)}</td>`:''}
-  <td data-label="Broker">${esc(x.broker||'')}<div style="color:var(--mut);font-size:11px">${esc(x.cuenta||'')}</div></td>
+  <td data-label="Broker"><span style="color:${ncBrokerCol(x.broker)};font-weight:700">${esc(ncBrokerNom(x.broker))}</span><div style="color:var(--mut);font-size:11px">${esc(x.cuenta||'')}</div></td>
   <td data-label="Registro">${x.registrado_at?fechaCorta(fechaBog(x.registrado_at)):'—'}</td>
   <td data-label="FTD">${x.ftd_at?fechaCorta(fechaBog(x.ftd_at)):'<span class=z>—</span>'}</td>
   <td data-label="1er depósito">${x.ftd_at?ncUsd(x.monto_ftd):'<span class=z>—</span>'}</td>
@@ -2323,7 +2328,19 @@ function renderNexusClientes(){
   <td data-label="Última operación">${x.ultima_operacion_at?(ud===0?'hoy':ud===1?'ayer':'hace '+ud+' días'):'<span class=z>nunca</span>'}</td>
   <td data-label="Estado"><span class="pill" style="background:${e.col}22;color:${e.col}">${e.t}</span></td></tr>`;}).join('');
  const head=`<th>#</th><th>Cliente</th>${dir&&!NC_AG?'<th>Agente</th>':''}<th>Broker / cuenta</th><th>Registro</th><th>FTD</th><th>1er depósito</th><th>Total depositado</th><th>Operaciones</th><th>Última operación</th><th>Estado</th>`;
- el.innerHTML=(dir?ncProgreso():'')+kpis+bar+`<div class="panel scroll"><table><thead><tr>${head}</tr></thead><tbody>${body||`<tr><td colspan="11" style="text-align:center;color:var(--mut)">No hay clientes con ese filtro.</td></tr>`}</tbody></table></div>
+ // resumen separado por broker
+ const brks=[...NC_BROKERS.map(k=>k[0]),...new Set(rowsTodos.map(c=>c.broker).filter(b=>b&&!NC_BROKERS.some(k=>k[0]===b)))];
+ const resB=brks.map(b=>{const rb=rowsTodos.filter(c=>c.broker===b),fb=rb.filter(c=>c.ftd_at);
+  return {b,n:rb.length,ftd:fb.length,dep:fb.reduce((s,c)=>s+(+c.depositos_total||0),0),op:rb.filter(c=>ncEstado(c).k==='operando').length,sinop:rb.filter(c=>ncEstado(c).k==='sinop').length};}).filter(x=>x.n>0);
+ const card=x=>{const on=NC_BRK===x.b;const col=ncBrokerCol(x.b);
+  return `<div class="kpi" onclick="ncSet('brk','${on?'':x.b}')" style="cursor:pointer;border-color:${on?col:'var(--line)'};${on?'box-shadow:0 0 0 1px '+col+' inset;':''}">
+   <div class="kpi-top"><span style="width:10px;height:10px;border-radius:50%;background:${col};display:inline-block"></span><div class="kpi-l" style="color:${on?col:''}">${esc(ncBrokerNom(x.b))}${on?' · filtrando':''}</div></div>
+   <div style="display:flex;gap:16px;align-items:baseline;flex-wrap:wrap"><div><div class="kpi-n" style="color:#4ade80">${x.ftd}</div><div style="color:var(--mut);font-size:11px;margin-top:4px">FTD</div></div>
+   <div><div class="kpi-n" style="font-size:20px">${ncUsd(x.dep)}</div><div style="color:var(--mut);font-size:11px;margin-top:4px">depositado</div></div></div>
+   <div style="color:var(--mut);font-size:11.5px;margin-top:8px">🟢 ${x.op} operando · 🔴 ${x.sinop} sin operar</div></div>`;};
+ const brokerBar=resB.length?`<div class="kpis" style="grid-template-columns:repeat(${Math.min(resB.length,3)},1fr);margin-bottom:14px">${resB.map(card).join('')}</div>`:'';
+ const brkChips=`<div class="bar" style="margin-top:-8px"><div class="chip ${NC_BRK===''?'on':''}" onclick="ncSet('brk','')">Todos los brokers (${rowsTodos.length})</div>${resB.map(x=>`<div class="chip ${NC_BRK===x.b?'on':''}" onclick="ncSet('brk','${x.b}')"><span style="color:${ncBrokerCol(x.b)}">●</span> ${esc(ncBrokerNom(x.b))} (${x.n})</div>`).join('')}</div>`;
+ el.innerHTML=(dir?ncProgreso():'')+brokerBar+kpis+bar+brkChips+`<div class="panel scroll"><table><thead><tr>${head}</tr></thead><tbody>${body||`<tr><td colspan="11" style="text-align:center;color:var(--mut)">No hay clientes con ese filtro.</td></tr>`}</tbody></table></div>
   <div class="note">Datos de las cuentas de broker en Nexus de ${dir?'cada agente':'tus clientes'} (montos en USD), actualizados cada 10 min. El periodo filtra por fecha de FTD (o de registro si aún no deposita). <b>Operando</b>: operó en los últimos 7 días. <b>Inactivo</b>: tiene operaciones pero ninguna en más de 7 días. <b>Sin operar</b>: depositó pero nunca ha operado. <b>Redepositaron</b>: su total depositado es mayor que el primer depósito.</div>`;
  const bx=$('ncBusca'); if(bx){bx.oninput=e=>{NC_Q=e.target.value;const pos=e.target.selectionStart;renderNexusClientes();const nb=$('ncBusca');if(nb){nb.focus();nb.setSelectionRange(pos,pos);}};}
 }

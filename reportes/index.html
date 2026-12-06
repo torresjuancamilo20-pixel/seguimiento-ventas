@@ -2241,7 +2241,11 @@ function nxRango(){
 async function loadNexus(){
  const r=await fetch(SUPABASE_URL+'/rest/v1/metricas_diarias?select=fecha,agente,leads,registros_nexus,ftd_nexus,nexus_at&fecha=gte.2026-07-01&order=fecha.desc&limit=20000',{headers:HDRS});
  const j=await r.json(); NX_ROWS=Array.isArray(j)?j:[];
+ // FTD por broker (IQ Option / Exnova) desde el detalle de cuentas
+ try{const r2=await fetch(SUPABASE_URL+'/rest/v1/nexus_cuentas?select=agente,broker,ftd_at&ftd_at=not.is.null&limit=20000',{headers:HDRS});const j2=await r2.json();
+  NX_BRK={};(Array.isArray(j2)?j2:[]).forEach(c=>{const f=fechaBog(c.ftd_at),k=(c.agente||'')+'|'+f;NX_BRK[k]=NX_BRK[k]||{iq:0,ex:0};if(c.broker==='IQOPTION')NX_BRK[k].iq++;else if(c.broker==='EXNOVA')NX_BRK[k].ex++;});}catch(e){NX_BRK={};}
 }
+let NX_BRK={};
 function nxSet(p){NX_PER=p;if(p==='rango'&&!NX_FROM){const h=bogotaHoy();NX_FROM=h.slice(0,8)+'01';NX_TO=h;}renderNexus();}
 function nxSelIdx(i){const x=NX_LIST[i];const a=x?x.a:'';NX_SEL=(NX_SEL===a?'':a);renderNexus();}
 let NX_LIST=[];
@@ -2254,18 +2258,20 @@ function renderNexus(){
  const rows=NX_ROWS.filter(r=>r.fecha>=a&&r.fecha<=b);
  const ag={}, dia={};
  rows.forEach(r=>{const k=r.agente||'';const L=+r.leads||0,R=+r.registros_nexus||0,F=+r.ftd_nexus||0;if(!L&&!R&&!F)return;
-  ag[k]=ag[k]||{a:k,leads:0,reg:0,ftd:0};ag[k].leads+=L;ag[k].reg+=R;ag[k].ftd+=F;
-  if(!NX_SEL||NX_SEL===k){dia[r.fecha]=dia[r.fecha]||{f:r.fecha,leads:0,reg:0,ftd:0};dia[r.fecha].leads+=L;dia[r.fecha].reg+=R;dia[r.fecha].ftd+=F;}});
+  const B=NX_BRK[k+'|'+r.fecha]||{iq:0,ex:0};
+  ag[k]=ag[k]||{a:k,leads:0,reg:0,ftd:0,iq:0,ex:0};ag[k].leads+=L;ag[k].reg+=R;ag[k].ftd+=F;ag[k].iq+=B.iq;ag[k].ex+=B.ex;
+  if(!NX_SEL||NX_SEL===k){dia[r.fecha]=dia[r.fecha]||{f:r.fecha,leads:0,reg:0,ftd:0,iq:0,ex:0};dia[r.fecha].leads+=L;dia[r.fecha].reg+=R;dia[r.fecha].ftd+=F;dia[r.fecha].iq+=B.iq;dia[r.fecha].ex+=B.ex;}});
  const list=Object.values(ag).sort((x,y)=>y.ftd-x.ftd||y.reg-x.reg||y.leads-x.leads);
  NX_LIST=list;
- const tot=list.reduce((s,x)=>({leads:s.leads+x.leads,reg:s.reg+x.reg,ftd:s.ftd+x.ftd}),{leads:0,reg:0,ftd:0});
+ const tot=list.reduce((s,x)=>({leads:s.leads+x.leads,reg:s.reg+x.reg,ftd:s.ftd+x.ftd,iq:s.iq+x.iq,ex:s.ex+x.ex}),{leads:0,reg:0,ftd:0,iq:0,ex:0});
+ const IQC='#38bdf8', EXC='#f59e0b';
  const ult=NX_ROWS.reduce((m,r)=>r.nexus_at&&r.nexus_at>m?r.nexus_at:m,'');
  const ultTxt=ult?new Date(ult).toLocaleString('es-CO',{timeZone:'America/Bogota',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'sin datos';
  const cpf=tot.ftd?tot.leads*NX_CPL/tot.ftd:0;
  const kpis=`<div class="kpis" style="grid-template-columns:repeat(5,1fr)">
   <div class="kpi"><div class="kpi-top"><div class="kpi-ic ic-blue">${ICONS.tray}</div><div class="kpi-l">Leads plataforma</div></div><div class="kpi-n">${tot.leads.toLocaleString('es-CO')}</div></div>
   <div class="kpi"><div class="kpi-top"><div class="kpi-ic ic-violet">${ICONS.check}</div><div class="kpi-l">Registros Nexus</div></div><div class="kpi-n">${tot.reg.toLocaleString('es-CO')}</div></div>
-  <div class="kpi"><div class="kpi-top"><div class="kpi-ic ic-green">${ICONS.coins}</div><div class="kpi-l">FTD Nexus</div></div><div class="kpi-n" style="color:#4ade80">${tot.ftd.toLocaleString('es-CO')}</div></div>
+  <div class="kpi"><div class="kpi-top"><div class="kpi-ic ic-green">${ICONS.coins}</div><div class="kpi-l">FTD Nexus</div></div><div class="kpi-n" style="color:#4ade80">${tot.ftd.toLocaleString('es-CO')}</div><div style="font-size:12px;margin-top:6px;color:var(--mut)"><b style="color:${IQC}">IQ ${tot.iq}</b> · <b style="color:${EXC}">Exnova ${tot.ex}</b></div></div>
   <div class="kpi"><div class="kpi-top"><div class="kpi-ic ic-gold">${ICONS.target}</div><div class="kpi-l">Lead → FTD</div></div><div class="kpi-n" style="color:#f5c518">${nxPct(tot.ftd,tot.leads)}</div></div>
   <div class="kpi"><div class="kpi-top"><div class="kpi-ic ic-gold">${ICONS.dollar}</div><div class="kpi-l">Costo por FTD</div></div><div class="kpi-n">${nxCop(cpf)}</div></div>
  </div>`;
@@ -2274,17 +2280,17 @@ function renderNexus(){
   ${NX_PER==='rango'?`<input type="date" id="nxFrom" value="${NX_FROM}" min="2026-07-01"><span style="color:var(--mut)">→</span><input type="date" id="nxTo" value="${NX_TO}">`:''}
   <span class="sp"></span><span style="color:var(--mut);font-size:12px">Última actualización: ${esc(ultTxt)}</span></div>`;
  const fila=(x,i)=>`<tr class="${NX_SEL===x.a?'me':''}" onclick="nxSelIdx(${i})" style="cursor:pointer"><td class="rk">${i+1}</td><td class="ag">${avatar(x.a)}${esc(x.a)}</td>
-  <td class="b" data-label="Leads">${x.leads}</td><td data-label="Registros">${x.reg}</td><td class="g" data-label="FTD">${x.ftd}</td>
+  <td class="b" data-label="Leads">${x.leads}</td><td data-label="Registros">${x.reg}</td><td class="g" data-label="FTD">${x.ftd}</td><td data-label="FTD IQ" style="color:${IQC};font-weight:700">${x.iq}</td><td data-label="FTD Exnova" style="color:${EXC};font-weight:700">${x.ex}</td>
   <td class="conv" data-label="Lead→Reg">${nxPct(x.reg,x.leads)}</td><td class="conv" data-label="Reg→FTD">${nxPct(x.ftd,x.reg)}</td><td class="conv" data-label="Lead→FTD">${nxPct(x.ftd,x.leads)}</td>
   <td data-label="Inversión">${nxCop(x.leads*NX_CPL)}</td><td class="b" data-label="Costo/FTD">${x.ftd&&x.leads?nxCop(x.leads*NX_CPL/x.ftd):'<span class=z>—</span>'}</td></tr>`;
- const head=`<th>#</th><th>Agente</th><th>Leads</th><th>Registros</th><th>FTD</th><th>Lead→Reg</th><th>Reg→FTD</th><th>Lead→FTD</th><th>Inversión</th><th>Costo/FTD</th>`;
- const foot=`<td></td><td class="lb">Total</td><td>${tot.leads}</td><td>${tot.reg}</td><td class="g">${tot.ftd}</td><td>${nxPct(tot.reg,tot.leads)}</td><td>${nxPct(tot.ftd,tot.reg)}</td><td>${nxPct(tot.ftd,tot.leads)}</td><td>${nxCop(tot.leads*NX_CPL)}</td><td>${nxCop(cpf)}</td>`;
+ const head=`<th>#</th><th>Agente</th><th>Leads</th><th>Registros</th><th>FTD</th><th style="color:${IQC}">FTD IQ</th><th style="color:${EXC}">FTD Exnova</th><th>Lead→Reg</th><th>Reg→FTD</th><th>Lead→FTD</th><th>Inversión</th><th>Costo/FTD</th>`;
+ const foot=`<td></td><td class="lb">Total</td><td>${tot.leads}</td><td>${tot.reg}</td><td class="g">${tot.ftd}</td><td style="color:${IQC}">${tot.iq}</td><td style="color:${EXC}">${tot.ex}</td><td>${nxPct(tot.reg,tot.leads)}</td><td>${nxPct(tot.ftd,tot.reg)}</td><td>${nxPct(tot.ftd,tot.leads)}</td><td>${nxCop(tot.leads*NX_CPL)}</td><td>${nxCop(cpf)}</td>`;
  const dias=Object.values(dia).sort((x,y)=>y.f.localeCompare(x.f));
- const tdia=dias.map(d=>`<tr><td class="ag">${fechaCorta(d.f)}</td><td class="b" data-label="Leads">${d.leads}</td><td data-label="Registros">${d.reg}</td><td class="g" data-label="FTD">${d.ftd}</td><td class="conv" data-label="Lead→FTD">${nxPct(d.ftd,d.leads)}</td><td data-label="Costo leads">${nxCop(d.leads*NX_CPL)}</td></tr>`).join('');
+ const tdia=dias.map(d=>`<tr><td class="ag">${fechaCorta(d.f)}</td><td class="b" data-label="Leads">${d.leads}</td><td data-label="Registros">${d.reg}</td><td class="g" data-label="FTD">${d.ftd}</td><td data-label="FTD IQ" style="color:${IQC};font-weight:700">${d.iq}</td><td data-label="FTD Exnova" style="color:${EXC};font-weight:700">${d.ex}</td><td class="conv" data-label="Lead→FTD">${nxPct(d.ftd,d.leads)}</td><td data-label="Costo leads">${nxCop(d.leads*NX_CPL)}</td></tr>`).join('');
  const cpl=NX_CPL.toLocaleString('es-CO');
- el.innerHTML=kpis+bar+`<div class="panel scroll"><table><thead><tr>${head}</tr></thead><tbody>${list.map(fila).join('')||'<tr><td colspan="10" style="text-align:center;color:var(--mut)">Sin datos en este periodo</td></tr>'}</tbody><tfoot><tr>${foot}</tr></tfoot></table></div>
+ el.innerHTML=kpis+bar+`<div class="panel scroll"><table><thead><tr>${head}</tr></thead><tbody>${list.map(fila).join('')||'<tr><td colspan="12" style="text-align:center;color:var(--mut)">Sin datos en este periodo</td></tr>'}</tbody><tfoot><tr>${foot}</tr></tfoot></table></div>
   <div class="panel scroll" style="margin-top:14px"><div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:14px 14px 4px"><b style="font-size:15px">Por día · ${NX_SEL?esc(NX_SEL):'todo el equipo'}</b>${NX_SEL?`<button class="icobtn" onclick="NX_SEL='';renderNexus()" style="margin-left:auto">Ver todo el equipo ✕</button>`:'<span style="color:var(--mut);font-size:12px">Toca un agente para ver solo sus días</span>'}</div>
-  <table><thead><tr><th>Fecha</th><th>Leads</th><th>Registros</th><th>FTD</th><th>Lead→FTD</th><th>Costo leads</th></tr></thead><tbody>${tdia||'<tr><td colspan="6" style="text-align:center;color:var(--mut)">Sin datos</td></tr>'}</tbody></table></div>
+  <table><thead><tr><th>Fecha</th><th>Leads</th><th>Registros</th><th>FTD</th><th style="color:${IQC}">FTD IQ</th><th style="color:${EXC}">FTD Exnova</th><th>Lead→FTD</th><th>Costo leads</th></tr></thead><tbody>${tdia||'<tr><td colspan="8" style="text-align:center;color:var(--mut)">Sin datos</td></tr>'}</tbody></table></div>
   <div class="note"><b>Leads</b>: leads de pauta asignados en la plataforma (GHL), a $${cpl} COP cada uno. <b>Registros</b> y <b>FTD</b>: cuentas de broker en Nexus del link de cada agente; registros por fecha de registro y FTD por fecha del primer depósito (hora Colombia). <b>Costo/FTD</b> = Leads × $${cpl} ÷ FTD. En la tabla por día, <b>Costo leads</b> = Leads del día × $${cpl}. Nexus también incluye registros que no vienen de pauta (referidos, orgánicos).</div>`;
  if($('nxFrom'))$('nxFrom').onchange=e=>{NX_FROM=e.target.value;renderNexus();};
  if($('nxTo'))$('nxTo').onchange=e=>{NX_TO=e.target.value;renderNexus();};

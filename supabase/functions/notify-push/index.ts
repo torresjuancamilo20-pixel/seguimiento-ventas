@@ -129,14 +129,15 @@ Deno.serve(async (req: Request) => {
   const marca = new Date().toISOString();
   let nuevos: any[] = [];
   if (dry) {
-    const { data } = await sb.from("nexus_cuentas").select("id,agente,broker,titular,monto_ftd,ftd_at").not("ftd_at", "is", null).is("push_at", null).order("ftd_at").limit(500);
+    const { data } = await sb.from("nexus_cuentas").select("id,agente,broker,cuenta,titular,monto_ftd,ftd_at").not("ftd_at", "is", null).is("push_at", null).order("ftd_at").limit(500);
     nuevos = data || [];
   } else {
-    const { data } = await sb.from("nexus_cuentas").update({ push_at: marca }).not("ftd_at", "is", null).is("push_at", null).select("id,agente,broker,titular,monto_ftd,ftd_at");
+    const { data } = await sb.from("nexus_cuentas").update({ push_at: marca }).not("ftd_at", "is", null).is("push_at", null).select("id,agente,broker,cuenta,titular,monto_ftd,ftd_at");
     nuevos = (data || []).sort((x: any, y: any) => String(x.ftd_at).localeCompare(String(y.ftd_at)));
   }
   const brokerNom = (b: string) => b === "IQOPTION" ? "IQ Option" : b === "EXNOVA" ? "Exnova" : (b || "broker");
   const quienDe = (c: any) => c.titular ? String(c.titular).split(" ").slice(0, 2).join(" ") : "Un cliente";
+  const idDe = (c: any) => c.cuenta ? ` · ID ${c.cuenta}` : ""; // número de cuenta en el broker
   const porAg = new Map<string, any[]>();
   nuevos.forEach((c: any) => { const k = c.agente || "(sin agente)"; if (!porAg.has(k)) porAg.set(k, []); porAg.get(k)!.push(c); });
   for (const [ag, lst] of porAg) {
@@ -150,7 +151,7 @@ Deno.serve(async (req: Request) => {
     }
     for (const c of lst) {
       const iqB = c.broker === "IQOPTION";
-      const title = iqB ? "🎉 ¡Nuevo FTD en IQ Option!" : `🎉 Nuevo FTD en ${brokerNom(c.broker)}`;
+      const title = (iqB ? "🎉 ¡Nuevo FTD en IQ Option!" : `🎉 Nuevo FTD en ${brokerNom(c.broker)}`) + idDe(c);
       const body = `${quienDe(c)} depositó ${usd(+c.monto_ftd)}${iqB ? "." : " (no suma a tu meta de IQ)."}` + avance;
       for (const s of dests) await enviar(s, { title, body, tag: "ftd-" + c.id });
     }
@@ -160,7 +161,7 @@ Deno.serve(async (req: Request) => {
       const partes = [...porAg].map(([ag, l]) => `${nombreCorto(ag)} ${l.length}`);
       for (const s of directores) await enviar(s, { title: `🎉 ${nuevos.length} FTD nuevos en el equipo`, body: partes.join(" · "), tag: "ftd-equipo" });
     } else {
-      for (const c of nuevos) for (const s of directores) await enviar(s, { title: `🎉 FTD de ${nombreCorto(c.agente) || "sin agente"} · ${brokerNom(c.broker)}`, body: `${quienDe(c)} depositó ${usd(+c.monto_ftd)}. ${nombreCorto(c.agente)} lleva ${iqDe(c.agente)} FTD de IQ este mes.`, tag: "ftd-" + c.id });
+      for (const c of nuevos) for (const s of directores) await enviar(s, { title: `🎉 FTD de ${nombreCorto(c.agente) || "sin agente"} · ${brokerNom(c.broker)}${idDe(c)}`, body: `${quienDe(c)} depositó ${usd(+c.monto_ftd)}. ${nombreCorto(c.agente)} lleva ${iqDe(c.agente)} FTD de IQ este mes.`, tag: "ftd-" + c.id });
     }
   }
 

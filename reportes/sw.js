@@ -8,8 +8,8 @@ self.addEventListener('push', (e) => {
   const title = d.title || 'LEGENDARY';
   e.waitUntil(self.registration.showNotification(title, {
     body: d.body || '',
-    icon: 'icon-512.png',
-    badge: 'favicon.png',
+    icon: 'icon-192.png?v=2',  // logo L de Legendary
+    badge: 'badge-96.png?v=2', // silueta blanca para la barra de Android
     tag: d.tag || undefined,
     renotify: !!d.tag,
     data: { url: d.url || '/reportes/' },

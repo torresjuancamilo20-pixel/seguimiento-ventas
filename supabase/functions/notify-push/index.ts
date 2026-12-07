@@ -103,6 +103,16 @@ Deno.serve(async (req: Request) => {
   const test = url.searchParams.get("test");
   if (test) {
     const lst = subs.filter((s) => sameAgent(s.agente, test) || norm(s.agente) === norm(test));
+    if (url.searchParams.get("tipo") === "ftd") { // ?test=<agente>&tipo=ftd: el último FTD real, con el formato del director, solo a esa persona
+      const { data: u } = await sb.from("nexus_cuentas").select("agente,broker,cuenta,titular,monto_ftd").not("ftd_at", "is", null).order("ftd_at", { ascending: false }).limit(1);
+      const c: any = (u || [])[0];
+      if (c) {
+        const bk = c.broker === "IQOPTION" ? "IQ Option" : c.broker === "EXNOVA" ? "Exnova" : (c.broker || "broker");
+        const quien = c.titular ? String(c.titular).split(" ").slice(0, 2).join(" ") : "Un cliente";
+        for (const s of lst) await enviar(s, { title: `🧪 Prueba · 🎉 FTD de ${nombreCorto(c.agente) || "sin agente"} · ${bk}${c.cuenta ? ` · ID ${c.cuenta}` : ""}`, body: `${quien} depositó ${usd(+c.monto_ftd)}. (Notificación de prueba con el último FTD)`, tag: "test-ftd" });
+      }
+      return json({ ok: true, subs: lst.length, enviados, fallidos, log });
+    }
     for (const s of lst) await enviar(s, { title: "🔔 Notificaciones activas", body: "Así te llegarán tus FTD, tus leads y el avance de tu meta.", tag: "test" });
     return json({ ok: true, subs: lst.length, enviados, fallidos, log });
   }

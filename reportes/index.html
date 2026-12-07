@@ -1426,16 +1426,19 @@ async function initPush(){
  renderPushUI();
 }
 async function activarPush(){
- if(!pushSoportado()){renderPushUI();return;}
+ try{localStorage.removeItem('nexrep_push_cerrado');}catch(e){}
+ // En iPhone, Safari no permite notificaciones: solo funcionan desde el ícono agregado a la pantalla de inicio
+ if(pushEsIOS()&&!pushStandalone()){alert('En iPhone las notificaciones solo funcionan desde el ícono de LEGENDARY en tu pantalla de inicio.\n\n1. Si aún no lo tienes: toca Compartir → "Agregar a inicio".\n2. Cierra Safari y abre LEGENDARY desde ese ícono.\n3. Toca la campana 🔕 y acepta "Permitir".');renderPushUI();return;}
+ if(!pushSoportado()){alert('Este navegador no permite notificaciones. Usa Chrome (Android o computador) o, en iPhone, el ícono de LEGENDARY en tu pantalla de inicio.');renderPushUI();return;}
  const perm=await Notification.requestPermission();
- if(perm!=='granted'){alert('No se activaron las notificaciones. Si las bloqueaste, actívalas en la configuración del navegador para esta página.');renderPushUI();return;}
+ if(perm!=='granted'){alert(pushEsIOS()?'No se activaron las notificaciones. Actívalas en Ajustes del iPhone → Notificaciones → LEGENDARY → Permitir notificaciones, y vuelve a abrir la app.':'No se activaron las notificaciones. Si las bloqueaste, actívalas en la configuración del navegador para esta página.');renderPushUI();return;}
  try{
   const reg=await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready;
   let sub=await reg.pushManager.getSubscription();
   if(!sub) sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushB64(VAPID_PUB)});
   await pushGuardar(sub);
   try{localStorage.setItem('nexrep_push_ok','1');}catch(e){}
-  reg.showNotification('🔔 Notificaciones activas',{body:'Te avisaremos de cada FTD, cada lead nuevo y cómo vas de tu meta.',icon:'icon-512.png',tag:'test'});
+  reg.showNotification('🔔 Notificaciones activas',{body:'Te avisaremos de cada FTD, cada lead nuevo y cómo vas de tu meta.',icon:'icon-192.png?v=2',badge:'badge-96.png?v=2',tag:'test'});
  }catch(e){alert('No se pudieron activar las notificaciones: '+(e&&e.message||e));}
  renderPushUI();
 }
@@ -1460,7 +1463,7 @@ async function renderPushUI(){
  }else if(!pushSoportado()){
   tx=`<b>Notificaciones</b><br>Este navegador no permite notificaciones. Usa Chrome (Android o computador) o, en iPhone, agrega la página a tu pantalla de inicio.`;
  }else if(Notification.permission==='denied'){
-  tx=`<b>Notificaciones bloqueadas</b><br>Las bloqueaste para esta página. Actívalas en la configuración del navegador (ícono 🔒 junto a la dirección) y vuelve a entrar.`;
+  tx=pushEsIOS()?`<b>Notificaciones bloqueadas</b><br>Actívalas en <b>Ajustes</b> del iPhone → <b>Notificaciones</b> → <b>LEGENDARY</b> → Permitir notificaciones, y vuelve a abrir la app.`:`<b>Notificaciones bloqueadas</b><br>Las bloqueaste para esta página. Actívalas en la configuración del navegador (ícono 🔒 junto a la dirección) y vuelve a entrar.`;
  }else{
   tx=`<b>Activa tus notificaciones</b><br>Entérate al instante, como en una app, de ${quien}.`;
   accion=`<button onclick="activarPush()">🔔 Activar notificaciones</button>`;

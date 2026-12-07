@@ -371,6 +371,39 @@ input[type=date].minp::-webkit-calendar-picker-indicator{filter:invert(.8);curso
 .fmbtns{display:flex;gap:10px;margin-top:16px}
 .fmbtns .mbtn{flex:1}
 .pvbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.pvmodo{display:inline-flex;border:1px solid var(--glassbd);border-radius:12px;overflow:hidden}
+.pvmodo button{font-size:12.5px;font-weight:800;padding:8px 14px;border:0;background:transparent;color:var(--mut);cursor:pointer}
+.pvmodo button.on{background:linear-gradient(135deg,#7c3aed,#a78bfa);color:#fff}
+.pvboard{display:flex;gap:12px;overflow-x:auto;padding:2px 2px 14px;margin-bottom:16px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.pvcol{flex:1 0 220px;min-width:220px;display:flex;flex-direction:column;background:rgba(255,255,255,.025);border:1px solid var(--glassbd);border-radius:16px;scroll-snap-align:start;max-height:78vh}
+.pvcol.over{border-color:#a78bfa;background:rgba(139,92,246,.10)}
+.pvcolh{padding:12px 14px 10px;border-bottom:1px solid var(--line);border-top:3px solid var(--c);border-radius:16px 16px 0 0}
+.pvcolh .t{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:800;font-size:14px}
+.pvcolh .n{font-size:11.5px;font-weight:800;padding:2px 9px;border-radius:999px;background:rgba(255,255,255,.07);color:var(--ink2)}
+.pvcolh .m{font-family:'Space Grotesk';font-weight:800;font-size:18px;color:var(--c);margin-top:4px}
+.pvcolb{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:9px;min-height:90px}
+.pvk{background:rgba(18,15,31,.92);border:1px solid var(--glassbd);border-left:3px solid var(--c);border-radius:12px;padding:10px 11px;cursor:pointer;transition:border-color .12s,transform .12s}
+.pvk:hover{border-color:#a78bfa}
+.pvk.drag{opacity:.45;transform:scale(.98)}
+.pvk .nm{font-weight:800;font-size:13.5px;display:flex;align-items:center;gap:6px;justify-content:space-between}
+.pvk .ag{font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;background:#15314f;color:#c4b5fd;flex-shrink:0}
+.pvk .ln{font-size:12px;color:var(--ink2);margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pvk .ln.vence{color:#f87171;font-weight:700}
+.pvk .mny{font-family:'Space Grotesk';font-weight:800;font-size:15px;color:#e9c766;margin-top:5px}
+.pvk .chs{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.pvk .ch{font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;background:rgba(47,209,141,.14);color:#2fd18d}
+.pvk .acts{display:flex;align-items:center;gap:6px;margin-top:8px}
+.pvk .acts a,.pvk .acts button{font-size:12px;font-weight:800;border:1px solid var(--glassbd);background:rgba(255,255,255,.05);color:var(--ink);border-radius:9px;padding:4px 9px;text-decoration:none;cursor:pointer}
+.pvk .acts .mv{margin-left:auto}
+.pvk .acts .mv+.mv{margin-left:0}
+.pvk .acts button:disabled{opacity:.3;cursor:default}
+.pvvacio{font-size:12px;color:var(--mut);text-align:center;padding:18px 6px;border:1px dashed var(--line);border-radius:12px}
+.pvetsel{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.pvetsel button{font-size:12px;font-weight:800;padding:6px 11px;border-radius:10px;border:1px solid var(--glassbd);background:rgba(255,255,255,.04);color:var(--ink2);cursor:pointer}
+.pvetsel button.on{background:var(--c);border-color:var(--c);color:#0b0a14}
+.pvmodal .ftdmodal-card{max-width:560px;max-height:90vh;overflow-y:auto;position:relative}
+.pvmodal .pvitem{border-top:0;padding-top:4px}
+.pvmodalx{position:absolute;top:10px;right:12px;border:0;background:transparent;color:var(--mut);font-weight:800;font-size:18px;cursor:pointer}
 .pvbtn{font-size:12.5px;font-weight:800;padding:8px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;transition:all .12s}
 .pvbtn:hover{border-color:#8b5cf6}
 .pvbtn.on{background:rgba(47,209,141,.18);border-color:#2fd18d;color:#2fd18d}
@@ -1033,17 +1066,20 @@ async function agregarPV(){
  const n=$('pvNombre'), c=$('pvCel'), o=$('pvObs'), pr=$('pvProd'), fp=$('pvPago');
  if(!n) return; const nombre=(n.value||'').trim(); if(!nombre){ n.focus(); return; }
  const body={agente:ME,nombre,celular:(c&&c.value.trim())||null,observacion:(o&&o.value.trim())||null,producto:(pr&&pr.value.trim())||null,fecha_pago:(fp&&fp.value)||null,updated_at:new Date().toISOString()};
+ body.etapa=pvEtapaDatos(body);
  try{await fetch(SUPABASE_URL+'/rest/v1/posibles_ventas',{method:'POST',headers:{...WHDR,'Prefer':'return=minimal'},body:JSON.stringify(body)});}catch(e){}
  await loadPV(); renderPV();
 }
 async function pvToggle(id,campo,val){
  const p=PVENTAS.find(x=>x.id===id); if(p) p[campo]=val;
- try{await fetch(SUPABASE_URL+'/rest/v1/posibles_ventas?id=eq.'+id,{method:'PATCH',headers:{...WHDR,'Prefer':'return=minimal'},body:JSON.stringify({[campo]:val,updated_at:new Date().toISOString()})});}catch(e){}
- renderPV();
+ const obj={[campo]:val}; const et=pvAutoAvance(p); if(et) obj.etapa=et;
+ renderPV(); await pvPatch(id,obj);
 }
 async function pvCampo(id,campo,val){
  const p=PVENTAS.find(x=>x.id===id); if(p) p[campo]=val;
- try{await fetch(SUPABASE_URL+'/rest/v1/posibles_ventas?id=eq.'+id,{method:'PATCH',headers:{...WHDR,'Prefer':'return=minimal'},body:JSON.stringify({[campo]:val,updated_at:new Date().toISOString()})});}catch(e){}
+ const obj={[campo]:val}; const et=pvAutoAvance(p); if(et) obj.etapa=et;
+ await pvPatch(id,obj);
+ if(et) renderPV();
 }
 async function descartarPV(id){
  try{await fetch(SUPABASE_URL+'/rest/v1/posibles_ventas?id=eq.'+id,{method:'PATCH',headers:{...WHDR,'Prefer':'return=minimal'},body:JSON.stringify({descartado:true,updated_at:new Date().toISOString()})});}catch(e){}
@@ -1052,9 +1088,9 @@ async function descartarPV(id){
 function exportarPV(){
  const si=b=>b?'Sí':'No';
  const prodById={}; PRODUCTOS_DB.forEach(pd=>prodById[pd.id]=pd);
- const CAB=['Agente','Nombre','Celular','Membresía','Facturación','Ganancia','Compró','Producto','Fecha posible de pago','Observación','Inv. clase','Inv. operativa','Inv. presentación','1 a 1'];
+ const CAB=['Agente','Etapa','Nombre','Celular','Membresía','Facturación','Ganancia','Compró','Producto','Fecha posible de pago','Observación','Inv. clase','Inv. operativa','Inv. presentación','1 a 1'];
  const base=PVENTAS.filter(p=> PV_FILTRO==='todos' ? true : !!p[PV_FILTRO]);
- const filas=base.map(p=>{const pd=prodById[p.membresia_id];return [p.agente||'',p.nombre||'',p.celular||'',pd?pd.nombre:'',pd?(+pd.precio||0):'',pd?(+pd.comision||0):'',si(p.comprado),p.producto||'',p.fecha_pago||'',p.observacion||'',si(p.inv_clase),si(p.inv_operativa),si(p.inv_presentacion),si(p.uno_a_uno)];});
+ const filas=base.map(p=>{const pd=prodById[p.membresia_id];const et=PV_ETAPAS[PV_ORD[pvEtapa(p)]];return [p.agente||'',et?et[1]:'',p.nombre||'',p.celular||'',pd?pd.nombre:'',pd?(+pd.precio||0):'',pd?(+pd.comision||0):'',si(p.comprado),p.producto||'',p.fecha_pago||'',p.observacion||'',si(p.inv_clase),si(p.inv_operativa),si(p.inv_presentacion),si(p.uno_a_uno)];});
  const quien=ROLE==='director'?'equipo':(ME||'agente').replace(/\s+/g,'_');
  descargarCSV([CAB,...filas],'posibles_ventas_'+quien+'_'+hoyISO()+'.csv');
 }
@@ -1913,6 +1949,39 @@ function renderPosibles(ag){
    <div class="pendavisolist">${PEND_QUITADOS.map(x=>`<span class="pendavisochip"><b>${esc(x.nombre||'(sin nombre)')}</b> · ${x.dias} días</span>`).join('')}</div></div>` : '';
  return addCard + avisoCard + hoyCard + pendCard;
 }
+// ---- Pipeline (tablero tipo GHL) ----
+const PV_ETAPAS=[['nuevo','Nuevo','🆕','#94a3b8'],['invitado','Invitado','📨','#38bdf8'],['uno_a_uno','1 a 1','🤝','#a78bfa'],['pactado','Pago pactado','💳','#e9c766'],['compro','Compró','✅','#2fd18d']];
+const PV_ORD={}; PV_ETAPAS.forEach((e,i)=>PV_ORD[e[0]]=i);
+let PV_MODO=(function(){try{return localStorage.getItem('nexrep_pv_modo')||'tablero';}catch(e){return 'tablero';}})();
+let PV_AGF='todos', PV_ABIERTO=null;
+// Etapa que corresponde por los datos (para avanzar solo, nunca retroceder)
+function pvEtapaDatos(p){
+ if(p.comprado) return 'compro';
+ if(p.fecha_pago||p.membresia_id) return 'pactado';
+ if(p.uno_a_uno) return 'uno_a_uno';
+ if(p.inv_clase||p.inv_operativa||p.inv_presentacion) return 'invitado';
+ return 'nuevo';
+}
+function pvEtapa(p){ return (p.etapa && PV_ORD[p.etapa]!=null)? p.etapa : pvEtapaDatos(p); }
+async function pvPatch(id,obj){
+ try{await fetch(SUPABASE_URL+'/rest/v1/posibles_ventas?id=eq.'+id,{method:'PATCH',headers:{...WHDR,'Prefer':'return=minimal'},body:JSON.stringify({...obj,updated_at:new Date().toISOString()})});}catch(e){}
+}
+// Mover de etapa (arrastrar, flechas o selector). Compró <-> comprado
+async function pvMover(id,etapa){
+ const p=PVENTAS.find(x=>x.id===id); if(!p || PV_ORD[etapa]==null || pvEtapa(p)===etapa) return;
+ const obj={etapa};
+ if(etapa==='compro') obj.comprado=true; else if(p.comprado) obj.comprado=false;
+ if(etapa==='uno_a_uno' && !p.uno_a_uno) obj.uno_a_uno=true;
+ Object.assign(p,obj,{updated_at:new Date().toISOString()});
+ renderPV(); await pvPatch(id,obj);
+}
+// Si los datos indican una etapa más avanzada, el cliente avanza solo en el tablero
+function pvAutoAvance(p){
+ if(!p) return null; const cur=pvEtapa(p), dat=pvEtapaDatos(p);
+ if(PV_ORD[dat]>PV_ORD[cur]){ p.etapa=dat; return dat; }
+ if(cur==='compro' && !p.comprado){ p.etapa=dat; return dat; }
+ return null;
+}
 const PV_BTNS=[['inv_clase','Invitación a clase'],['inv_operativa','Invitación a operativa'],['inv_presentacion','Invitación a presentación'],['uno_a_uno','1 a 1']];
 // Embudo en orden para la mini línea de tiempo: [campo, etiqueta corta, emoji]
 const PV_FUNNEL=[['inv_presentacion','Presentación','🎤'],['inv_clase','Clase','🎓'],['inv_operativa','Operativa','📊'],['uno_a_uno','1 a 1','🤝'],['comprado','Compró','✅']];
@@ -1986,32 +2055,99 @@ function renderPV(){
    </div>
    <div class="hint" style="margin-top:8px">Agrega los clientes que escriben y marca cada invitación que les hagas.</div></div>`;
  const FILTROS=[['todos','Todos']].concat(PV_BTNS);
- const filtroCard=`<div class="mcard"><h3>🔎 Filtrar</h3><div class="lfilters">${FILTROS.map(([k,l])=>`<span class="lfilchip pvfil ${PV_FILTRO===k?'on':''}" data-f="${k}">${l}</span>`).join('')}</div>
+ const tablero = PV_MODO!=='lista';
+ const ags = dir ? [...new Set(PVENTAS.map(p=>p.agente||'(sin asignar)'))].filter(a=>!excluido(a)).sort((a,b)=>a.localeCompare(b)) : [];
+ if(PV_AGF!=='todos' && !ags.includes(PV_AGF)) PV_AGF='todos';
+ const modoSel=`<div class="pvmodo"><button class="pvmodob ${tablero?'on':''}" data-m="tablero">📋 Tablero</button><button class="pvmodob ${tablero?'':'on'}" data-m="lista">📄 Lista</button></div>`;
+ const filtroCard=`<div class="mcard"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px"><h3 style="margin:0">🔎 Filtrar</h3>${modoSel}</div>
+   <div class="lfilters">${FILTROS.map(([k,l])=>`<span class="lfilchip pvfil ${PV_FILTRO===k?'on':''}" data-f="${k}">${l}</span>`).join('')}</div>
+   ${dir&&ags.length>1?`<div class="lfilters">${[['todos','👥 Todos los agentes']].concat(ags.map(a=>[a,a])).map(([k,l])=>`<span class="lfilchip pvagf ${PV_AGF===k?'on':''}" data-a="${esc(k)}">${esc(l)}</span>`).join('')}</div>`:''}
    <div class="leadbtns" style="margin:4px 0 0"><button class="lbtn call" id="pvCsv">⬇️ Exportar a Excel</button></div></div>`;
- const pasa=p=> PV_FILTRO==='todos' ? true : !!p[PV_FILTRO];
+ const pasa=p=> (PV_FILTRO==='todos' ? true : !!p[PV_FILTRO]) && (!dir || (!excluido(p.agente||'(sin asignar)') && (PV_AGF==='todos' || (p.agente||'(sin asignar)')===PV_AGF)));
  let lista;
- if(dir){
+ if(tablero){
+   const fl=PVENTAS.filter(pasa);
+   const hoy=hoyISO();
+   const precio=p=>{const pd=prodById[p.membresia_id];return pd?(+pd.precio||0):0;};
+   const kard=(p,i,col)=>{
+     const pd=prodById[p.membresia_id]; const d=(p.celular||'').replace(/[^0-9]/g,'');
+     const vence=p.fecha_pago && p.fecha_pago<hoy && col[0]!=='compro';
+     const chs=PV_BTNS.filter(([k])=>p[k]).map(([k,l])=>`<span class="ch">✔ ${l.replace('Invitación a ','')}</span>`).join('');
+     return `<div class="pvk" style="--c:${col[3]}" data-id="${p.id}" ${dir?'':'draggable="true"'}>
+       <div class="nm"><span>${esc(p.nombre||'(sin nombre)')}</span>${dir?`<span class="ag" title="${esc(p.agente||'')}">${esc(initials(p.agente))}</span>`:''}</div>
+       ${pd?`<div class="mny">${money(pd.precio)}</div><div class="ln">💳 ${esc(pd.nombre)}</div>`:''}
+       ${p.celular?`<div class="ln">📱 ${esc(p.celular)}</div>`:''}
+       ${p.fecha_pago?`<div class="ln ${vence?'vence':''}">📆 Pago: ${fpfmt(p.fecha_pago)}${vence?' · vencido':''}</div>`:''}
+       ${p.producto?`<div class="ln">🎯 ${esc(p.producto)}</div>`:''}
+       ${p.observacion?`<div class="ln">📝 ${esc(p.observacion)}</div>`:''}
+       ${chs?`<div class="chs">${chs}</div>`:''}
+       <div class="acts">${d?`<a href="https://wa.me/${d}" target="_blank" rel="noopener" title="WhatsApp">💬</a><a href="tel:+${d}" title="Llamar">📞</a>`:''}
+         ${dir?'':`<button class="mv pvmv" data-id="${p.id}" data-e="${i>0?PV_ETAPAS[i-1][0]:''}" ${i>0?'':'disabled'} title="${i>0?'Mover a '+PV_ETAPAS[i-1][1]:''}">◀</button><button class="mv pvmv" data-id="${p.id}" data-e="${i<PV_ETAPAS.length-1?PV_ETAPAS[i+1][0]:''}" ${i<PV_ETAPAS.length-1?'':'disabled'} title="${i<PV_ETAPAS.length-1?'Mover a '+PV_ETAPAS[i+1][1]:''}">▶</button>`}</div>
+     </div>`;
+   };
+   const cols=PV_ETAPAS.map((col,i)=>{
+     const items=fl.filter(p=>pvEtapa(p)===col[0]);
+     const tot=items.reduce((s,p)=>s+precio(p),0);
+     return `<div class="pvcol" data-e="${col[0]}" style="--c:${col[3]}">
+       <div class="pvcolh"><div class="t"><span>${col[2]} ${col[1]}</span><span class="n">${items.length}</span></div><div class="m">${money(tot)}</div></div>
+       <div class="pvcolb">${items.length?items.map(p=>kard(p,i,col)).join(''):`<div class="pvvacio">${dir?'Sin clientes':'Arrastra clientes aquí'}</div>`}</div>
+     </div>`;
+   }).join('');
+   const totAll=fl.reduce((s,p)=>s+precio(p),0);
+   lista=`<div class="mcard" style="padding-bottom:6px"><h3>🧭 Pipeline de posibles ventas · ${fl.length} ${fl.length===1?'cliente':'clientes'} · ${money(totAll)}</h3>
+     <div class="hint" style="margin:-4px 0 12px">${dir?'Toca un cliente para ver su detalle.':'Arrastra cada cliente a su etapa (o usa ◀ ▶). Toca la tarjeta para editar sus datos.'}</div>
+     <div class="pvboard">${cols}</div></div>`;
+ }else if(dir){
    const porAg={}; PVENTAS.filter(pasa).forEach(p=>{const a=p.agente||'(sin asignar)';(porAg[a]=porAg[a]||[]).push(p);});
-   const ags=Object.keys(porAg).filter(a=>!excluido(a)).sort((a,b)=>porAg[b].length-porAg[a].length);
-   lista = ags.length? ags.map(a=>`<div class="mcard"><h3>👤 ${esc(a)} · ${porAg[a].length}</h3>${porAg[a].map(tarjeta).join('')}</div>`).join('')
+   const agl=Object.keys(porAg).sort((a,b)=>porAg[b].length-porAg[a].length);
+   lista = agl.length? agl.map(a=>`<div class="mcard"><h3>👤 ${esc(a)} · ${porAg[a].length}</h3>${porAg[a].map(tarjeta).join('')}</div>`).join('')
      : '<div class="mcard"><div class="hint">Ningún posible venta coincide con el filtro.</div></div>';
  }else{
    const fl=PVENTAS.filter(pasa);
    lista = `<div class="mcard"><h3>🛒 Mis posibles ventas (${fl.length}${fl.length!==PVENTAS.length?' de '+PVENTAS.length:''})</h3>${fl.length? fl.map(tarjeta).join('') : '<div class="hint">Ningún posible venta coincide con el filtro.</div>'}</div>`;
  }
- el.innerHTML = projCard + addCard + filtroCard + lista;
+ // Detalle del cliente (al tocar una tarjeta del tablero)
+ const abierto = tablero && PV_ABIERTO ? PVENTAS.find(p=>p.id===PV_ABIERTO) : null;
+ if(!abierto) PV_ABIERTO=null;
+ const etAb = abierto? pvEtapa(abierto) : '';
+ const modal = abierto? `<div class="ftdmodal pvmodal" id="pvModal"><div class="ftdmodal-card">
+     <button class="pvmodalx" id="pvModalX" title="Cerrar">✕</button>
+     ${dir?`<div class="hint" style="margin:0 0 4px">👤 ${esc(abierto.agente||'')}</div>`:''}
+     <div class="fml" style="margin-top:0">Etapa del pipeline</div>
+     <div class="pvetsel">${PV_ETAPAS.map(e=>`<button class="${dir?'':'pvet'} ${etAb===e[0]?'on':''}" style="--c:${e[3]}" data-id="${abierto.id}" data-e="${e[0]}" ${dir?'disabled':''}>${e[2]} ${e[1]}</button>`).join('')}</div>
+     ${tarjeta(abierto)}
+   </div></div>` : '';
+ el.innerHTML = projCard + addCard + filtroCard + lista + modal;
  const pa=$('pvAdd'); if(pa) pa.onclick=agregarPV;
  el.querySelectorAll('.pvmemb').forEach(s=>s.onchange=()=>{pvCampo(s.dataset.id,'membresia_id',s.value||null);renderPV();});
  el.querySelectorAll('.pvcompro').forEach(b=>b.onclick=()=>pvToggle(b.dataset.id,'comprado',!(b.dataset.on==='1')));
  const pn=$('pvNombre'); if(pn) pn.onkeydown=(e)=>{if(e.key==='Enter')agregarPV();};
  el.querySelectorAll('.pvfil').forEach(c=>c.onclick=()=>{PV_FILTRO=c.dataset.f;renderPV();});
+ el.querySelectorAll('.pvagf').forEach(c=>c.onclick=()=>{PV_AGF=c.dataset.a;renderPV();});
+ el.querySelectorAll('.pvmodob').forEach(b=>b.onclick=()=>{PV_MODO=b.dataset.m;try{localStorage.setItem('nexrep_pv_modo',PV_MODO);}catch(e){}renderPV();});
  const pcsv=$('pvCsv'); if(pcsv) pcsv.onclick=exportarPV;
  el.querySelectorAll('.pvbtn').forEach(b=>b.onclick=()=>pvToggle(b.dataset.id,b.dataset.campo,!(b.dataset.on==='1')));
  el.querySelectorAll('.pvobs').forEach(i=>i.onchange=()=>pvCampo(i.dataset.id,'observacion',i.value.trim()||null));
  el.querySelectorAll('.pvprod').forEach(i=>i.onchange=()=>pvCampo(i.dataset.id,'producto',i.value.trim()||null));
  el.querySelectorAll('.pvpago').forEach(i=>i.onchange=()=>pvCampo(i.dataset.id,'fecha_pago',i.value||null));
- el.querySelectorAll('.pvdel').forEach(b=>b.onclick=()=>{if(confirm('¿Quitar este posible venta?'))descartarPV(b.dataset.id);});
+ el.querySelectorAll('.pvdel').forEach(b=>b.onclick=()=>{if(confirm('¿Quitar este posible venta?')){PV_ABIERTO=null;descartarPV(b.dataset.id);}});
+ // Tablero: abrir detalle, mover con flechas, arrastrar y soltar
+ el.querySelectorAll('.pvk').forEach(k=>{
+   k.onclick=(e)=>{ if(e.target.closest('a,button')) return; PV_ABIERTO=k.dataset.id; renderPV(); };
+   k.ondragstart=(e)=>{ e.dataTransfer.setData('text/plain',k.dataset.id); e.dataTransfer.effectAllowed='move'; k.classList.add('drag'); };
+   k.ondragend=()=>{ k.classList.remove('drag'); el.querySelectorAll('.pvcol.over').forEach(c=>c.classList.remove('over')); };
+ });
+ el.querySelectorAll('.pvmv').forEach(b=>b.onclick=(e)=>{ e.stopPropagation(); if(b.dataset.e) pvMover(b.dataset.id,b.dataset.e); });
+ if(!dir) el.querySelectorAll('.pvcol').forEach(c=>{
+   c.ondragover=(e)=>{ e.preventDefault(); e.dataTransfer.dropEffect='move'; c.classList.add('over'); };
+   c.ondragleave=(e)=>{ if(!c.contains(e.relatedTarget)) c.classList.remove('over'); };
+   c.ondrop=(e)=>{ e.preventDefault(); c.classList.remove('over'); const id=e.dataTransfer.getData('text/plain'); if(id) pvMover(id,c.dataset.e); };
+ });
+ el.querySelectorAll('.pvet').forEach(b=>b.onclick=()=>pvMover(b.dataset.id,b.dataset.e));
+ const mx=$('pvModalX'); if(mx) mx.onclick=()=>{PV_ABIERTO=null;renderPV();};
+ const md=$('pvModal'); if(md) md.onclick=(e)=>{ if(e.target===md){PV_ABIERTO=null;renderPV();} };
 }
+
 function renderPanel(){
  const set={}; agentesConMeta().forEach(a=>set[a.nombre]=1); Object.keys(EQUIPO_FTD).forEach(n=>set[n]=1);
  const lista=[]; const ext=[];

@@ -564,7 +564,6 @@ input[type=date].minp::-webkit-calendar-picker-indicator{filter:invert(.8);curso
   <nav id="nav">
    <div class="nav-item active" data-view="meta"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.3"/></svg></span> Mi Meta</div>
    <div class="nav-item" data-view="pventas"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h2l.4 2M7 13h10l3-7H6.4M7 13 5.4 5M7 13l-2 4h12"/><circle cx="9" cy="20" r="1.2"/><circle cx="17" cy="20" r="1.2"/></svg></span> Posibles ventas</div>
-   <div class="nav-item" data-view="misftd"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span> Mis FTD's</div>
    <div class="nav-item" data-view="meta24k"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></span> META 22K</div>
    <div class="nav-item" data-view="nexuscli" id="navNexusCli"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18.5 14.8c1.7.8 2.8 2.5 3.2 5.2"/></svg></span> <span id="navNexusCliTxt">Mis clientes Nexus</span></div>
    <div class="nav-item hide" data-view="nexus" id="navNexus"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg></span> Nexus FTD</div>
@@ -589,7 +588,6 @@ input[type=date].minp::-webkit-calendar-picker-indicator{filter:invert(.8);curso
   <div id="metaBanner" class="metabanner"></div>
   <div id="viewMeta"></div>
   <div id="viewPV" class="hide"></div>
-  <div id="viewFTD" class="hide"></div>
   <div id="viewMeta24k" class="hide"></div>
   <div id="viewNexus" class="hide"></div>
   <div id="viewNexusCli" class="hide"></div>
@@ -658,9 +656,6 @@ let PEND_QUITADOS=[];// {id,nombre,dias} posibles quitados por +2 días sin FTD 
 let PVENTAS=[];      // posibles ventas (del agente, o de todos si director)
 let PV_AG=null;      // agente seleccionado en Posibles ventas (director)
 let PV_FILTRO='todos'; // filtro por botón: todos|inv_clase|inv_operativa|inv_presentacion|uno_a_uno
-let FTDREG=[];       // Mis FTD's (del agente, o de todos si director)
-let FTDREG_FILTRO='todos'; // filtro: todos|tiene_plataforma|canal|clase_7pm
-let FTDREG_MES=null; // filtro por mes 'YYYY-MM' (null → mes actual)
 const MESNOM=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 function mesLabel(m){ if(!m) return 'Sin mes'; const p=m.split('-'); const i=(+p[1])-1; return (MESNOM[i]||p[1])+' '+p[0]; }
 const GHL_LOC='LyDmZPr3s5ICw2mIFTI5'; // location de GoHighLevel (para deep-links)
@@ -1094,104 +1089,6 @@ function exportarPV(){
  const quien=ROLE==='director'?'equipo':(ME||'agente').replace(/\s+/g,'_');
  descargarCSV([CAB,...filas],'posibles_ventas_'+quien+'_'+hoyISO()+'.csv');
 }
-/* ---------- MIS FTD'S ---------- */
-async function loadFTDS(){
- try{
-  let url=SUPABASE_URL+'/rest/v1/ftds_registro?descartado=eq.false&select=*&order=updated_at.desc';
-  if(ROLE!=='director') url+='&agente=eq.'+encodeURIComponent(ME);
-  const r=await fetch(url,{headers:HDRS}); FTDREG=await r.json()||[];
- }catch(e){ FTDREG=[]; }
-}
-async function agregarFTD(){
- const n=$('ftdNombre'), c=$('ftdCel'), id=$('ftdId'), ms=$('ftdMes');
- if(!n) return; const nombre=(n.value||'').trim(); if(!nombre){ n.focus(); return; }
- const body={agente:ME,nombre,celular:(c&&c.value.trim())||null,registro_id:(id&&id.value.trim())||null,mes:(ms&&ms.value)||mesActual(),updated_at:new Date().toISOString()};
- try{await fetch(SUPABASE_URL+'/rest/v1/ftds_registro',{method:'POST',headers:{...WHDR,'Prefer':'return=minimal'},body:JSON.stringify(body)});}catch(e){}
- if(body.mes===mesActual()) aporteDelta(1);   // suma al avance de la meta
- await loadFTDS(); renderFTD();
-}
-async function ftdToggle(id,campo,val){
- const p=FTDREG.find(x=>x.id===id); if(p) p[campo]=val;
- try{await fetch(SUPABASE_URL+'/rest/v1/ftds_registro?id=eq.'+id,{method:'PATCH',headers:{...WHDR,'Prefer':'return=minimal'},body:JSON.stringify({[campo]:val,updated_at:new Date().toISOString()})});}catch(e){}
- renderFTD();
-}
-async function ftdCampo(id,campo,val){
- const p=FTDREG.find(x=>x.id===id); if(p) p[campo]=val;
- try{await fetch(SUPABASE_URL+'/rest/v1/ftds_registro?id=eq.'+id,{method:'PATCH',headers:{...WHDR,'Prefer':'return=minimal'},body:JSON.stringify({[campo]:val,updated_at:new Date().toISOString()})});}catch(e){}
-}
-async function descartarFTD(id){
- const p=FTDREG.find(x=>x.id===id);
- try{await fetch(SUPABASE_URL+'/rest/v1/ftds_registro?id=eq.'+id,{method:'PATCH',headers:{...WHDR,'Prefer':'return=minimal'},body:JSON.stringify({descartado:true,updated_at:new Date().toISOString()})});}catch(e){}
- if(p && !p.descartado && (p.mes||'')===mesActual()) aporteDelta(-1);   // resta del avance de la meta
- await loadFTDS(); renderFTD();
-}
-function exportarFTDS(){
- const si=b=>b?'Sí':'No';
- const CAB=['Agente','Mes','Nombre','Celular','ID','Tiene plataforma','Canal','Ingresó clase 7:00pm','Fecha'];
- const base=FTDREG.filter(p=> ((FTDREG_MES==='todos'||!FTDREG_MES)?true:(p.mes||'')===FTDREG_MES) && (FTDREG_FILTRO==='todos' ? true : !!p[FTDREG_FILTRO]));
- const filas=base.map(p=>[p.agente||'',mesLabel(p.mes),p.nombre||'',p.celular||'',p.registro_id||'',si(p.tiene_plataforma),si(p.canal),si(p.clase_7pm),p.creado_fecha||'']);
- const quien=ROLE==='director'?'equipo':(ME||'agente').replace(/\s+/g,'_');
- const sufMes=(FTDREG_MES && FTDREG_MES!=='todos')?('_'+FTDREG_MES):'';
- descargarCSV([CAB,...filas],'mis_ftds_'+quien+sufMes+'_'+hoyISO()+'.csv');
-}
-const FTD_CHKS=[['tiene_plataforma','Tiene plataforma'],['canal','Canal'],['clase_7pm','Ingresó a la clase 7:00pm']];
-function renderFTD(){
- const el=$('viewFTD'); if(!el) return;
- const dir=ROLE==='director';
- const chks=p=> dir
-   ? `<div class="pvbtns">${FTD_CHKS.map(([k,l])=>`<span class="pvchip ${p[k]?'on':''}">${p[k]?'✔ ':''}${l}</span>`).join('')}</div>`
-   : `<div class="pvbtns">${FTD_CHKS.map(([k,l])=>`<button class="pvbtn ${p[k]?'on':''}" data-id="${p.id}" data-campo="${k}" data-on="${p[k]?1:0}">${p[k]?'✔ ':''}${l}</button>`).join('')}</div>`;
- const acc=p=>{const d=(p.celular||'').replace(/[^0-9]/g,''); if(!d) return ''; return `<div class="leadbtns" style="margin:10px 0 0"><a class="lbtn wa" href="https://wa.me/${d}" target="_blank" rel="noopener">💬 WhatsApp</a><a class="lbtn call" href="tel:+${d}" rel="noopener">📞 Llamar</a></div>`;};
- const tarjeta=p=>`<div class="pvitem">
-   <div class="pvhead">
-     <div class="pvwho"><div class="nm">${esc(p.nombre||'(sin nombre)')}</div><div class="cel">${p.celular?('📱 '+esc(p.celular)):'<span class="mut">sin número</span>'}${p.registro_id?(' · 🆔 '+esc(p.registro_id)):''}${p.mes?(' · 🗓️ '+esc(mesLabel(p.mes))):''}</div></div>
-     ${dir?'':`<button class="pvdel" data-id="${p.id}" title="Quitar">✕</button>`}
-   </div>
-   ${dir?'':`<div class="pvfields"><div class="posf"><label>ID de registro</label><input class="ftdid" data-id="${p.id}" value="${esc(p.registro_id||'')}" placeholder="ID…"></div></div>`}
-   ${chks(p)}
-   ${acc(p)}
-  </div>`;
- const addCard = dir?'' : `<div class="mcard"><h3>➕ Agregar FTD</h3>
-   <div class="pvform">
-     <input class="minp" id="ftdNombre" placeholder="Nombre">
-     <input class="minp" id="ftdCel" placeholder="Número de celular">
-     <input class="minp" id="ftdId" placeholder="ID de registro">
-     <input class="minp" id="ftdMes" type="month" value="${mesActual()}" title="Mes del FTD">
-     <button class="mbtn gold" id="ftdAdd" style="margin-top:0">Agregar</button>
-   </div>
-   <div class="hint" style="margin-top:8px">Registra cada FTD y marca si tiene plataforma, el canal y si entró a la clase de las 7:00pm.</div></div>`;
- // meses disponibles (los que hay en los datos + el mes actual), descendente
- const mesesSet={}; FTDREG.forEach(p=>{if(p.mes) mesesSet[p.mes]=1;}); mesesSet[mesActual()]=1;
- const meses=Object.keys(mesesSet).sort().reverse();
- if(!FTDREG_MES) FTDREG_MES = meses.includes(mesActual())?mesActual():(meses[0]||mesActual());
- const MFILTROS=[['todos','Todos los meses']].concat(meses.map(m=>[m,mesLabel(m)]));
- const mesCard=`<div class="mcard"><h3>🗓️ Mes</h3><div class="lfilters">${MFILTROS.map(([k,l])=>`<span class="lfilchip ftdmes ${FTDREG_MES===k?'on':''}" data-m="${k}">${l}</span>`).join('')}</div></div>`;
- const FILTROS=[['todos','Todos']].concat(FTD_CHKS);
- const filtroCard=`<div class="mcard"><h3>🔎 Filtrar</h3><div class="lfilters">${FILTROS.map(([k,l])=>`<span class="lfilchip ftdfil ${FTDREG_FILTRO===k?'on':''}" data-f="${k}">${l}</span>`).join('')}</div>
-   <div class="leadbtns" style="margin:4px 0 0"><button class="lbtn call" id="ftdCsv">⬇️ Exportar a Excel</button></div></div>`;
- const pasaMes=p=> (FTDREG_MES==='todos'||!FTDREG_MES) ? true : (p.mes||'')===FTDREG_MES;
- const pasa=p=> pasaMes(p) && (FTDREG_FILTRO==='todos' ? true : !!p[FTDREG_FILTRO]);
- const rotMes = FTDREG_MES==='todos' ? 'Todos los meses' : mesLabel(FTDREG_MES);
- let lista;
- if(dir){
-   const porAg={}; FTDREG.filter(pasa).forEach(p=>{const a=p.agente||'(sin asignar)';(porAg[a]=porAg[a]||[]).push(p);});
-   const ags=Object.keys(porAg).filter(a=>!excluido(a)).sort((a,b)=>porAg[b].length-porAg[a].length);
-   lista = ags.length? ags.map(a=>`<div class="mcard"><h3>👤 ${esc(a)} · ${porAg[a].length}</h3>${porAg[a].map(tarjeta).join('')}</div>`).join('')
-     : '<div class="mcard"><div class="hint">Ningún FTD en '+esc(rotMes)+' con ese filtro.</div></div>';
- }else{
-   const fl=FTDREG.filter(pasa);
-   lista = `<div class="mcard"><h3>✅ Mis FTD's · ${esc(rotMes)} (${fl.length})</h3>${fl.length? fl.map(tarjeta).join('') : '<div class="hint">Sin FTD en '+esc(rotMes)+'.</div>'}</div>`;
- }
- el.innerHTML = addCard + mesCard + filtroCard + lista;
- const fa=$('ftdAdd'); if(fa) fa.onclick=agregarFTD;
- const fn=$('ftdNombre'); if(fn) fn.onkeydown=(e)=>{if(e.key==='Enter')agregarFTD();};
- el.querySelectorAll('.ftdmes').forEach(c=>c.onclick=()=>{FTDREG_MES=c.dataset.m;renderFTD();});
- el.querySelectorAll('.ftdfil').forEach(c=>c.onclick=()=>{FTDREG_FILTRO=c.dataset.f;renderFTD();});
- const fcsv=$('ftdCsv'); if(fcsv) fcsv.onclick=exportarFTDS;
- el.querySelectorAll('.pvbtn').forEach(b=>b.onclick=()=>ftdToggle(b.dataset.id,b.dataset.campo,!(b.dataset.on==='1')));
- el.querySelectorAll('.ftdid').forEach(i=>i.onchange=()=>ftdCampo(i.dataset.id,'registro_id',i.value.trim()||null));
- el.querySelectorAll('.pvdel').forEach(b=>b.onclick=()=>{if(confirm('¿Quitar este FTD?'))descartarFTD(b.dataset.id);});
-}
 function leadByCid(cid){
  return (LEADS_DET||[]).find(l=>l.contact_id===cid) || (LEADS_ALL||[]).find(l=>l.contact_id===cid) || null;
 }
@@ -1576,17 +1473,16 @@ function showView(v){
  PAGE=v;
  try{renderMetaBanner();}catch(e){}
  document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active',n.dataset.view===v));
- const pv=v==='pventas', ftd=v==='misftd', m24=v==='meta24k', nx=v==='nexus', nc=v==='nexuscli';
- $('viewMeta').classList.toggle('hide',pv||ftd||m24||nx||nc);
+ const pv=v==='pventas', m24=v==='meta24k', nx=v==='nexus', nc=v==='nexuscli';
+ $('viewMeta').classList.toggle('hide',pv||m24||nx||nc);
  $('viewNexus').classList.toggle('hide',!nx);
  $('viewNexusCli').classList.toggle('hide',!nc);
  $('viewPV').classList.toggle('hide',!pv);
- $('viewFTD').classList.toggle('hide',!ftd);
  $('viewMeta24k').classList.toggle('hide',!m24);
  if(nc){
    $('eyebrow').textContent='Nexus';
    $('viewTitle').textContent=ROLE==='director'?'Clientes Nexus del equipo':'Mis clientes Nexus';
-   $('viewSub').textContent=ROLE==='director'?'FTD de cada agente, cuánto han depositado sus clientes y si están operando. Se actualiza solo cada 10 min.':'Tus FTD, cuánto han depositado tus clientes y si están operando. Se actualiza solo cada 10 min.';
+   $('viewSub').textContent=ROLE==='director'?'FTD de cada agente, cuánto han depositado sus clientes y si están operando. Se actualiza solo cada 10 min.':'Tus FTD, cuánto han depositado tus clientes y si están operando. Marca si tienen plataforma, canal y si entraron a la clase de las 7:00pm.';
    loadNexusClientes().then(renderNexusClientes).catch(()=>{NC_ROWS=[];renderNexusClientes();}); renderNexusClientes();
  }else if(nx){
    $('eyebrow').textContent='Nexus';
@@ -1603,11 +1499,6 @@ function showView(v){
    $('viewTitle').textContent='Posibles ventas';
    $('viewSub').textContent='Clientes que escriben y las invitaciones que les has hecho.';
    Promise.all([loadPV(),(PRODUCTOS_DB.length?Promise.resolve():loadProductos())]).then(renderPV); renderPV();
- }else if(ftd){
-   $('eyebrow').textContent='Depósitos';
-   $('viewTitle').textContent="Mis FTD's";
-   $('viewSub').textContent='Registra cada FTD y marca su plataforma, canal e ingreso a la clase.';
-   loadFTDS().then(renderFTD); renderFTD();
  }else{
    $('eyebrow').textContent='Objetivo';
    $('viewTitle').textContent=ROLE==='agente'?'Mi meta del mes':'Metas por agente';
@@ -2506,11 +2397,34 @@ function renderNexus(){
 }
 
 /* ---------- MIS CLIENTES NEXUS (detalle por cuenta: FTD, depósitos y operaciones; tabla nexus_cuentas, sync-nexus cada 10 min) ---------- */
-let NC_ROWS=null, NC_RES=null, NC_PER='mes', NC_EST='', NC_AG='', NC_Q='', NC_BRK='';
+let NC_ROWS=null, NC_RES=null, NC_PER='mes', NC_EST='', NC_AG='', NC_Q='', NC_BRK='', NC_MARCA='';
+// marcas de seguimiento por cuenta (tabla nexus_marcas): tiene plataforma, canal, ingresó a la clase 7:00pm
+let NC_MARCAS={};
+const NC_CHKS=[['tiene_plataforma','Tiene plataforma'],['canal','Canal'],['clase_7pm','Clase 7:00pm']];
+function ncKey(c){return (c.broker||'')+'|'+(c.cuenta||'');}
+function ncMarca(c){return NC_MARCAS[ncKey(c)]||{};}
+async function loadNcMarcas(){
+ try{const r=await fetch(SUPABASE_URL+'/rest/v1/nexus_marcas?select=broker,cuenta,tiene_plataforma,canal,clase_7pm&limit=20000',{headers:HDRS});const j=await r.json();
+  const m={};(Array.isArray(j)?j:[]).forEach(x=>{m[x.broker+'|'+x.cuenta]=x;});NC_MARCAS=m;}catch(e){}
+}
+async function ncToggle(broker,cuenta,campo){
+ const k=broker+'|'+cuenta; const cur=NC_MARCAS[k]||{broker,cuenta,tiene_plataforma:false,canal:false,clase_7pm:false};
+ const nuevo={...cur,[campo]:!cur[campo]}; NC_MARCAS[k]=nuevo; renderNexusClientes();
+ try{const r=await fetch(SUPABASE_URL+'/rest/v1/nexus_marcas?on_conflict=broker,cuenta',{method:'POST',headers:{...WHDR,'Prefer':'resolution=merge-duplicates,return=minimal'},
+   body:JSON.stringify({broker,cuenta,tiene_plataforma:!!nuevo.tiene_plataforma,canal:!!nuevo.canal,clase_7pm:!!nuevo.clase_7pm,updated_at:new Date().toISOString()})});
+  if(!r.ok)throw 0;}catch(e){NC_MARCAS[k]=cur;renderNexusClientes();alert('No se pudo guardar la marca. Intenta de nuevo.');}
+}
+function ncExportar(rows){
+ const si=b=>b?'Sí':'No';
+ const CAB=['Agente','Cliente','Broker','Cuenta','Registro','FTD','1er depósito','Total depositado','Operaciones','Estado','Tiene plataforma','Canal','Ingresó clase 7:00pm'];
+ const filas=rows.map(c=>{const m=ncMarca(c);return [c.agente||'',c.titular||'',ncBrokerNom(c.broker),c.cuenta||'',c.registrado_at?fechaBog(c.registrado_at):'',c.ftd_at?fechaBog(c.ftd_at):'',+c.monto_ftd||0,+c.depositos_total||0,+c.operaciones||0,ncEstado(c).t,si(m.tiene_plataforma),si(m.canal),si(m.clase_7pm)];});
+ descargarCSV([CAB,...filas],'clientes_nexus_'+(ROLE==='director'?(NC_AG||'equipo'):ME)+'_'+hoyISO()+'.csv');
+}
 const NC_BROKERS=[['IQOPTION','IQ Option','#38bdf8'],['EXNOVA','Exnova','#f59e0b'],['EXOPTION','ExOption','#a78bfa']];
 function ncBrokerNom(b){const x=NC_BROKERS.find(k=>k[0]===b);return x?x[1]:(b||'—');}
 function ncBrokerCol(b){const x=NC_BROKERS.find(k=>k[0]===b);return x?x[2]:'#94a3b8';}
 async function loadNexusClientes(){
+ const pm=loadNcMarcas();
  const sel='select=id,agente,broker,cuenta,estado,titular,registrado_at,ftd_at,monto_ftd,depositos_total,operaciones,ultima_operacion_at,updated_at';
  const base=SUPABASE_URL+'/rest/v1/nexus_cuentas?'+sel+'&order=ftd_at.desc.nullslast,registrado_at.desc&limit=20000';
  if(ROLE==='director'){
@@ -2523,8 +2437,9 @@ async function loadNexusClientes(){
   }
   NC_ROWS=j;
  }
+ await pm;
 }
-function ncSet(k,v){if(k==='per')NC_PER=v;else if(k==='est')NC_EST=(NC_EST===v?'':v);else if(k==='ag')NC_AG=v;else if(k==='brk')NC_BRK=v;renderNexusClientes();}
+function ncSet(k,v){if(k==='per')NC_PER=v;else if(k==='est')NC_EST=(NC_EST===v?'':v);else if(k==='ag')NC_AG=v;else if(k==='brk')NC_BRK=v;else if(k==='marca')NC_MARCA=(NC_MARCA===v?'':v);renderNexusClientes();}
 function ncUsd(v){v=+v||0;return v?'$'+(Math.round(v*100)/100).toLocaleString('en-US'):'<span class=z>$0</span>';}
 function ncDias(iso){return iso?Math.floor((Date.now()-Date.parse(iso))/864e5):null;}
 function ncEstado(c){
@@ -2566,6 +2481,8 @@ function renderNexusClientes(){
  const dep=ftds.reduce((s,c)=>s+(+c.depositos_total||0),0), dep1=ftds.reduce((s,c)=>s+(+c.monto_ftd||0),0);
  const redep=ftds.filter(c=>(+c.depositos_total||0)>(+c.monto_ftd||0)+0.009).length;
  let disp=NC_EST?rows.filter(c=>ncEstado(c).k===NC_EST):rows;
+ const cntM={};NC_CHKS.forEach(([k])=>cntM[k]=disp.filter(c=>ncMarca(c)[k]).length);
+ if(NC_MARCA)disp=disp.filter(c=>ncMarca(c)[NC_MARCA]);
  const q=norm(NC_Q); if(q)disp=disp.filter(c=>norm(c.titular||'').includes(q)||String(c.cuenta||'').includes(q));
  const ult=NC_ROWS.reduce((m,r)=>r.updated_at&&r.updated_at>m?r.updated_at:m,'');
  const ultTxt=ult?new Date(ult).toLocaleString('es-CO',{timeZone:'America/Bogota',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'sin datos';
@@ -2582,9 +2499,12 @@ function renderNexusClientes(){
   ${dir?`<select onchange="ncSet('ag',this.value)" style="padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--white);font-family:'Inter';font-size:13px"><option value="">Todos los agentes</option>${agentes.map(x=>`<option value="${esc(x)}" ${NC_AG===x?'selected':''}>${esc(x)}</option>`).join('')}</select>`:''}
   <input id="ncBusca" placeholder="Buscar cliente o cuenta…" value="${esc(NC_Q)}" style="padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--white);font-family:'Inter';font-size:12.5px;min-width:190px">
   <span class="sp"></span><span style="color:var(--mut);font-size:12px">Actualizado: ${esc(ultTxt)}</span></div>
-  <div class="bar" style="margin-top:-8px">${c('est','operando','🟢 Operando ('+cnt.operando+')')}${c('est','inactivo','🟡 Inactivos +7 días ('+cnt.inactivo+')')}${c('est','sinop','🔴 Sin operar ('+cnt.sinop+')')}${c('est','sinftd','⚪ Registrados sin FTD ('+cnt.sinftd+')')}</div>`;
+  <div class="bar" style="margin-top:-8px">${c('est','operando','🟢 Operando ('+cnt.operando+')')}${c('est','inactivo','🟡 Inactivos +7 días ('+cnt.inactivo+')')}${c('est','sinop','🔴 Sin operar ('+cnt.sinop+')')}${c('est','sinftd','⚪ Registrados sin FTD ('+cnt.sinftd+')')}</div>
+  <div class="bar" style="margin-top:-8px">${NC_CHKS.map(([k,l])=>`<div class="chip ${NC_MARCA===k?'on':''}" onclick="ncSet('marca','${k}')">✔ ${l} (${cntM[k]})</div>`).join('')}
+   <span class="sp"></span><button class="btn" id="ncCsv" style="width:auto;margin-top:0;padding:8px 14px;font-size:12px;letter-spacing:.02em;text-transform:none">⬇️ Exportar a Excel</button></div>`;
  const body=disp.map((x,i)=>{const e=ncEstado(x);const ud=ncDias(x.ultima_operacion_at);
   return `<tr><td class="rk">${i+1}</td><td class="ag">${avatar(x.titular||'?')}${x.titular?esc(x.titular):'<span style="color:var(--mut)">Sin nombre en Nexus</span>'}</td>
+  <td data-label="Seguimiento"><div class="pvbtns" style="margin-top:0;gap:6px;min-width:150px">${NC_CHKS.map(([k,l])=>{const on=!!ncMarca(x)[k];return `<button class="pvbtn ${on?'on':''}" style="padding:6px 10px;font-size:11.5px;white-space:nowrap" onclick="ncToggle('${esc(x.broker||'')}','${esc(x.cuenta||'')}','${k}')">${on?'✔ ':''}${l}</button>`;}).join('')}</div></td>
   ${dir&&!NC_AG?`<td data-label="Agente">${esc(x.agente)}</td>`:''}
   <td data-label="Broker"><span style="color:${ncBrokerCol(x.broker)};font-weight:700">${esc(ncBrokerNom(x.broker))}</span><div style="color:var(--mut);font-size:11px">${esc(x.cuenta||'')}</div></td>
   <td data-label="Registro">${x.registrado_at?fechaCorta(fechaBog(x.registrado_at)):'—'}</td>
@@ -2593,8 +2513,9 @@ function renderNexusClientes(){
   <td class="g" data-label="Total depositado">${x.ftd_at?ncUsd(x.depositos_total):'<span class=z>—</span>'}</td>
   <td data-label="Operaciones">${+x.operaciones||0}</td>
   <td data-label="Última operación">${x.ultima_operacion_at?(ud===0?'hoy':ud===1?'ayer':'hace '+ud+' días'):'<span class=z>nunca</span>'}</td>
-  <td data-label="Estado"><span class="pill" style="background:${e.col}22;color:${e.col}">${e.t}</span></td></tr>`;}).join('');
- const head=`<th>#</th><th>Cliente</th>${dir&&!NC_AG?'<th>Agente</th>':''}<th>Broker / cuenta</th><th>Registro</th><th>FTD</th><th>1er depósito</th><th>Total depositado</th><th>Operaciones</th><th>Última operación</th><th>Estado</th>`;
+  <td data-label="Estado"><span class="pill" style="background:${e.col}22;color:${e.col}">${e.t}</span></td>
+</tr>`;}).join('');
+ const head=`<th>#</th><th>Cliente</th><th>Seguimiento</th>${dir&&!NC_AG?'<th>Agente</th>':''}<th>Broker / cuenta</th><th>Registro</th><th>FTD</th><th>1er depósito</th><th>Total depositado</th><th>Operaciones</th><th>Última operación</th><th>Estado</th>`;
  // resumen separado por broker
  const brks=[...NC_BROKERS.map(k=>k[0]),...new Set(rowsTodos.map(c=>c.broker).filter(b=>b&&!NC_BROKERS.some(k=>k[0]===b)))];
  const resB=brks.map(b=>{const rb=rowsTodos.filter(c=>c.broker===b),fb=rb.filter(c=>c.ftd_at);
@@ -2607,8 +2528,9 @@ function renderNexusClientes(){
    <div style="color:var(--mut);font-size:11.5px;margin-top:8px">🟢 ${x.op} operando · 🔴 ${x.sinop} sin operar</div></div>`;};
  const brokerBar=resB.length?`<div class="kpis" style="grid-template-columns:repeat(${Math.min(resB.length,3)},1fr);margin-bottom:14px">${resB.map(card).join('')}</div>`:'';
  const brkChips=`<div class="bar" style="margin-top:-8px"><div class="chip ${NC_BRK===''?'on':''}" onclick="ncSet('brk','')">Todos los brokers (${rowsTodos.length})</div>${resB.map(x=>`<div class="chip ${NC_BRK===x.b?'on':''}" onclick="ncSet('brk','${x.b}')"><span style="color:${ncBrokerCol(x.b)}">●</span> ${esc(ncBrokerNom(x.b))} (${x.n})</div>`).join('')}</div>`;
- el.innerHTML=(dir?ncProgreso():'')+brokerBar+kpis+bar+brkChips+`<div class="panel scroll"><table><thead><tr>${head}</tr></thead><tbody>${body||`<tr><td colspan="11" style="text-align:center;color:var(--mut)">No hay clientes con ese filtro.</td></tr>`}</tbody></table></div>
-  <div class="note">Datos de las cuentas de broker en Nexus de ${dir?'cada agente':'tus clientes'} (montos en USD), actualizados cada 10 min. El periodo filtra por fecha de FTD (o de registro si aún no deposita). <b>Operando</b>: operó en los últimos 7 días. <b>Inactivo</b>: tiene operaciones pero ninguna en más de 7 días. <b>Sin operar</b>: depositó pero nunca ha operado. <b>Redepositaron</b>: su total depositado es mayor que el primer depósito.</div>`;
+ el.innerHTML=(dir?ncProgreso():'')+brokerBar+kpis+bar+brkChips+`<div class="panel scroll"><table><thead><tr>${head}</tr></thead><tbody>${body||`<tr><td colspan="12" style="text-align:center;color:var(--mut)">No hay clientes con ese filtro.</td></tr>`}</tbody></table></div>
+  <div class="note">Datos de las cuentas de broker en Nexus de ${dir?'cada agente':'tus clientes'} (montos en USD), actualizados cada 10 min. El periodo filtra por fecha de FTD (o de registro si aún no deposita). <b>Seguimiento</b>: toca <b>Tiene plataforma</b>, <b>Canal</b> o <b>Clase 7:00pm</b> para marcar cada cliente (se guarda al instante). <b>Operando</b>: operó en los últimos 7 días. <b>Inactivo</b>: tiene operaciones pero ninguna en más de 7 días. <b>Sin operar</b>: depositó pero nunca ha operado. <b>Redepositaron</b>: su total depositado es mayor que el primer depósito.</div>`;
+ const nb2=$('ncCsv'); if(nb2) nb2.onclick=()=>ncExportar(disp);
  const bx=$('ncBusca'); if(bx){bx.oninput=e=>{NC_Q=e.target.value;const pos=e.target.selectionStart;renderNexusClientes();const nb=$('ncBusca');if(nb){nb.focus();nb.setSelectionRange(pos,pos);}};}
 }
 

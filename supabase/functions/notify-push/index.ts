@@ -113,6 +113,16 @@ Deno.serve(async (req: Request) => {
       }
       return json({ ok: true, subs: lst.length, enviados, fallidos, log });
     }
+    if (url.searchParams.get("tipo") === "registro") { // ?test=<agente>&tipo=registro: el último registro real, solo a esa persona
+      const { data: u } = await sb.from("nexus_cuentas").select("agente,broker,cuenta,titular").not("registrado_at", "is", null).order("registrado_at", { ascending: false }).limit(1);
+      const c: any = (u || [])[0];
+      if (c) {
+        const bk = c.broker === "IQOPTION" ? "IQ Option" : c.broker === "EXNOVA" ? "Exnova" : (c.broker || "broker");
+        const quien = c.titular ? String(c.titular).split(" ").slice(0, 2).join(" ") : "Un cliente";
+        for (const s of lst) await enviar(s, { title: `🧪 Prueba · 📝 Registro de ${nombreCorto(c.agente) || "sin agente"} · ${bk}${c.cuenta ? ` · ID ${c.cuenta}` : ""}`, body: `${quien} se registró. (Notificación de prueba con el último registro)`, tag: "test-reg" });
+      }
+      return json({ ok: true, subs: lst.length, enviados, fallidos, log });
+    }
     for (const s of lst) await enviar(s, { title: "🔔 Notificaciones activas", body: "Así te llegarán tus FTD, tus leads y el avance de tu meta.", tag: "test" });
     return json({ ok: true, subs: lst.length, enviados, fallidos, log });
   }
@@ -178,10 +188,10 @@ Deno.serve(async (req: Request) => {
   // 1b) Registros nuevos en Nexus: solo a los directores (se reclaman con push_reg_at)
   let regs: any[] = [];
   if (dry) {
-    const { data } = await sb.from("nexus_cuentas").select("id,agente,broker,titular,registrado_at").not("registrado_at", "is", null).is("push_reg_at", null).order("registrado_at").limit(500);
+    const { data } = await sb.from("nexus_cuentas").select("id,agente,broker,cuenta,titular,registrado_at").not("registrado_at", "is", null).is("push_reg_at", null).order("registrado_at").limit(500);
     regs = data || [];
   } else {
-    const { data } = await sb.from("nexus_cuentas").update({ push_reg_at: marca }).not("registrado_at", "is", null).is("push_reg_at", null).select("id,agente,broker,titular,registrado_at");
+    const { data } = await sb.from("nexus_cuentas").update({ push_reg_at: marca }).not("registrado_at", "is", null).is("push_reg_at", null).select("id,agente,broker,cuenta,titular,registrado_at");
     regs = (data || []).sort((x: any, y: any) => String(x.registrado_at).localeCompare(String(y.registrado_at)));
   }
   const regsRecientes = regs.filter((r: any) => Date.parse(r.registrado_at) > Date.now() - 864e5); // los viejos solo se marcan
@@ -193,7 +203,7 @@ Deno.serve(async (req: Request) => {
     } else {
       const { count: regHoy } = await sb.from("nexus_cuentas").select("id", { count: "exact", head: true }).gte("registrado_at", hoy + "T05:00:00Z");
       for (const r of regsRecientes) for (const s of directores)
-        await enviar(s, { title: `📝 Registro de ${nombreCorto(r.agente) || "sin agente"} · ${brokerNom(r.broker)}`, body: `${quienDe(r)} se registró. El equipo lleva ${regHoy ?? "?"} registros hoy.`, tag: "reg-" + r.id });
+        await enviar(s, { title: `📝 Registro de ${nombreCorto(r.agente) || "sin agente"} · ${brokerNom(r.broker)}${idDe(r)}`, body: `${quienDe(r)} se registró. El equipo lleva ${regHoy ?? "?"} registros hoy.`, tag: "reg-" + r.id });
     }
   }
 

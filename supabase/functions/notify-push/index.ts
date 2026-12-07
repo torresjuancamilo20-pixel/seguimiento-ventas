@@ -8,6 +8,7 @@ import webpush from "npm:web-push@3.6.7";
 //  - Un aviso por cada lead nuevo asignado (clientes_lead sin push_at; llegan con sync-ghl).
 //  - Hitos de la meta del mes (25/50/75/100% de FTD de IQ Option vs metas_agente.meta_ftd).
 //  - Resumen diario "Así vas de tu meta" a las 9 p. m. hora Colombia.
+//  - A los directores: cada registro nuevo en Nexus (de cualquier agente) y, a las 11:59 p. m., el total de leads del día.
 // ?dry=1 calcula todo sin enviar ni guardar estado. ?test=<agente> envía una notificación de prueba.
 
 const SHEET_CSV = "https://docs.google.com/spreadsheets/d/1-xleSrkekqfKX1DUzWgjQHYIuJaCSbaq4YMl-VDtNjI/export?format=csv&gid=0";
@@ -18,6 +19,7 @@ const VENTAS_ALIAS: Record<string, string> = {
   "juliana facundo": "Keren Juliana Facundo Legendary",
 };
 const HORA_RESUMEN = 21; // 9 p. m. Colombia
+const HORA_LEADS_DIR = 23, MIN_LEADS_DIR = 59; // 11:59 p. m. Colombia: total de leads del día al director
 
 const norm = (s: string) => (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim();
 function sameAgent(a: string, b: string) {
@@ -162,6 +164,28 @@ Deno.serve(async (req: Request) => {
     }
   }
 
+  // 1b) Registros nuevos en Nexus: solo a los directores (se reclaman con push_reg_at)
+  let regs: any[] = [];
+  if (dry) {
+    const { data } = await sb.from("nexus_cuentas").select("id,agente,broker,titular,registrado_at").not("registrado_at", "is", null).is("push_reg_at", null).order("registrado_at").limit(500);
+    regs = data || [];
+  } else {
+    const { data } = await sb.from("nexus_cuentas").update({ push_reg_at: marca }).not("registrado_at", "is", null).is("push_reg_at", null).select("id,agente,broker,titular,registrado_at");
+    regs = (data || []).sort((x: any, y: any) => String(x.registrado_at).localeCompare(String(y.registrado_at)));
+  }
+  const regsRecientes = regs.filter((r: any) => Date.parse(r.registrado_at) > Date.now() - 864e5); // los viejos solo se marcan
+  if (regsRecientes.length && directores.length) {
+    if (regsRecientes.length > 10) {
+      const cnt = new Map<string, number>();
+      regsRecientes.forEach((r: any) => { const k = nombreCorto(r.agente) || "sin agente"; cnt.set(k, (cnt.get(k) || 0) + 1); });
+      for (const s of directores) await enviar(s, { title: `📝 ${regsRecientes.length} registros nuevos en el equipo`, body: [...cnt].map(([a, n]) => `${a} ${n}`).join(" · "), tag: "reg-equipo" });
+    } else {
+      const { count: regHoy } = await sb.from("nexus_cuentas").select("id", { count: "exact", head: true }).gte("registrado_at", hoy + "T05:00:00Z");
+      for (const r of regsRecientes) for (const s of directores)
+        await enviar(s, { title: `📝 Registro de ${nombreCorto(r.agente) || "sin agente"} · ${brokerNom(r.broker)}`, body: `${quienDe(r)} se registró. El equipo lleva ${regHoy ?? "?"} registros hoy.`, tag: "reg-" + r.id });
+    }
+  }
+
   // 2) Un aviso por cada lead nuevo asignado (solo los que ya tienen agente; los demás esperan a ser asignados)
   let leads: any[] = [];
   if (dry) {
@@ -230,6 +254,35 @@ Deno.serve(async (req: Request) => {
     }
   }
 
+  // 5) Directores: total de leads del día a las 11:59 p. m. (si esa corrida falla, sale en la primera media hora del día siguiente)
+  {
+    const h = hoyC.getUTCHours(), mi = hoyC.getUTCMinutes();
+    let dia: string | null = null;
+    if (h === HORA_LEADS_DIR && mi >= MIN_LEADS_DIR) dia = hoy;
+    else if (h === 0 && mi < 30) dia = new Date(hoyC.getTime() - 864e5).toISOString().slice(0, 10);
+    const forzar = url.searchParams.get("leads_dir"); // ?leads_dir=YYYY-MM-DD para probar
+    if (forzar && /^\d{4}-\d{2}-\d{2}$/.test(forzar)) dia = forzar;
+    const k = "leads_dir:" + dia;
+    if (dia && directores.length && (forzar || !est.has("_equipo|" + k))) {
+      const { data: md } = await sb.from("metricas_diarias").select("agente,leads,registros_nexus,ftd_nexus").eq("fecha", dia);
+      const filas = (md || []).filter((r: any) => (+r.leads || 0) > 0);
+      const totLeads = filas.reduce((a: number, r: any) => a + (+r.leads || 0), 0);
+      const totReg = (md || []).reduce((a: number, r: any) => a + (+r.registros_nexus || 0), 0);
+      const totFtd = (md || []).reduce((a: number, r: any) => a + (+r.ftd_nexus || 0), 0);
+      // Nombre corto; si dos agentes comparten nombre, se agrega la inicial del apellido
+      const etiq = (ag: string) => { const p = (ag || "").trim().split(/\s+/); const dup = filas.filter((x: any) => nombreCorto(x.agente) === p[0]).length > 1; return dup && p[1] ? `${p[0]} ${p[1][0]}.` : p[0]; };
+      const top = filas.filter((r: any) => +r.leads > 0).sort((a: any, b: any) => +b.leads - +a.leads)
+        .map((r: any) => `${r.agente === "sin asignar" ? "Sin asignar" : etiq(r.agente)} ${r.leads}`);
+      const fecha = dia.slice(8, 10) + "/" + dia.slice(5, 7);
+      for (const s of directores) await enviar(s, {
+        title: `📥 Leads recibidos el ${fecha}: ${totLeads}`,
+        body: `${totReg} registros · ${totFtd} FTD. ` + (top.length ? top.join(" · ") : "Sin leads por agente."),
+        tag: "leads-dia",
+      });
+      if (!forzar) setEst("_equipo", k, 1);
+    }
+  }
+
   if (!dry && nuevosEst.length) await sb.from("push_estado").upsert(nuevosEst, { onConflict: "agente,clave" });
-  return json({ ok: true, dry, subs: subs.length, ftd_nuevos: nuevos.length, leads_nuevos: leads.length, enviados, fallidos, log: log.slice(0, 200) });
+  return json({ ok: true, dry, subs: subs.length, ftd_nuevos: nuevos.length, registros_nuevos: regs.length, leads_nuevos: leads.length, enviados, fallidos, log: log.slice(0, 200) });
 });

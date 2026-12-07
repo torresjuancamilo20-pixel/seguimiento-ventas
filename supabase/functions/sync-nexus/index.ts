@@ -22,7 +22,7 @@ const MAP: Record<string, string> = {
   "daniel felipe": "Daniel Felipe Ramon Perdomo",
   "keren juliana facundo legendary": "Keren Juliana Facundo Legendary",
 };
-const norm = (s: string) => (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ").trim();
+const norm = (s: string) => (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim();
 const dloc = (iso: string) => new Date(Date.parse(iso) - 5 * 3600 * 1000).toISOString().slice(0, 10);
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -42,19 +42,32 @@ Deno.serve(async (req: Request) => {
   const tres = new Date(Date.parse(hoy + "T12:00:00Z") - 3 * 864e5).toISOString().slice(0, 10);
   const mesIni = hoy.slice(0, 8) + "01";
   const qDesde = url.searchParams.get("desde");
-  const desde = qDesde && /^\d{4}-\d{2}-\d{2}$/.test(qDesde) ? qDesde : (tres < mesIni ? tres : mesIni);
+  // ?modo=rapido (cada minuto): solo ayer y hoy, sin recorrer el histórico de FTD; luego avisa por push.
+  const rapido = url.searchParams.get("modo") === "rapido";
+  const ayer = new Date(Date.parse(hoy + "T12:00:00Z") - 864e5).toISOString().slice(0, 10);
+  const desde = rapido ? ayer : (qDesde && /^\d{4}-\d{2}-\d{2}$/.test(qDesde) ? qDesde : (tres < mesIni ? tres : mesIni));
+  const avisar = async () => { // notificaciones push (FTD, leads, meta) después de cada corrida
+    try { await fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/notify-push?secret=${encodeURIComponent(cfg.sync_secret)}`, { signal: AbortSignal.timeout(60000) }); } catch (_) {}
+  };
 
   // Si Nexus ya rechazó estas mismas credenciales, no reintentar (evita bloquear la cuenta)
   const credKey = (cfg.nexus_user || "").trim() + "|" + (cfg.nexus_pass || "");
-  if (cfg.nexus_login_fail && cfg.nexus_login_fail === credKey) return json({ ok: false, error: "credenciales de Nexus rechazadas; actualiza nexus_user / nexus_pass en app_config" }, 200);
+  if (cfg.nexus_login_fail && cfg.nexus_login_fail === credKey) { await avisar(); return json({ ok: false, error: "credenciales de Nexus rechazadas; actualiza nexus_user / nexus_pass en app_config" }, 200); }
 
   try {
     const H0 = { "Content-Type": "application/json", Origin: "https://comunidadnexus.com.co", "User-Agent": "Mozilla/5.0" };
-    const lr = await fetch(`${API}/api/v1/auth/login`, { method: "POST", headers: H0, body: JSON.stringify({ identifier: (cfg.nexus_user || "").trim(), password: cfg.nexus_pass || "" }) });
-    const lj = await lr.json().catch(() => ({}));
-    if (lr.status === 401) await sb.from("app_config").upsert({ key: "nexus_login_fail", value: credKey }, { onConflict: "key" });
-    if (!lr.ok || !lj.accessToken) throw new Error("login Nexus: " + lr.status + " " + (lj.detail || lj.title || "").slice(0, 200));
-    const H = { ...H0, Authorization: `Bearer ${lj.accessToken}` };
+    // El token de Nexus dura 15 min: se reutiliza (guardado en app_config) para no iniciar sesión cada minuto
+    let token = "";
+    if (cfg.nexus_token && +(cfg.nexus_token_exp || 0) > Date.now() + 60000 && cfg.nexus_token_cred === credKey) token = cfg.nexus_token;
+    if (!token) {
+      const lr = await fetch(`${API}/api/v1/auth/login`, { method: "POST", headers: H0, body: JSON.stringify({ identifier: (cfg.nexus_user || "").trim(), password: cfg.nexus_pass || "" }) });
+      const lj = await lr.json().catch(() => ({}));
+      if (lr.status === 401) await sb.from("app_config").upsert({ key: "nexus_login_fail", value: credKey }, { onConflict: "key" });
+      if (!lr.ok || !lj.accessToken) throw new Error("login Nexus: " + lr.status + " " + (lj.detail || lj.title || "").slice(0, 200));
+      token = lj.accessToken;
+      await sb.from("app_config").upsert([{ key: "nexus_token", value: token }, { key: "nexus_token_exp", value: String(Date.now() + 12 * 60000) }, { key: "nexus_token_cred", value: credKey }], { onConflict: "key" });
+    }
+    const H = { ...H0, Authorization: `Bearer ${token}` };
 
     async function page(sort: string, p: number): Promise<any[]> {
       let last = "";
@@ -62,6 +75,7 @@ Deno.serve(async (req: Request) => {
         try {
           const r = await fetch(`${API}/api/v1/broker-accounts?page=${p}&size=100&sort=${encodeURIComponent(sort)}`, { headers: H });
           if (r.ok) return (await r.json()).content || [];
+          if (r.status === 401) await sb.from("app_config").upsert({ key: "nexus_token_exp", value: "0" }, { onConflict: "key" }); // token vencido: la próxima corrida inicia sesión
           last = r.status + " " + (await r.text()).slice(0, 200);
         } catch (e) { last = String((e as Error).message || e); }
         await sleep(1000 * (i + 1));
@@ -116,7 +130,7 @@ Deno.serve(async (req: Request) => {
       if (viejo || rows.length < 100) break;
     }
     // 2) FTD, por fecha del primer depósito (se recorre hasta DETALLE_DESDE para refrescar depósitos y operaciones)
-    const hastaFtd = desde < DETALLE_DESDE ? desde : DETALLE_DESDE;
+    const hastaFtd = rapido ? desde : (desde < DETALLE_DESDE ? desde : DETALLE_DESDE);
     for (let p = 0; p < 200; p++) {
       const rows = await page("firstDepositAt,desc", p);
       let viejo = false;
@@ -137,7 +151,7 @@ Deno.serve(async (req: Request) => {
       if (error) throw new Error("nexus_cuentas: " + error.message);
     }
     // Avance del equipo en la liquidación del mes (niveles por FTD)
-    try {
+    if (!rapido) try {
       const pr = await fetch(`${API}/api/v1/afftrack-settlements/mine/progress`, { headers: H });
       if (pr.ok) await sb.from("nexus_resumen").upsert({ clave: "equipo_mes", datos: await pr.json(), updated_at: nowIso }, { onConflict: "clave" });
     } catch (_) {}
@@ -156,10 +170,12 @@ Deno.serve(async (req: Request) => {
     }
     await sb.from("app_config").upsert([{ key: "nexus_last_ok", value: nowIso }, { key: "nexus_last_error", value: "" }], { onConflict: "key" });
     const totReg = Object.values(reg).reduce((a, b) => a + b, 0), totFtd = Object.values(ftd).reduce((a, b) => a + b, 0);
-    return json({ ok: true, desde, hasta: hoy, registros: totReg, ftd: totFtd, filas: guardadas, cuentas: det.length });
+    await avisar();
+    return json({ ok: true, rapido, desde, hasta: hoy, registros: totReg, ftd: totFtd, filas: guardadas, cuentas: det.length });
   } catch (e) {
     const msg = String((e as Error)?.message || e).slice(0, 500);
     await sb.from("app_config").upsert({ key: "nexus_last_error", value: new Date().toISOString() + " " + msg }, { onConflict: "key" });
+    await avisar();
     return json({ ok: false, error: msg }, 500);
   }
 });

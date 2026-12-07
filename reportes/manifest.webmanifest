@@ -1,0 +1,14 @@
+{
+  "name": "NX LEGENDARY",
+  "short_name": "LEGENDARY",
+  "description": "Tu meta, tus FTD y tus leads del equipo Legendary.",
+  "start_url": "/reportes/",
+  "scope": "/reportes/",
+  "display": "standalone",
+  "background_color": "#0b0a14",
+  "theme_color": "#2f3a43",
+  "icons": [
+    { "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

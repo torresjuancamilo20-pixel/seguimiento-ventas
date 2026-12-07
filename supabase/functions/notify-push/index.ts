@@ -1,0 +1,235 @@
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { createClient } from "jsr:@supabase/supabase-js@2";
+import webpush from "npm:web-push@3.6.7";
+
+// Notificaciones push (Web Push) para los agentes de la plataforma Legendary.
+// La llama sync-nexus al terminar cada corrida (cada minuto) y envía:
+//  - Un aviso por cada FTD nuevo (nexus_cuentas con ftd_at y sin push_at): al agente y a los directores.
+//  - Un aviso por cada lead nuevo asignado (clientes_lead sin push_at; llegan con sync-ghl).
+//  - Hitos de la meta del mes (25/50/75/100% de FTD de IQ Option vs metas_agente.meta_ftd).
+//  - Resumen diario "Así vas de tu meta" a las 9 p. m. hora Colombia.
+// ?dry=1 calcula todo sin enviar ni guardar estado. ?test=<agente> envía una notificación de prueba.
+
+const SHEET_CSV = "https://docs.google.com/spreadsheets/d/1-xleSrkekqfKX1DUzWgjQHYIuJaCSbaq4YMl-VDtNjI/export?format=csv&gid=0";
+// Nombres del Sheet de facturación que no coinciden con el de la plataforma
+const VENTAS_ALIAS: Record<string, string> = {
+  "maria jose guzman": "Maria Jose Rivera",
+  "keiner suarez": "Keiner Santiago Suárez",
+  "juliana facundo": "Keren Juliana Facundo Legendary",
+};
+const HORA_RESUMEN = 21; // 9 p. m. Colombia
+
+const norm = (s: string) => (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim();
+function sameAgent(a: string, b: string) {
+  a = norm(a); b = norm(b);
+  if (!a || !b) return false;
+  if (a === b) return true;
+  if (a.split(" ").length < 2 || b.split(" ").length < 2) return false;
+  return a.includes(b) || b.includes(a);
+}
+const ahoraCol = () => new Date(Date.now() - 5 * 3600 * 1000); // reloj en hora Colombia (campos UTC)
+const nombreCorto = (s: string) => (s || "").trim().split(/\s+/)[0] || "";
+const usd = (v: number) => "$" + Math.round(v || 0).toLocaleString("en-US");
+const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { "Content-Type": "application/json" } });
+
+function parseCSV(t: string): string[][] {
+  const rows: string[][] = []; let row: string[] = [], f = "", q = false;
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (q) { if (c === '"') { if (t[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true;
+    else if (c === ",") { row.push(f); f = ""; }
+    else if (c === "\n") { row.push(f); rows.push(row); row = []; f = ""; }
+    else if (c !== "\r") f += c;
+  }
+  if (f.length || row.length) { row.push(f); rows.push(row); }
+  return rows;
+}
+async function ventasSheet(): Promise<{ name: string; total: number }[]> {
+  try {
+    const r = await fetch(SHEET_CSV + "&_t=" + Date.now());
+    if (!r.ok) return [];
+    const rows = parseCSV(await r.text());
+    const hi = rows.findIndex((r) => r.some((c) => norm(c) === "nombre"));
+    if (hi < 0) return [];
+    const h = rows[hi].map((c) => norm(c));
+    const ni = h.indexOf("nombre"), ti = h.findIndex((c) => c.includes("total"));
+    return rows.slice(hi + 1).filter((r) => (r[ni] || "").trim() && norm(r[ni]) !== "total")
+      .map((r) => ({ name: r[ni].trim(), total: parseFloat(String(r[ti] || "").replace(/[^0-9.\-]/g, "")) || 0 }));
+  } catch { return []; }
+}
+function ventaDe(L: { name: string; total: number }[], ag: string) {
+  return L.find((v) => sameAgent(v.name, ag)) || L.find((v) => { const a = VENTAS_ALIAS[norm(v.name)]; return !!a && sameAgent(a, ag); }) || null;
+}
+
+Deno.serve(async (req: Request) => {
+  const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+  const { data: cfgRows } = await sb.from("app_config").select("key,value");
+  const cfg: Record<string, string> = {};
+  (cfgRows || []).forEach((r: any) => (cfg[r.key] = r.value));
+  const url = new URL(req.url);
+  const secret = req.headers.get("x-sync-secret") || url.searchParams.get("secret");
+  if (!cfg.sync_secret || secret !== cfg.sync_secret) return json({ error: "no autorizado" }, 401);
+  if (!cfg.vapid_public || !cfg.vapid_private) return json({ error: "faltan llaves VAPID en app_config" }, 500);
+  webpush.setVapidDetails(cfg.vapid_subject || "https://nexus.nexustrading.workers.dev", cfg.vapid_public, cfg.vapid_private);
+
+  const dry = url.searchParams.get("dry") === "1";
+  const log: string[] = [];
+  const { data: subsData } = await sb.from("push_subs").select("*");
+  const subs: any[] = subsData || [];
+
+  let enviados = 0, fallidos = 0;
+  async function enviar(sub: any, msg: { title: string; body: string; tag?: string; url?: string }) {
+    log.push(`→ ${sub.agente}: ${msg.title} | ${msg.body}`);
+    if (dry) return;
+    try {
+      await webpush.sendNotification({ endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
+        JSON.stringify({ url: "/reportes/", ...msg }), { TTL: 6 * 3600, urgency: "high" });
+      enviados++;
+      await sb.from("push_subs").update({ ultimo_ok_at: new Date().toISOString() }).eq("endpoint", sub.endpoint);
+    } catch (e: any) {
+      fallidos++;
+      const code = e?.statusCode;
+      log.push(`  ✗ ${code || ""} ${String(e?.body || e?.message || e).slice(0, 160)}`);
+      if (code === 404 || code === 410) await sb.from("push_subs").delete().eq("endpoint", sub.endpoint); // suscripción vencida
+    }
+  }
+  const subsDe = (ag: string) => subs.filter((s) => s.rol !== "director" && sameAgent(s.agente, ag));
+  const directores = subs.filter((s) => s.rol === "director");
+
+  // Prueba manual
+  const test = url.searchParams.get("test");
+  if (test) {
+    const lst = subs.filter((s) => sameAgent(s.agente, test) || norm(s.agente) === norm(test));
+    for (const s of lst) await enviar(s, { title: "🔔 Notificaciones activas", body: "Así te llegarán tus FTD, tus leads y el avance de tu meta.", tag: "test" });
+    return json({ ok: true, subs: lst.length, enviados, fallidos, log });
+  }
+
+  const hoyC = ahoraCol();
+  const hoy = hoyC.toISOString().slice(0, 10), mes = hoy.slice(0, 7);
+  const mesIniUtc = mes + "-01T05:00:00Z";
+
+  // Metas del mes y FTD de IQ Option del mes por agente
+  const { data: metas } = await sb.from("metas_agente").select("agente,meta_ftd,meta_fact_usd").eq("mes", mes);
+  const { data: iqMes } = await sb.from("nexus_cuentas").select("agente").eq("broker", "IQOPTION").gte("ftd_at", mesIniUtc);
+  const iqDe = (ag: string) => (iqMes || []).filter((x: any) => sameAgent(x.agente, ag)).length;
+  const metaDe = (ag: string) => (metas || []).find((m: any) => sameAgent(m.agente, ag)) || null;
+  const diasMes = new Date(Date.UTC(+mes.slice(0, 4), +mes.slice(5, 7), 0)).getUTCDate();
+  const diasRest = diasMes - hoyC.getUTCDate() + 1;
+
+  const { data: estRows } = await sb.from("push_estado").select("agente,clave,valor");
+  const est = new Map<string, number>();
+  (estRows || []).forEach((r: any) => est.set(r.agente + "|" + r.clave, +r.valor));
+  const nuevosEst: any[] = [];
+  const setEst = (agente: string, clave: string, valor: number) => { est.set(agente + "|" + clave, valor); nuevosEst.push({ agente, clave, valor, updated_at: new Date().toISOString() }); };
+
+  // 1) FTD nuevos: se "reclaman" marcando push_at en la misma consulta, así dos corridas no avisan dos veces
+  const marca = new Date().toISOString();
+  let nuevos: any[] = [];
+  if (dry) {
+    const { data } = await sb.from("nexus_cuentas").select("id,agente,broker,titular,monto_ftd,ftd_at").not("ftd_at", "is", null).is("push_at", null).order("ftd_at").limit(500);
+    nuevos = data || [];
+  } else {
+    const { data } = await sb.from("nexus_cuentas").update({ push_at: marca }).not("ftd_at", "is", null).is("push_at", null).select("id,agente,broker,titular,monto_ftd,ftd_at");
+    nuevos = (data || []).sort((x: any, y: any) => String(x.ftd_at).localeCompare(String(y.ftd_at)));
+  }
+  const brokerNom = (b: string) => b === "IQOPTION" ? "IQ Option" : b === "EXNOVA" ? "Exnova" : (b || "broker");
+  const quienDe = (c: any) => c.titular ? String(c.titular).split(" ").slice(0, 2).join(" ") : "Un cliente";
+  const porAg = new Map<string, any[]>();
+  nuevos.forEach((c: any) => { const k = c.agente || "(sin agente)"; if (!porAg.has(k)) porAg.set(k, []); porAg.get(k)!.push(c); });
+  for (const [ag, lst] of porAg) {
+    const meta = metaDe(ag), metaFtd = +(meta?.meta_ftd || 0), iq = iqDe(ag);
+    const avance = metaFtd ? ` Llevas ${iq}/${metaFtd} FTD de IQ (${Math.round(iq / metaFtd * 100)}% de tu meta).` : ` Llevas ${iq} FTD de IQ este mes.`;
+    const dests = subsDe(ag);
+    if (lst.length > 10) { // ráfaga (p. ej. una recarga grande): uno solo con el total
+      const nIq = lst.filter((c) => c.broker === "IQOPTION").length;
+      for (const s of dests) await enviar(s, { title: `🎉 ¡${lst.length} FTD nuevos!`, body: `${nIq} de IQ Option${lst.length - nIq ? ` y ${lst.length - nIq} de Exnova` : ""}.` + avance, tag: "ftd" });
+      continue;
+    }
+    for (const c of lst) {
+      const iqB = c.broker === "IQOPTION";
+      const title = iqB ? "🎉 ¡Nuevo FTD en IQ Option!" : `🎉 Nuevo FTD en ${brokerNom(c.broker)}`;
+      const body = `${quienDe(c)} depositó ${usd(+c.monto_ftd)}${iqB ? "." : " (no suma a tu meta de IQ)."}` + avance;
+      for (const s of dests) await enviar(s, { title, body, tag: "ftd-" + c.id });
+    }
+  }
+  if (nuevos.length && directores.length) {
+    if (nuevos.length > 10) {
+      const partes = [...porAg].map(([ag, l]) => `${nombreCorto(ag)} ${l.length}`);
+      for (const s of directores) await enviar(s, { title: `🎉 ${nuevos.length} FTD nuevos en el equipo`, body: partes.join(" · "), tag: "ftd-equipo" });
+    } else {
+      for (const c of nuevos) for (const s of directores) await enviar(s, { title: `🎉 FTD de ${nombreCorto(c.agente) || "sin agente"} · ${brokerNom(c.broker)}`, body: `${quienDe(c)} depositó ${usd(+c.monto_ftd)}. ${nombreCorto(c.agente)} lleva ${iqDe(c.agente)} FTD de IQ este mes.`, tag: "ftd-" + c.id });
+    }
+  }
+
+  // 2) Un aviso por cada lead nuevo asignado (solo los que ya tienen agente; los demás esperan a ser asignados)
+  let leads: any[] = [];
+  if (dry) {
+    const { data } = await sb.from("clientes_lead").select("contact_id,agente,nombre,llegada_at").is("push_at", null).not("agente", "is", null).neq("agente", "sin asignar").limit(500);
+    leads = data || [];
+  } else {
+    const { data } = await sb.from("clientes_lead").update({ push_at: marca }).is("push_at", null).not("agente", "is", null).neq("agente", "sin asignar").select("contact_id,agente,nombre,llegada_at");
+    leads = data || [];
+  }
+  const hoyIniUtc = hoy + "T05:00:00Z";
+  const leadsPorAg = new Map<string, any[]>();
+  leads.filter((l: any) => !l.llegada_at || Date.parse(l.llegada_at) > Date.now() - 864e5) // los de más de un día solo se marcan
+    .forEach((l: any) => { if (!leadsPorAg.has(l.agente)) leadsPorAg.set(l.agente, []); leadsPorAg.get(l.agente)!.push(l); });
+  for (const [ag, lst] of leadsPorAg) {
+    const dests = subsDe(ag); if (!dests.length) continue;
+    const { count } = await sb.from("clientes_lead").select("contact_id", { count: "exact", head: true }).eq("agente", ag).gte("llegada_at", hoyIniUtc);
+    const hoyN = count || lst.length;
+    if (lst.length > 10) {
+      for (const s of dests) await enviar(s, { title: `📥 Te llegaron ${lst.length} leads nuevos`, body: `Hoy llevas ${hoyN} leads. ¡Contáctalos ya!`, tag: "leads" });
+      continue;
+    }
+    for (const l of lst) {
+      const nom = String(l.nombre || "").trim() || "Un nuevo cliente";
+      for (const s of dests) await enviar(s, { title: "📥 ¡Nuevo lead! Contáctalo ya", body: `${nom} acaba de llegar. Hoy llevas ${hoyN} lead${hoyN === 1 ? "" : "s"}.`, tag: "lead-" + l.contact_id });
+    }
+  }
+
+  // 3) Hitos de la meta (25/50/75/100% de FTD IQ)
+  for (const m of metas || []) {
+    const metaFtd = +m.meta_ftd || 0; if (!metaFtd) continue;
+    const iq = iqDe(m.agente), hito = Math.min(100, Math.floor(iq / metaFtd * 4) * 25);
+    const k = "hito:" + mes, prev = est.get(m.agente + "|" + k) ?? 0;
+    if (hito > prev) {
+      if (hito >= 25) {
+        const t = hito === 100 ? "🏆 ¡CUMPLISTE TU META DE FTD!" : `🔥 ¡Llegaste al ${hito}% de tu meta!`;
+        const b = hito === 100 ? `${iq} FTD de IQ este mes. ¡Eres Legendary!` : `Llevas ${iq} de ${metaFtd} FTD de IQ. Te faltan ${metaFtd - iq}.`;
+        for (const s of subsDe(m.agente)) await enviar(s, { title: t, body: b, tag: "hito" });
+        for (const s of directores) await enviar(s, { title: `${hito === 100 ? "🏆" : "🔥"} ${nombreCorto(m.agente)} llegó al ${hito}% de su meta`, body: `${iq} de ${metaFtd} FTD de IQ.`, tag: "hito-" + norm(m.agente) });
+      }
+      setEst(m.agente, k, hito);
+    }
+  }
+
+  // 4) Resumen diario "Así vas de tu meta" (una vez al día, desde las 9 p. m.)
+  if (hoyC.getUTCHours() >= HORA_RESUMEN) {
+    const agentes = [...new Set(subs.filter((s) => s.rol !== "director").map((s) => s.agente))];
+    const pend = agentes.filter((ag) => !est.has(ag + "|resumen:" + hoy));
+    if (pend.length) {
+      const ventas = await ventasSheet();
+      const { data: mHoy } = await sb.from("metricas_diarias").select("agente,leads").eq("fecha", hoy);
+      for (const ag of pend) {
+        const meta = metaDe(ag), metaFtd = +(meta?.meta_ftd || 0), metaFact = +(meta?.meta_fact_usd || 0);
+        const iq = iqDe(ag), v = ventaDe(ventas, ag), fact = v ? v.total : 0;
+        const fila = (mHoy || []).find((r: any) => sameAgent(r.agente, ag));
+        const leadsHoy = fila ? +fila.leads || 0 : 0;
+        const falta = Math.max(0, metaFtd - iq), ritmo = falta && diasRest > 1 ? (falta / (diasRest - 1)).toFixed(1) : null;
+        const partes = [
+          metaFtd ? `FTD IQ: ${iq}/${metaFtd} (${Math.round(iq / metaFtd * 100)}%)` : `FTD IQ: ${iq}`,
+          metaFact ? `Facturación: ${usd(fact)}/${usd(metaFact)} (${Math.round(fact / metaFact * 100)}%)` : `Facturación: ${usd(fact)}`,
+          `Leads hoy: ${leadsHoy}`,
+        ];
+        const cola = falta ? (ritmo ? ` Te faltan ${falta} FTD: ${ritmo} por día.` : ` Te faltan ${falta} FTD.`) : (metaFtd ? " ¡Meta de FTD cumplida! 🏆" : "");
+        for (const s of subsDe(ag)) await enviar(s, { title: `📊 Así vas de tu meta, ${nombreCorto(ag)}`, body: partes.join(" · ") + "." + cola, tag: "resumen" });
+        setEst(ag, "resumen:" + hoy, 1);
+      }
+    }
+  }
+
+  if (!dry && nuevosEst.length) await sb.from("push_estado").upsert(nuevosEst, { onConflict: "agente,clave" });
+  return json({ ok: true, dry, subs: subs.length, ftd_nuevos: nuevos.length, leads_nuevos: leads.length, enviados, fallidos, log: log.slice(0, 200) });
+});

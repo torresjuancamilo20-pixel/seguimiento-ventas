@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Eva · Prima de diciembre</title>
+<!-- Carrusel 1080x1350 (7 láminas): qué hacer con la prima de diciembre. -->
+<style>
+@font-face{font-family:'Montserrat';font-weight:500;src:url(../fonts/montserrat-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Montserrat';font-weight:600;src:url(../fonts/montserrat-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Montserrat';font-weight:700;src:url(../fonts/montserrat-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Montserrat';font-weight:800;src:url(../fonts/montserrat-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:'Playfair Display';font-weight:700;src:url(../fonts/playfair-display-latin-700-normal.woff2) format('woff2')}
+:root{--bg:#0C0A12;--rosa:#F06CE0;--brand:#E24BD8;--morado:#A855F7;--txt:#F3EEFB;--muted:#9A90AB;--ok:#2DD4A0;--bad:#F2557A;--oro:#F5B342}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#222;font-family:'Montserrat',sans-serif;color:var(--txt)}
+.lam{width:1080px;height:1350px;position:relative;overflow:hidden;background:radial-gradient(1000px 800px at 85% 110%,rgba(168,85,247,.16),transparent 65%),radial-gradient(700px 600px at 0% 0%,rgba(226,75,216,.10),transparent 65%),var(--bg);margin-bottom:20px}
+.hd{position:absolute;left:70px;right:70px;top:60px;display:flex;justify-content:space-between;align-items:center;font-size:26px;font-weight:700;color:var(--muted)}
+.mk{display:flex;align-items:center;gap:14px;color:#fff}
+.mk i{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--rosa),var(--morado));display:flex;align-items:center;justify-content:center;font-family:'Playfair Display';font-style:normal;font-size:30px}
+.cp{position:absolute;left:70px;right:70px;top:190px}
+.lbl{font-size:28px;font-weight:700;color:var(--muted)}
+h1{font-size:88px;font-weight:800;letter-spacing:-3px;line-height:1.04;margin-top:14px}
+h2{font-size:72px;font-weight:800;letter-spacing:-2.5px;line-height:1.06;margin-top:14px}
+.sub{font-size:34px;font-weight:500;color:var(--muted);margin-top:24px;line-height:1.4}
+.grad{background:linear-gradient(120deg,var(--rosa),var(--brand) 55%,var(--morado));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.desl{position:absolute;left:70px;bottom:70px;font-size:26px;font-weight:700;padding:16px 28px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12)}
+.panel{position:absolute;left:70px;right:70px;border-radius:36px;background:linear-gradient(180deg,#17131f,#110e18);border:1px solid rgba(255,255,255,.08);padding:36px 40px}
+.fila{display:flex;align-items:center;gap:24px;padding:22px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:34px;font-weight:700}
+.fila:last-child{border:0}
+.fila .ic{width:66px;height:66px;border-radius:18px;display:flex;align-items:center;justify-content:center;flex:none}
+.fila .ic svg{width:36px;height:36px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.fila .tx{flex:1}.fila .tx small{display:block;font-size:24px;font-weight:600;color:var(--muted);margin-top:4px}
+.fila .v{font-weight:800}
+.bar{height:12px;border-radius:6px;background:rgba(255,255,255,.08);margin-top:12px;overflow:hidden}.bar i{display:block;height:100%;border-radius:6px}
+/* teléfono */
+.tel{position:absolute;width:560px;height:900px;border-radius:70px;background:#05040a;border:3px solid #2a2433;padding:22px;box-shadow:0 40px 100px rgba(0,0,0,.6)}
+.tel .scr{width:100%;height:100%;border-radius:52px;background:#0d1714;overflow:hidden;position:relative}
+.tel .top{height:150px;background:#132420;display:flex;align-items:flex-end;gap:18px;padding:0 30px 22px;font-size:30px;font-weight:800}
+.tel .top span{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--rosa),var(--morado));display:flex;align-items:center;justify-content:center;font-family:'Playfair Display';font-size:34px}
+.tel .top small{display:block;font-size:20px;font-weight:600;color:#8fb5a8}
+.msgs{padding:26px 24px}
+.b{padding:16px 22px;border-radius:22px;font-size:25px;font-weight:600;width:fit-content;max-width:88%;margin-bottom:14px;line-height:1.35}
+.b.yo{margin-left:auto;background:#1f6f54;border-bottom-right-radius:6px;font-weight:700}
+.b.eva{background:#1d2622;border-bottom-left-radius:6px;color:#dfeee8}
+.b.eva b{color:#F9A8F0}
+.chatL .b{font-size:34px;padding:22px 30px;border-radius:28px}
+.op{display:flex;justify-content:space-between;align-items:center;font-size:40px;font-weight:700;padding:20px 0}
+.op .v{font-weight:800}
+.tot{display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:26px;border-top:2px dashed rgba(255,255,255,.18)}
+.cta{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.cta .ico{width:150px;height:150px;border-radius:40px;background:linear-gradient(135deg,var(--rosa),var(--brand) 50%,var(--morado));display:flex;align-items:center;justify-content:center;font-family:'Playfair Display';font-size:110px;box-shadow:0 30px 80px rgba(226,75,216,.35)}
+.cta h2{margin-top:50px;font-size:76px}
+.cta p{font-size:32px;color:var(--muted);margin-top:20px;max-width:780px;line-height:1.4}
+.cta .url{margin-top:44px;font-size:36px;font-weight:800;padding:24px 50px;border-radius:999px;background:#fff;color:#160F22}
+.cta .fine{position:absolute;bottom:70px;font-size:22px;color:#6f6680}
+</style><style>
+.n{font-size:30px;font-weight:800;color:var(--rosa);letter-spacing:4px}
+.vs{position:absolute;left:70px;right:70px;top:560px;display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.col{border-radius:30px;padding:30px 30px 18px;border:1px solid rgba(255,255,255,.08);background:#141019}
+.col.eva{background:linear-gradient(180deg,rgba(226,75,216,.16),rgba(168,85,247,.08));border-color:rgba(240,108,224,.5)}
+.col h3{font-size:34px;font-weight:800;margin-bottom:14px}
+.it{display:flex;gap:16px;align-items:flex-start;font-size:28px;font-weight:600;line-height:1.3;padding:14px 0;border-top:1px solid rgba(255,255,255,.07);color:#cfc6de}
+.it b{flex:none;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px}
+.no b{background:rgba(242,85,122,.15);color:var(--bad)} .si b{background:rgba(45,212,160,.15);color:var(--ok)}
+.chipz{display:flex;flex-wrap:wrap;gap:16px}
+.chipz span{font-size:36px;font-weight:800;padding:18px 28px;border-radius:20px;background:rgba(255,255,255,.05);border:1px solid rgba(240,108,224,.4)}
+</style>
+<style>
+.hl{display:inline-block;padding:0 14px 6px;border-radius:12px;background:linear-gradient(120deg,var(--rosa),var(--brand) 55%,var(--morado));color:#fff;-webkit-text-fill-color:#fff}
+.big3{font-size:120px;font-weight:800;letter-spacing:-5px;line-height:1}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.cmp>div{border-radius:26px;padding:28px;text-align:center}
+.cmp b{display:block;font-size:56px;font-weight:800;margin-top:8px}
+.cmp small{display:block;font-size:24px;color:var(--muted);margin-top:8px;line-height:1.35}
+</style>
+<style>
+.split{display:flex;height:70px;border-radius:20px;overflow:hidden;margin:18px 0 30px}
+.split i{display:flex;align-items:center;justify-content:center;font-style:normal;font-size:28px;font-weight:800;color:#fff}
+.dot{width:22px;height:22px;border-radius:50%;flex:none}
+.fuente{position:absolute;left:70px;right:70px;bottom:60px;font-size:22px;color:#6f6680;line-height:1.4}
+</style>
+</head><body>
+
+<section class="lam" id="c1"><div class="hd"><span class="mk"><i>E</i>Eva</span><span>1/7</span></div>
+  <div class="cp"><div class="lbl">Prima de diciembre (aguinaldo)</div><h1>Llega la prima <span style="font-size:.62em;color:var(--muted);letter-spacing:-1px">(aguinaldo)</span><br>¿Ya sabes <span class="hl">a dónde va?</span></h1><p class="sub">Si no le das un plan antes de que llegue, diciembre decide por ti. Aquí va uno en 3 partes.</p></div>
+  <div class="panel" style="top:760px">
+    <div class="fila"><span class="dot" style="background:var(--rosa)"></span><div class="tx">1 · Lo que te cobra intereses</div></div>
+    <div class="fila"><span class="dot" style="background:var(--oro)"></span><div class="tx">2 · La cuesta de enero</div></div>
+    <div class="fila"><span class="dot" style="background:var(--ok)"></span><div class="tx">3 · Diciembre, con tope</div></div>
+  </div>
+  <div class="desl">Desliza →</div>
+</section>
+
+<section class="lam" id="c2"><div class="hd"><span class="mk"><i>E</i>Eva</span><span>2/7</span></div>
+  <div class="cp"><div class="lbl">Primero, lo básico</div><h2>¿Cuánto es tu<br><span class="hl">prima?</span> <span style="font-size:.62em;color:var(--muted);letter-spacing:-1px">(aguinaldo)</span></h2><p class="sub">Si trabajaste todo el semestre, es más o menos <b style="color:#fff">medio salario</b>. Te la deben pagar a más tardar el <b style="color:#fff">20 de diciembre</b>.</p></div>
+  <div class="panel" style="top:800px">
+    <div class="op"><span>Salario mensual</span><span class="v">$2.000.000</span></div>
+    <div class="op"><span>Semestre trabajado</span><span class="v">Completo</span></div>
+    <div class="tot"><span style="font-size:40px;font-weight:800">Prima de diciembre</span><span class="big3 grad" style="font-size:80px;letter-spacing:-3px">$1.000.000</span></div>
+  </div>
+  <div class="fuente">Cifras de ejemplo. Fuente: Código Sustantivo del Trabajo de Colombia, art. 306 (un mes de salario por año, pagado en dos partes: junio y diciembre).</div>
+</section>
+
+<section class="lam" id="c3"><div class="hd"><span class="mk"><i>E</i>Eva</span><span>3/7</span></div>
+  <div class="cp"><div class="lbl">El plan</div><h2>Divídela<br><span class="hl">antes</span> de que llegue.</h2><p class="sub">Un ejemplo con $1.000.000. Ajusta los porcentajes a tu caso, lo importante es decidirlo hoy.</p></div>
+  <div class="panel" style="top:760px">
+    <div class="split"><i style="width:40%;background:var(--rosa)">40%</i><i style="width:30%;background:var(--oro);color:#2a1a00">30%</i><i style="width:30%;background:var(--ok);color:#06281d">30%</i></div>
+    <div class="fila"><span class="dot" style="background:var(--rosa)"></span><div class="tx">Deudas caras o ahorro</div><span class="v">$400.000</span></div>
+    <div class="fila"><span class="dot" style="background:var(--oro)"></span><div class="tx">Gastos de enero</div><span class="v">$300.000</span></div>
+    <div class="fila"><span class="dot" style="background:var(--ok)"></span><div class="tx">Regalos y planes</div><span class="v">$300.000</span></div>
+  </div>
+</section>
+
+<section class="lam" id="c4"><div class="hd"><span class="mk"><i>E</i>Eva</span><span>4/7</span></div>
+  <div class="cp"><div class="n">PARTE 1</div><h2>Primero, lo que<br>te <span class="hl">cobra intereses.</span></h2><p class="sub">Abonar a la tarjeta de crédito o al crédito más caro es una “ganancia” segura: cada peso que abonas deja de cobrarte interés. ¿Sin deudas? Esa parte va a tu ahorro.</p></div>
+  <div class="panel" style="top:860px">
+    <div class="fila"><div class="tx">Tarjeta de crédito<small>La tasa más alta: va primero</small></div><span class="v" style="color:var(--rosa)">Abonar</span></div>
+    <div class="fila"><div class="tx">Sin deudas<small>Fondo de emergencias</small></div><span class="v" style="color:var(--ok)">Ahorrar</span></div>
+  </div>
+</section>
+
+<section class="lam" id="c5"><div class="hd"><span class="mk"><i>E</i>Eva</span><span>5/7</span></div>
+  <div class="cp"><div class="n">PARTE 2</div><h2>Guarda para<br>la <span class="hl">cuesta de enero.</span></h2><p class="sub">Enero llega con cobros que se repiten cada año. Si los separas hoy, no los pagas con la tarjeta.</p></div>
+  <div class="panel chipz" style="top:820px;background:none;border:0;padding:0">
+    <span>Matrícula</span><span>Útiles</span><span>SOAT</span><span>Impuesto predial</span><span>Arriendo</span><span>Servicios</span>
+  </div>
+</section>
+
+<section class="lam" id="c6"><div class="hd"><span class="mk"><i>E</i>Eva</span><span>6/7</span></div>
+  <div class="cp"><div class="n">PARTE 3</div><h2>Disfruta diciembre,<br><span class="hl">con tope.</span></h2><p class="sub">Regalos, novenas y salidas sí, pero con un límite. Anota cada gasto apenas lo haces para saber cuánto te queda del tope.</p></div>
+  <div class="panel chatL" style="top:880px;background:#0d1714">
+    <div class="b yo">regalo mamá 120000</div>
+    <div class="b eva">¡Anotado! Regalos · <b>$120.000</b><br>Te quedan <b>$180.000</b> de tu tope de diciembre.</div>
+  </div>
+</section>
+
+<section class="lam" id="c7"><div class="hd"><span class="mk"><i>E</i>Eva</span><span>7/7</span></div>
+  <div class="cta"><div class="ico">E</div><h2>Que la prima <span style="font-size:.62em;color:var(--muted);letter-spacing:-1px">(aguinaldo)</span><br><span class="grad">te dure de verdad.</span></h2><p>Anota por WhatsApp o paga con Apple Pay y Google Pay, y Eva te dice cuánto te queda. Primer mes a <b style="color:#fff">$4,99 USD</b>.</p><div class="url">evafinanzas.us</div><div class="fine">Cifras de ejemplo. Contenido educativo, no es asesoría financiera.</div></div>
+</section>
+</body></html>

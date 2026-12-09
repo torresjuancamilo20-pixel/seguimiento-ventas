@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Eva · 25 millones (Lauren)</title>
+<!-- Reel 9:16 explicativo. Los tiempos salen de la voz (eva-25-millones-tiempos.js);
+     todas las animaciones se crean con Web Animations para renderizar cuadro a cuadro. -->
+<style>
+@font-face{font-family:'Montserrat';font-weight:500;src:url(fonts/montserrat-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Montserrat';font-weight:600;src:url(fonts/montserrat-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Montserrat';font-weight:700;src:url(fonts/montserrat-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Montserrat';font-weight:800;src:url(fonts/montserrat-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:'Montserrat';font-weight:900;src:url(fonts/montserrat-latin-900-normal.woff2) format('woff2')}
+@font-face{font-family:'Playfair Display';font-weight:700;src:url(fonts/playfair-display-latin-700-normal.woff2) format('woff2')}
+:root{--bg:#0A0711;--panel:#141020;--panel2:#1B1529;--rosa:#F06CE0;--brand:#E24BD8;--morado:#A855F7;--txt:#F3EEFB;--muted:#8F85A3;--ok:#2DD4A0;--bad:#F2557A;--oro:#F5B342;--line:rgba(255,255,255,.09)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--bg);font-family:'Montserrat',sans-serif;color:var(--txt)}
+#fondo{position:absolute;inset:0;background:
+  radial-gradient(900px 700px at 50% 52%,rgba(168,85,247,.16),transparent 70%),
+  radial-gradient(800px 600px at 50% 110%,rgba(226,75,216,.12),transparent 70%)}
+#grid{position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:72px 72px;opacity:.35;
+  -webkit-mask-image:radial-gradient(800px 900px at 50% 55%,#000,transparent 80%)}
+/* subtítulo palabra por palabra */
+#subs{position:absolute;left:60px;right:60px;top:300px;height:190px}
+.chunk{position:absolute;inset:0;display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:6px 18px;font-size:60px;font-weight:600;line-height:1.25;text-align:center;opacity:0}
+.w{opacity:0;color:var(--muted)}
+.w.hl{position:relative;color:#fff;font-weight:800;padding:0 10px;margin:0 -6px}
+.w.hl::before{content:"";position:absolute;inset:-2px 0;border:3px solid var(--rosa);background:rgba(226,75,216,.18);border-radius:6px}
+.w.hl i{position:absolute;left:-6px;top:-8px;width:12px;height:12px;border-radius:50%;background:#fff}
+.w.hl b{position:absolute;right:-6px;bottom:-8px;width:12px;height:12px;border-radius:50%;background:#fff}
+#ig{position:absolute;right:70px;top:530px;display:flex;align-items:center;gap:12px;font-size:24px;font-weight:700;letter-spacing:1px;color:#cfc6de}
+/* escenas */
+.esc{position:absolute;left:0;right:0;top:620px;height:900px;opacity:0}
+.tit{text-align:center;font-size:74px;font-weight:800;letter-spacing:-1.5px}
+.tit small{display:block;font-size:26px;font-weight:800;letter-spacing:8px;color:var(--rosa);margin-bottom:6px}
+.tit::after{content:"";display:block;width:110px;height:5px;border-radius:3px;margin:22px auto 0;background:var(--ul,var(--rosa))}
+.card{position:absolute;left:90px;right:90px;top:200px;height:600px;border-radius:40px;background:linear-gradient(180deg,rgba(32,25,48,.92),rgba(18,14,28,.92));border:2px solid rgba(255,255,255,.1);box-shadow:0 40px 100px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06);overflow:hidden}
+.chip{position:absolute;left:0;right:0;margin:0 auto;width:fit-content;padding:14px 30px;border-radius:14px;font-size:30px;font-weight:800;white-space:nowrap}
+.cv{position:absolute;inset:0}
+svg{overflow:visible}
+.cuenta{position:absolute;left:50%;top:115px;width:440px;height:270px;margin-left:-220px;border-radius:30px;background:linear-gradient(140deg,#2b1f42,#1a1428);border:2px solid rgba(240,108,224,.35);padding:34px 38px}
+.cuenta .lb{font-size:26px;font-weight:700;color:var(--muted)}
+.cuenta .num{position:absolute;left:38px;top:84px;font-size:68px;font-weight:900;letter-spacing:-2px}
+.hueco{position:absolute;bottom:22px;width:22px;height:22px;border-radius:50%;background:#07050c;box-shadow:inset 0 3px 6px rgba(0,0,0,.8)}
+.tag{position:absolute;font-size:24px;font-weight:800;letter-spacing:3px;padding:8px 16px;border-radius:8px;border:2px solid currentColor}
+.gasto{position:absolute;left:90px;right:90px;height:96px;border-radius:22px;background:var(--panel2);border:2px solid rgba(255,255,255,.08);display:flex;align-items:center;justify-content:space-between;padding:0 34px;font-size:38px;font-weight:700}
+.gasto b{color:var(--bad);font-weight:800}
+.barra{position:absolute;left:90px;right:90px;height:44px;border-radius:22px;background:#0d0a15;border:2px solid rgba(255,255,255,.08);overflow:hidden}
+.barra i{position:absolute;inset:0;border-radius:22px;transform-origin:left}
+.papel{position:absolute;width:280px;height:340px;border-radius:24px;background:linear-gradient(180deg,#d9d3e6,#b8aecb);padding:26px;color:#2a2238}
+.papel b{display:block;font-size:30px;font-weight:800;margin-bottom:24px}
+.papel s{display:block;height:12px;border-radius:6px;background:rgba(42,34,56,.35);margin:20px 0;text-decoration:none}
+.papel em{position:absolute;right:20px;bottom:14px;font-style:normal;font-size:110px;font-weight:900;color:var(--bad);line-height:1}
+.col{position:absolute;bottom:110px;width:200px;border-radius:20px 20px 8px 8px;transform-origin:bottom}
+.col span{position:absolute;top:-60px;left:0;right:0;text-align:center;font-size:30px;font-weight:800}
+.logo{display:flex;align-items:baseline;justify-content:center}
+.logo .E{font-family:'Playfair Display';font-weight:700;font-size:200px;line-height:.8;background:linear-gradient(120deg,var(--rosa),var(--brand) 55%,var(--morado));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.logo .va{font-weight:700;font-size:100px;letter-spacing:-3px;margin-left:-2px;color:#fff}
+.sil{position:absolute;height:250px;filter:drop-shadow(0 0 30px rgba(226,75,216,.45))}
+.mods{position:absolute;left:50px;right:50px;top:46px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.mod{height:220px;border-radius:24px;background:#120e1c;border:2px solid rgba(255,255,255,.07);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;font-size:27px;font-weight:800;color:#5d5470;text-align:center;line-height:1.15}
+.mod svg{width:74px;height:74px;stroke:currentColor;fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.cta{display:inline-block;padding:30px 60px;border-radius:999px;font-size:50px;font-weight:800;color:#fff;background:linear-gradient(120deg,var(--rosa),var(--brand) 55%,var(--morado));box-shadow:0 20px 60px rgba(226,75,216,.4)}
+#fin{position:absolute;inset:0;background:#06040a;opacity:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:30px}
+#fin .h{font-size:52px;font-weight:800;letter-spacing:1px}
+</style><style>
+.pg{left:90px;right:90px}
+.bb{position:absolute;padding:24px 32px;border-radius:30px;font-size:40px;font-weight:700;line-height:1.3;color:#fff;max-width:620px}
+.bb.yo{right:60px;background:#1f6f54;border-bottom-right-radius:8px}
+.bb.eva{left:60px;background:#1d2622;border-bottom-left-radius:8px;font-weight:600}
+.wallet{position:absolute;top:40px;width:360px;height:260px;border-radius:30px;padding:28px 30px;background:linear-gradient(135deg,#2b1f42,#120d1c);border:2px solid rgba(255,255,255,.14);text-align:center}
+.wallet small{font-size:24px;font-weight:700;color:var(--muted);letter-spacing:2px}
+.wb{margin:20px auto 18px;padding:20px 0;border-radius:18px;font-size:40px;font-weight:800}
+.wb.ap{background:#000;color:#fff;border:2px solid #444}
+.wb.gp{background:#fff;color:#1f1f1f}
+.wm{font-size:28px;font-weight:700;color:#e9e2f2}
+.tarjeta{position:absolute;left:190px;right:190px;top:40px;height:250px;border-radius:30px;padding:30px 40px;background:linear-gradient(135deg,#2b1f42,#120d1c);border:2px solid rgba(255,255,255,.14)}
+.tarjeta small{font-size:26px;font-weight:700;color:var(--muted)}
+.noti{position:absolute;left:110px;right:110px;top:380px;display:flex;gap:22px;align-items:center;padding:26px 30px;border-radius:28px;background:rgba(30,22,44,.95);border:2px solid rgba(240,108,224,.5);font-size:32px;line-height:1.35}
+.noti .mini{width:74px;height:74px;flex:none;border-radius:18px;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display';font-size:46px;background:linear-gradient(135deg,var(--rosa),var(--morado))}
+.fila2{position:absolute;left:70px;right:70px;height:90px;border-radius:22px;background:var(--panel2);border:2px solid rgba(255,255,255,.08);display:flex;justify-content:space-between;align-items:center;padding:0 30px;font-size:36px;font-weight:700;overflow:hidden}
+.fila2 i{position:absolute;left:0;bottom:0;height:6px}
+.badge{font-style:normal;font-size:20px;font-weight:800;letter-spacing:2px;color:var(--oro);border:2px solid var(--oro);border-radius:8px;padding:4px 10px;margin-left:14px;vertical-align:middle}
+.meta2{position:absolute;left:70px;right:70px;font-size:36px;font-weight:700;display:flex;justify-content:space-between;flex-wrap:wrap}
+.bar2{width:100%;height:36px;border-radius:18px;background:#0d0a15;border:2px solid rgba(255,255,255,.08);margin-top:18px;overflow:hidden}
+.bar2 i{display:block;height:100%;border-radius:18px;transform-origin:left}
+.chips2{position:absolute;left:60px;right:60px;top:60px;display:flex;flex-wrap:wrap;gap:20px;justify-content:center}
+.chips2 span{font-size:46px;font-weight:800;padding:22px 36px;border-radius:24px;background:rgba(255,255,255,.05);border:2px solid rgba(240,108,224,.4)}
+</style>
+<style>
+#hoja{position:absolute;left:70px;right:70px;top:790px;border-radius:24px;overflow:visible;background:#fff;color:#1f2933;box-shadow:0 40px 100px rgba(0,0,0,.55);opacity:0}
+.xbar{display:flex;align-items:center;gap:20px;padding:18px 24px;background:#1e7145;color:#fff;font-size:26px;font-weight:700;border-radius:24px 24px 0 0}
+.xbar .dots i{display:inline-block;width:14px;height:14px;border-radius:50%;background:rgba(255,255,255,.5);margin-right:8px}
+.xedit{margin-left:auto;font-size:20px;font-weight:600;opacity:.85}
+.xgrid{font-family:'Montserrat',sans-serif;border-radius:0 0 24px 24px;overflow:hidden}
+.xr{display:grid;grid-template-columns:60px 150px 1fr 200px;border-bottom:1px solid #dfe3e8;font-size:30px;font-weight:600;height:66px;align-items:center}
+.xr span{padding:0 16px;border-right:1px solid #dfe3e8;height:100%;display:flex;align-items:center}
+.xr span:first-child{background:#f1f3f5;color:#8a94a0;font-size:22px;justify-content:center}
+.xr span:last-child{justify-content:flex-end;border-right:0}
+.xh{background:#f1f3f5;color:#52606d;font-size:24px;font-weight:800;height:54px}
+.vac span{color:#c0c7cf}
+.xt{font-weight:800}
+.err{color:#d64545;font-weight:800}
+.bb{position:absolute;padding:24px 32px;border-radius:30px;font-size:40px;font-weight:700;line-height:1.3;color:#fff;max-width:620px}
+.bb.yo{right:60px;background:#1f6f54;border-bottom-right-radius:8px}
+.bb.eva{left:60px;background:#1d2622;border-bottom-left-radius:8px;font-weight:600}
+.noti{position:absolute;left:80px;right:80px;display:flex;gap:22px;align-items:center;padding:26px 30px;border-radius:28px;background:rgba(30,22,44,.95);border:2px solid rgba(240,108,224,.5);font-size:32px;line-height:1.35}
+.noti .mini{width:74px;height:74px;flex:none;border-radius:18px;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display';font-size:46px;color:#fff;background:linear-gradient(135deg,var(--rosa),var(--morado))}
+.gradt{background:linear-gradient(120deg,var(--rosa),var(--brand) 55%,var(--morado));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+#hoja .chip{position:absolute;left:0;right:0;margin:0 auto;width:fit-content}
+</style>
+<style>
+.dato{position:absolute;left:80px;right:80px;height:160px;border-radius:28px;background:var(--panel2);border:2px solid rgba(255,255,255,.08);display:flex;align-items:center;justify-content:space-between;padding:0 40px}
+.dato small{font-size:30px;font-weight:700;color:var(--muted)}
+.dato b{font-size:64px;font-weight:900;letter-spacing:-2px}
+.dato em{font-style:normal;font-size:26px;font-weight:700;color:var(--rosa)}
+.por{position:absolute;left:0;right:0;font-size:80px;font-weight:900;color:var(--rosa);line-height:1}
+.cnt{position:relative;height:150px;margin-top:20px}
+.cnt span{position:absolute;left:0;right:0;font-size:118px;font-weight:900;letter-spacing:-5px;opacity:0;background:linear-gradient(120deg,var(--rosa),var(--brand) 55%,var(--morado));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.cmp2{position:absolute;left:70px;right:70px;height:170px;border-radius:28px;background:var(--panel2);border:2px solid rgba(255,255,255,.08);padding:26px 40px}
+.cmp2 span{display:block;font-size:30px;font-weight:700;color:var(--muted)}
+.cmp2 b{display:block;font-size:78px;font-weight:900;letter-spacing:-3px;margin-top:6px}
+.res{width:660px;max-width:none;font-size:32px;padding:26px 34px}
+.rl{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+.rl span{color:#cfc6de;font-weight:600}
+.rl.big{border:0;font-size:40px;padding-top:18px}
+.rl.big span{color:#fff;font-weight:800}.rl.big b{color:var(--ok)}
+</style>
+</head><body>
+<div id="fondo"></div><div id="grid"></div>
+<div id="subs"></div>
+<div id="ig"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="#fff"/></svg>@EVAFINANZAS.US</div>
+
+<section class="esc" id="e-gancho">
+  <div class="tit">Haz la cuenta</div>
+  <div class="card" style="text-align:center">
+    <div class="dato" id="g1" style="top:70px"><small>Salario</small><b>$2.000.000</b><em>al mes</em></div>
+    <div class="por" id="gx" style="top:250px">×</div>
+    <div class="dato" id="g2" style="top:330px"><small>Durante</small><b>12 meses</b><em>+ prima</em></div>
+  </div>
+</section>
+<section class="esc" id="e-contador">
+  <div class="tit">Este año te pagaron</div>
+  <div class="card" style="text-align:center">
+    <div style="margin-top:110px;font-size:32px;font-weight:700;color:var(--muted);letter-spacing:4px">EN TOTAL</div>
+    <div id="cnt" class="cnt"></div>
+    <div id="mas" class="chip" style="top:420px;color:#F9A8F0;background:rgba(226,75,216,.14);border:2px solid rgba(240,108,224,.55);font-size:38px">Más de 25 millones</div>
+    <div style="position:absolute;left:0;right:0;bottom:24px;font-size:22px;color:#6f6680">Ejemplo: $2.000.000 × 12 meses + prima</div>
+  </div>
+</section>
+<section class="esc" id="e-donde" style="--ul:var(--bad)">
+  <div class="tit">¿Dónde están?</div>
+  <div class="card">
+    <div class="cmp2" id="d1" style="top:70px"><span>Lo que te pagaron</span><b class="gradt">$26.000.000</b></div>
+    <div class="cmp2" id="d2" style="top:270px"><span>Lo que tienes hoy</span><b style="color:var(--bad)">¿?</b></div>
+  </div>
+</section>
+<section class="esc" id="e-nadie" style="--ul:var(--oro)">
+  <div class="tit">No es lo que ganas</div>
+  <div class="card" style="text-align:center">
+    <div id="n1" style="margin-top:130px;font-size:56px;font-weight:800;color:var(--muted);text-decoration:line-through;text-decoration-color:var(--bad);text-decoration-thickness:6px">“Gano muy poco”</div>
+    <div id="n2" style="margin-top:60px;font-size:60px;font-weight:900;line-height:1.15">Es lo que<br><span class="gradt">no ves.</span></div>
+  </div>
+</section>
+<section class="esc" id="e-fugas" style="--ul:var(--bad)">
+  <div class="tit">Se va por aquí</div>
+  <div class="card">
+    <div class="gasto" id="f1" style="top:60px"><span>Un café</span><b>−$6.000</b></div>
+    <div class="gasto" id="f2" style="top:186px"><span>Un domicilio</span><b>−$32.000</b></div>
+    <div class="gasto" id="f3" style="top:312px"><span>Suscripción sin usar</span><b>−$26.900</b></div>
+    <div class="chip" id="f4" style="top:470px;color:var(--bad);background:rgba(242,85,122,.12);border:2px solid rgba(242,85,122,.5)">Todos los días, sin que lo notes</div>
+  </div>
+</section>
+<section class="esc" id="e-eva" style="--ul:var(--ok)">
+  <div class="tit">Con Eva lo ves</div>
+  <div class="card" style="background:#0d1714">
+    <div class="bb yo" id="w1" style="top:40px">¿en qué se me fue la plata?</div>
+    <div class="bb eva res" id="w2" style="top:215px">
+      <div class="rl"><span>Comida y domicilios</span><b>$486.000</b></div>
+      <div class="rl"><span>Transporte</span><b>$212.000</b></div>
+      <div class="rl"><span>Suscripciones</span><b>$118.700</b></div>
+      <div class="rl big"><span>Te queda</span><b>$1.183.300</b></div>
+    </div>
+  </div>
+</section>
+<section class="esc" id="e-cierre">
+  <div class="card" style="top:40px;height:780px;text-align:center">
+    <img class="sil" src="marca/eva-silueta.svg" alt="" style="left:0;right:0;margin:0 auto;top:50px;height:240px">
+    <div class="logo" style="margin-top:310px"><span class="E">E</span><span class="va">va</span></div>
+    <div id="oferta" style="margin-top:26px;font-size:40px;font-weight:800"><span class="gradt">Que no desaparezcan los próximos 25</span></div>
+    <div id="ctab" style="margin-top:30px"><span class="cta">evafinanzas.us</span></div>
+  </div>
+</section>
+<div id="fin">
+  <svg width="150" height="150" viewBox="0 0 24 24" fill="none" stroke="url(#gi)" stroke-width="2"><defs><linearGradient id="gi" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#F5B342"/><stop offset=".5" stop-color="#E24BD8"/><stop offset="1" stop-color="#A855F7"/></linearGradient></defs><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="#E24BD8"/></svg>
+  <div class="h">@evafinanzas.us</div>
+</div>
+
+<script src="eva-25-millones-tiempos.js"></script>
+<script>
+const F = T.frases, D = T.duracion * 1000, $ = (q) => document.querySelector(q), $$ = (q) => [...document.querySelectorAll(q)];
+const EZ = 'cubic-bezier(.2,.8,.2,1)';
+// track(el, [[segundos, {props}], ...]) → una animación de toda la duración del video
+function track(el, kf) {
+  kf.sort((a, b) => a[0] - b[0]);
+  const fr = kf.map(([t, p]) => ({ ...p, offset: Math.min(1, Math.max(0, t * 1000 / D)), easing: EZ }));
+  if (fr[0].offset > 0) fr.unshift({ ...fr[0], offset: 0 });
+  if (fr[fr.length - 1].offset < 1) fr.push({ ...fr[fr.length - 1], offset: 1 });
+  el.animate(fr, { duration: D, fill: 'both' });
+}
+const show = (el, t0, t1, d = .4, desde = 'translateY(40px) scale(.96)') => track(el, [
+  [t0, { opacity: 0, transform: desde }], [t0 + d, { opacity: 1, transform: 'none' }],
+  [t1 - .25, { opacity: 1, transform: 'none' }], [t1, { opacity: 0, transform: 'none' }]]);
+const pop = (el, t, hasta = 99) => show(el, t, hasta, .35, 'scale(.6)');
+const dibujar = (el, t, d = .8) => { const L = el.getTotalLength(); el.style.strokeDasharray = L; track(el, [[t, { strokeDashoffset: L }], [t + d, { strokeDashoffset: 0 }]]); };
+
+// tiempos por palabra (proporcional a las letras de cada palabra dentro de la frase)
+F.forEach((f) => {
+  const toks = []; let hl = false;
+  for (let raw of f.texto.split(' ')) {
+    let a = raw.startsWith('*'), b = raw.replace(/[.,:…]+$/, '').endsWith('*');
+    if (a) hl = true;
+    toks.push({ txt: raw.replace(/\*/g, ''), hl });
+    if (b) hl = false;
+  }
+  const pesos = toks.map((w) => w.txt.length + 2), tot = pesos.reduce((a, b) => a + b, 0);
+  let acc = 0;
+  toks.forEach((w, i) => { w.t = f.ini + (f.fin - f.ini) * acc / tot; acc += pesos[i]; });
+  f.toks = toks;
+});
+const tw = (i, palabra) => { const w = F[i].toks.find((w) => w.txt.toLowerCase().includes(palabra)); return w ? w.t : F[i].ini; };
+
+// subtítulos: bloques de hasta 5 palabras
+const subs = $('#subs'), bloques = [];
+F.forEach((f, i) => {
+  let cur = [];
+  f.toks.forEach((w, k) => {
+    cur.push(w);
+    const dentro = w.hl && f.toks[k + 1] && f.toks[k + 1].hl;
+    const corte = /[.,:…]$/.test(w.txt) && cur.length >= 3;
+    if ((cur.length >= 5 && !dentro) || corte || k === f.toks.length - 1) { bloques.push(cur); cur = []; }
+  });
+});
+bloques.forEach((b, i) => {
+  const el = document.createElement('div'); el.className = 'chunk'; subs.appendChild(el);
+  const t0 = b[0].t - .05, t1 = i + 1 < bloques.length ? bloques[i + 1][0].t - .05 : D / 1000 - 1.6;
+  track(el, [[t0, { opacity: 1 }], [t1 - .001, { opacity: 1 }], [t1, { opacity: 0 }]]);
+  b.forEach((w, k) => {
+    const s = document.createElement('span'); s.className = 'w' + (w.hl ? ' hl' : ''); s.textContent = w.txt;
+    if (w.hl) { s.appendChild(document.createElement('i')); s.appendChild(document.createElement('b')); }
+    el.appendChild(s);
+    const sig = k + 1 < b.length ? b[k + 1].t : t1;
+    const kf = [[w.t - .06, { opacity: 0, transform: 'translateY(14px)' }], [w.t + .08, { opacity: 1, transform: 'none' }]];
+    if (!w.hl) { kf[0][1].color = '#ffffff'; kf[1][1].color = '#ffffff'; kf.push([sig, { color: '#ffffff' }], [sig + .15, { color: '#8F85A3' }]); }
+    track(s, kf);
+  });
+});
+
+const ESC = ['gancho', 'contador', 'donde', 'nadie', 'fugas', 'eva', 'cierre'];
+const ini = {}; ESC.forEach((e) => { ini[e] = F.find((f) => f.escena === e).ini - .3; });
+ESC.forEach((e, k) => show($('#e-' + e), Math.max(0, ini[e]), k + 1 < ESC.length ? ini[ESC[k + 1]] : D / 1000 - 1.6));
+const idx = (e) => F.findIndex((f) => f.escena === e);
+{ const i = idx('gancho'); pop($('#g1'), ini.gancho + .35); pop($('#gx'), tw(i, 'millones')); pop($('#g2'), tw(i, 'al')); }
+// contador: de 0 a 26.000.000 con pasos cada vez más lentos
+{ const i = idx('contador'), cnt = $('#cnt'), t0 = ini.contador + .4, t1 = tw(i, '$25') + .1, N = 28;
+  for (let k = 0; k <= N; k++) {
+    const x = k / N, v = Math.round(26e6 * (1 - Math.pow(1 - x, 3)) / 1e4) * 1e4;
+    const s = document.createElement('span'); s.textContent = '$' + v.toLocaleString('es-CO'); cnt.appendChild(s);
+    const a = t0 + (t1 - t0) * x, b = k < N ? t0 + (t1 - t0) * (k + 1) / N : 99;
+    track(s, [[a - .001, { opacity: 0 }], [a, { opacity: 1 }], [b - .001, { opacity: 1 }], [b, { opacity: 0 }]]);
+  }
+  track(cnt, [[t1, { transform: 'scale(1)' }], [t1 + .15, { transform: 'scale(1.08)' }], [t1 + .4, { transform: 'scale(1)' }]]);
+  pop($('#mas'), t1 + .3); }
+{ const i = idx('donde'); pop($('#d1'), ini.donde + .4); pop($('#d2'), tw(i, 'dónde') - .1); }
+{ const i = idx('nadie'); pop($('#n1'), ini.nadie + .4); pop($('#n2'), tw(i, 'nadie') - .1); }
+{ const i = idx('fugas'); pop($('#f1'), tw(i, 'café') - .1); pop($('#f2'), tw(i, 'domicilio') - .1); pop($('#f3'), tw(i, 'suscripción') - .1); pop($('#f4'), F[i].fin - .2); }
+{ const i = idx('eva'); pop($('#w1'), ini.eva + .4); pop($('#w2'), tw(i, 'peso') - .2); }
+{ const i = idx('cierre'); pop($('#oferta'), ini.cierre + .5); pop($('#ctab'), tw(i, 'evafinanzas') - .2); }
+track($('#fin'), [[D / 1000 - 1.7, { opacity: 0 }], [D / 1000 - 1.2, { opacity: 1 }]]);
+track($('#ig'), [[D / 1000 - 1.7, { opacity: 1 }], [D / 1000 - 1.3, { opacity: 0 }]]);
+</script>
+</body></html>

@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Eva · Un sábado con Eva (Lauren)</title>
+<!-- Reel 9:16 explicativo. Los tiempos salen de la voz (eva-sabado-tiempos.js);
+     todas las animaciones se crean con Web Animations para renderizar cuadro a cuadro. -->
+<style>
+@font-face{font-family:'Montserrat';font-weight:500;src:url(fonts/montserrat-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Montserrat';font-weight:600;src:url(fonts/montserrat-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Montserrat';font-weight:700;src:url(fonts/montserrat-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Montserrat';font-weight:800;src:url(fonts/montserrat-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:'Montserrat';font-weight:900;src:url(fonts/montserrat-latin-900-normal.woff2) format('woff2')}
+@font-face{font-family:'Playfair Display';font-weight:700;src:url(fonts/playfair-display-latin-700-normal.woff2) format('woff2')}
+:root{--bg:#0A0711;--panel:#141020;--panel2:#1B1529;--rosa:#F06CE0;--brand:#E24BD8;--morado:#A855F7;--txt:#F3EEFB;--muted:#8F85A3;--ok:#2DD4A0;--bad:#F2557A;--oro:#F5B342;--line:rgba(255,255,255,.09)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--bg);font-family:'Montserrat',sans-serif;color:var(--txt)}
+#fondo{position:absolute;inset:0;background:
+  radial-gradient(900px 700px at 50% 52%,rgba(168,85,247,.16),transparent 70%),
+  radial-gradient(800px 600px at 50% 110%,rgba(226,75,216,.12),transparent 70%)}
+#grid{position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:72px 72px;opacity:.35;
+  -webkit-mask-image:radial-gradient(800px 900px at 50% 55%,#000,transparent 80%)}
+/* subtítulo palabra por palabra */
+#subs{position:absolute;left:60px;right:60px;top:300px;height:190px}
+.chunk{position:absolute;inset:0;display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:6px 18px;font-size:60px;font-weight:600;line-height:1.25;text-align:center;opacity:0}
+.w{opacity:0;color:var(--muted)}
+.w.hl{position:relative;color:#fff;font-weight:800;padding:0 10px;margin:0 -6px}
+.w.hl::before{content:"";position:absolute;inset:-2px 0;border:3px solid var(--rosa);background:rgba(226,75,216,.18);border-radius:6px}
+.w.hl i{position:absolute;left:-6px;top:-8px;width:12px;height:12px;border-radius:50%;background:#fff}
+.w.hl b{position:absolute;right:-6px;bottom:-8px;width:12px;height:12px;border-radius:50%;background:#fff}
+#ig{position:absolute;right:70px;top:530px;display:flex;align-items:center;gap:12px;font-size:24px;font-weight:700;letter-spacing:1px;color:#cfc6de}
+/* escenas */
+.esc{position:absolute;left:0;right:0;top:620px;height:900px;opacity:0}
+.tit{text-align:center;font-size:74px;font-weight:800;letter-spacing:-1.5px}
+.tit small{display:block;font-size:26px;font-weight:800;letter-spacing:8px;color:var(--rosa);margin-bottom:6px}
+.tit::after{content:"";display:block;width:110px;height:5px;border-radius:3px;margin:22px auto 0;background:var(--ul,var(--rosa))}
+.card{position:absolute;left:90px;right:90px;top:200px;height:600px;border-radius:40px;background:linear-gradient(180deg,rgba(32,25,48,.92),rgba(18,14,28,.92));border:2px solid rgba(255,255,255,.1);box-shadow:0 40px 100px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06);overflow:hidden}
+.chip{position:absolute;left:0;right:0;margin:0 auto;width:fit-content;padding:14px 30px;border-radius:14px;font-size:30px;font-weight:800;white-space:nowrap}
+.cv{position:absolute;inset:0}
+svg{overflow:visible}
+.cuenta{position:absolute;left:50%;top:115px;width:440px;height:270px;margin-left:-220px;border-radius:30px;background:linear-gradient(140deg,#2b1f42,#1a1428);border:2px solid rgba(240,108,224,.35);padding:34px 38px}
+.cuenta .lb{font-size:26px;font-weight:700;color:var(--muted)}
+.cuenta .num{position:absolute;left:38px;top:84px;font-size:68px;font-weight:900;letter-spacing:-2px}
+.hueco{position:absolute;bottom:22px;width:22px;height:22px;border-radius:50%;background:#07050c;box-shadow:inset 0 3px 6px rgba(0,0,0,.8)}
+.tag{position:absolute;font-size:24px;font-weight:800;letter-spacing:3px;padding:8px 16px;border-radius:8px;border:2px solid currentColor}
+.gasto{position:absolute;left:90px;right:90px;height:96px;border-radius:22px;background:var(--panel2);border:2px solid rgba(255,255,255,.08);display:flex;align-items:center;justify-content:space-between;padding:0 34px;font-size:38px;font-weight:700}
+.gasto b{color:var(--bad);font-weight:800}
+.barra{position:absolute;left:90px;right:90px;height:44px;border-radius:22px;background:#0d0a15;border:2px solid rgba(255,255,255,.08);overflow:hidden}
+.barra i{position:absolute;inset:0;border-radius:22px;transform-origin:left}
+.papel{position:absolute;width:280px;height:340px;border-radius:24px;background:linear-gradient(180deg,#d9d3e6,#b8aecb);padding:26px;color:#2a2238}
+.papel b{display:block;font-size:30px;font-weight:800;margin-bottom:24px}
+.papel s{display:block;height:12px;border-radius:6px;background:rgba(42,34,56,.35);margin:20px 0;text-decoration:none}
+.papel em{position:absolute;right:20px;bottom:14px;font-style:normal;font-size:110px;font-weight:900;color:var(--bad);line-height:1}
+.col{position:absolute;bottom:110px;width:200px;border-radius:20px 20px 8px 8px;transform-origin:bottom}
+.col span{position:absolute;top:-60px;left:0;right:0;text-align:center;font-size:30px;font-weight:800}
+.logo{display:flex;align-items:baseline;justify-content:center}
+.logo .E{font-family:'Playfair Display';font-weight:700;font-size:200px;line-height:.8;background:linear-gradient(120deg,var(--rosa),var(--brand) 55%,var(--morado));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.logo .va{font-weight:700;font-size:100px;letter-spacing:-3px;margin-left:-2px;color:#fff}
+.sil{position:absolute;height:250px;filter:drop-shadow(0 0 30px rgba(226,75,216,.45))}
+.mods{position:absolute;left:50px;right:50px;top:46px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.mod{height:220px;border-radius:24px;background:#120e1c;border:2px solid rgba(255,255,255,.07);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;font-size:27px;font-weight:800;color:#5d5470;text-align:center;line-height:1.15}
+.mod svg{width:74px;height:74px;stroke:currentColor;fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.cta{display:inline-block;padding:30px 60px;border-radius:999px;font-size:50px;font-weight:800;color:#fff;background:linear-gradient(120deg,var(--rosa),var(--brand) 55%,var(--morado));box-shadow:0 20px 60px rgba(226,75,216,.4)}
+#fin{position:absolute;inset:0;background:#06040a;opacity:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:30px}
+#fin .h{font-size:52px;font-weight:800;letter-spacing:1px}
+</style><style>
+.pg{left:90px;right:90px}
+.bb{position:absolute;padding:24px 32px;border-radius:30px;font-size:40px;font-weight:700;line-height:1.3;color:#fff;max-width:620px}
+.bb.yo{right:60px;background:#1f6f54;border-bottom-right-radius:8px}
+.bb.eva{left:60px;background:#1d2622;border-bottom-left-radius:8px;font-weight:600}
+.wallet{position:absolute;top:40px;width:360px;height:260px;border-radius:30px;padding:28px 30px;background:linear-gradient(135deg,#2b1f42,#120d1c);border:2px solid rgba(255,255,255,.14);text-align:center}
+.wallet small{font-size:24px;font-weight:700;color:var(--muted);letter-spacing:2px}
+.wb{margin:20px auto 18px;padding:20px 0;border-radius:18px;font-size:40px;font-weight:800}
+.wb.ap{background:#000;color:#fff;border:2px solid #444}
+.wb.gp{background:#fff;color:#1f1f1f}
+.wm{font-size:28px;font-weight:700;color:#e9e2f2}
+.tarjeta{position:absolute;left:190px;right:190px;top:40px;height:250px;border-radius:30px;padding:30px 40px;background:linear-gradient(135deg,#2b1f42,#120d1c);border:2px solid rgba(255,255,255,.14)}
+.tarjeta small{font-size:26px;font-weight:700;color:var(--muted)}
+.noti{position:absolute;left:110px;right:110px;top:380px;display:flex;gap:22px;align-items:center;padding:26px 30px;border-radius:28px;background:rgba(30,22,44,.95);border:2px solid rgba(240,108,224,.5);font-size:32px;line-height:1.35}
+.noti .mini{width:74px;height:74px;flex:none;border-radius:18px;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display';font-size:46px;background:linear-gradient(135deg,var(--rosa),var(--morado))}
+.fila2{position:absolute;left:70px;right:70px;height:90px;border-radius:22px;background:var(--panel2);border:2px solid rgba(255,255,255,.08);display:flex;justify-content:space-between;align-items:center;padding:0 30px;font-size:36px;font-weight:700;overflow:hidden}
+.fila2 i{position:absolute;left:0;bottom:0;height:6px}
+.badge{font-style:normal;font-size:20px;font-weight:800;letter-spacing:2px;color:var(--oro);border:2px solid var(--oro);border-radius:8px;padding:4px 10px;margin-left:14px;vertical-align:middle}
+.meta2{position:absolute;left:70px;right:70px;font-size:36px;font-weight:700;display:flex;justify-content:space-between;flex-wrap:wrap}
+.bar2{width:100%;height:36px;border-radius:18px;background:#0d0a15;border:2px solid rgba(255,255,255,.08);margin-top:18px;overflow:hidden}
+.bar2 i{display:block;height:100%;border-radius:18px;transform-origin:left}
+.chips2{position:absolute;left:60px;right:60px;top:60px;display:flex;flex-wrap:wrap;gap:20px;justify-content:center}
+.chips2 span{font-size:46px;font-weight:800;padding:22px 36px;border-radius:24px;background:rgba(255,255,255,.05);border:2px solid rgba(240,108,224,.4)}
+</style>
+<style>
+#hoja{position:absolute;left:70px;right:70px;top:790px;border-radius:24px;overflow:visible;background:#fff;color:#1f2933;box-shadow:0 40px 100px rgba(0,0,0,.55);opacity:0}
+.xbar{display:flex;align-items:center;gap:20px;padding:18px 24px;background:#1e7145;color:#fff;font-size:26px;font-weight:700;border-radius:24px 24px 0 0}
+.xbar .dots i{display:inline-block;width:14px;height:14px;border-radius:50%;background:rgba(255,255,255,.5);margin-right:8px}
+.xedit{margin-left:auto;font-size:20px;font-weight:600;opacity:.85}
+.xgrid{font-family:'Montserrat',sans-serif;border-radius:0 0 24px 24px;overflow:hidden}
+.xr{display:grid;grid-template-columns:60px 150px 1fr 200px;border-bottom:1px solid #dfe3e8;font-size:30px;font-weight:600;height:66px;align-items:center}
+.xr span{padding:0 16px;border-right:1px solid #dfe3e8;height:100%;display:flex;align-items:center}
+.xr span:first-child{background:#f1f3f5;color:#8a94a0;font-size:22px;justify-content:center}
+.xr span:last-child{justify-content:flex-end;border-right:0}
+.xh{background:#f1f3f5;color:#52606d;font-size:24px;font-weight:800;height:54px}
+.vac span{color:#c0c7cf}
+.xt{font-weight:800}
+.err{color:#d64545;font-weight:800}
+.bb{position:absolute;padding:24px 32px;border-radius:30px;font-size:40px;font-weight:700;line-height:1.3;color:#fff;max-width:620px}
+.bb.yo{right:60px;background:#1f6f54;border-bottom-right-radius:8px}
+.bb.eva{left:60px;background:#1d2622;border-bottom-left-radius:8px;font-weight:600}
+.noti{position:absolute;left:80px;right:80px;display:flex;gap:22px;align-items:center;padding:26px 30px;border-radius:28px;background:rgba(30,22,44,.95);border:2px solid rgba(240,108,224,.5);font-size:32px;line-height:1.35}
+.noti .mini{width:74px;height:74px;flex:none;border-radius:18px;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display';font-size:46px;color:#fff;background:linear-gradient(135deg,var(--rosa),var(--morado))}
+.gradt{background:linear-gradient(120deg,var(--rosa),var(--brand) 55%,var(--morado));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+#hoja .chip{position:absolute;left:0;right:0;margin:0 auto;width:fit-content}
+</style>
+<style>
+.cal{position:absolute;left:50%;top:50px;width:260px;height:250px;margin-left:-130px;border-radius:34px;overflow:hidden;background:#fff;color:#1f1a29;box-shadow:0 30px 70px rgba(0,0,0,.45)}
+.calh{background:linear-gradient(120deg,var(--rosa),var(--morado));color:#fff;font-size:34px;font-weight:900;letter-spacing:6px;padding:16px 0}
+.caln{font-size:140px;font-weight:900;letter-spacing:-4px;line-height:1.2}
+.linea{position:absolute;left:60px;right:60px;top:380px;display:flex;justify-content:space-between}
+.linea span{font-size:28px;font-weight:800;padding:16px 20px;border-radius:16px;background:rgba(255,255,255,.05);border:2px solid rgba(240,108,224,.4)}
+.wahead{position:absolute;left:0;right:0;top:0;height:110px;display:flex;align-items:center;gap:20px;padding:0 36px;background:#16231e;font-size:30px;line-height:1.2}
+.wahead small{color:var(--ok);font-size:22px}
+.wahead .mini{width:70px;height:70px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display';font-size:42px;color:#fff;background:linear-gradient(135deg,var(--rosa),var(--morado))}
+.res{width:640px;max-width:none;font-size:32px;padding:26px 34px}
+.rl{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+.rl span{color:#cfc6de;font-weight:600}
+.rl.big{border:0;font-size:40px;padding-top:18px}
+.rl.big span{color:#fff;font-weight:800}.rl.big b{color:var(--ok)}
+#hoy{position:absolute;left:0;right:0;margin:0 auto;top:1470px;width:520px;height:100px;border-radius:26px;display:flex;align-items:center;justify-content:space-between;padding:0 36px;background:rgba(226,75,216,.14);border:2px solid rgba(240,108,224,.55);opacity:0}
+#hoy span{font-size:30px;font-weight:700;color:#e9e2f2}
+#hoy b{position:relative;width:220px;height:56px}
+#hoy em{position:absolute;right:0;top:0;font-style:normal;font-size:46px;font-weight:900;color:#F9A8F0;opacity:0}
+</style>
+</head><body>
+<div id="fondo"></div><div id="grid"></div>
+<div id="subs"></div>
+<div id="ig"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="#fff"/></svg>@EVAFINANZAS.US</div>
+
+<!-- Contador del día: vive entre "cafe" y "uber" -->
+<div id="hoy"><span>Hoy llevas</span><b><em id="h1">$6.000</em><em id="h2">$51.000</em><em id="h3">$65.500</em></b></div>
+
+<section class="esc" id="e-intro">
+  <div class="tit">Un sábado con Eva</div>
+  <div class="card" style="text-align:center">
+    <div class="cal" id="cal"><div class="calh">SÁBADO</div><div class="caln">28</div></div>
+    <div class="linea" id="lin">
+      <span id="l1">9:00</span><span id="l2">1:00 p. m.</span><span id="l3">4:00 p. m.</span><span id="l4">Noche</span>
+    </div>
+  </div>
+</section>
+<section class="esc" id="e-cafe" style="--ul:var(--ok)">
+  <div class="tit"><small>9:00 A. M.</small>Un café</div>
+  <div class="card" style="background:#0d1714">
+    <div class="wahead"><span class="mini">E</span><div><b>Eva</b><br><small>en línea</small></div></div>
+    <div class="bb yo" id="c1" style="top:150px">café 6000</div>
+    <div class="bb eva" id="c2" style="top:300px">¡Listo! Café — Alimentación<br><b style="color:#F9A8F0">$6.000</b></div>
+  </div>
+</section>
+<section class="esc" id="e-almuerzo">
+  <div class="tit"><small>1:00 P. M.</small>Almuerzo</div>
+  <div class="card">
+    <div class="noti" id="a1" style="top:70px"><span class="mini" style="background:#000;border:2px solid #444;font-family:Montserrat;font-size:18px;font-weight:800">Pay</span><div><b>Apple Pay</b><br>Restaurante · $45.000</div></div>
+    <div class="noti" id="a2" style="top:270px"><span class="mini">E</span><div><b>Eva</b><br>Almuerzo — Alimentación · $45.000<br><small style="color:var(--ok)">Anotado automáticamente</small></div></div>
+    <div class="chip" id="a3" style="top:480px;color:var(--ok);background:rgba(45,212,160,.12);border:2px solid rgba(45,212,160,.5)">Sin escribir nada</div>
+  </div>
+</section>
+<section class="esc" id="e-uber" style="--ul:var(--ok)">
+  <div class="tit"><small>4:00 P. M.</small>Un Uber</div>
+  <div class="card" style="background:#0d1714">
+    <div class="wahead"><span class="mini">E</span><div><b>Eva</b><br><small>en línea</small></div></div>
+    <div class="bb yo" id="u1" style="top:150px">uber 14500</div>
+    <div class="bb eva" id="u2" style="top:300px">¡Listo! Uber — Transporte<br><b style="color:#F9A8F0">$14.500</b></div>
+  </div>
+</section>
+<section class="esc" id="e-noche" style="--ul:var(--morado)">
+  <div class="tit"><small>NOCHE</small>¿Cómo voy?</div>
+  <div class="card" style="background:#0d1714">
+    <div class="bb yo" id="n1" style="top:50px">¿cómo voy?</div>
+    <div class="bb eva res" id="n2" style="top:180px">
+      <div class="rl"><span>Hoy gastaste</span><b>$65.500</b></div>
+      <div class="rl"><span>Ingresos del mes</span><b>$2.400.000</b></div>
+      <div class="rl"><span>Gastos del mes</span><b>$1.129.500</b></div>
+      <div class="rl big"><span>Te queda</span><b>$1.270.500</b></div>
+    </div>
+  </div>
+</section>
+<section class="esc" id="e-cierre">
+  <div class="card" style="top:40px;height:780px;text-align:center">
+    <img class="sil" src="marca/eva-silueta.svg" alt="" style="left:0;right:0;margin:0 auto;top:50px;height:240px">
+    <div class="logo" style="margin-top:310px"><span class="E">E</span><span class="va">va</span></div>
+    <div id="oferta" style="margin-top:26px;font-size:40px;font-weight:800"><span style="color:var(--muted);text-decoration:line-through;font-size:32px">$9,99</span> <span class="gradt">Primer mes $4,99 USD</span></div>
+    <div id="ctab" style="margin-top:30px"><span class="cta">evafinanzas.us</span></div>
+  </div>
+</section>
+<div id="fin">
+  <svg width="150" height="150" viewBox="0 0 24 24" fill="none" stroke="url(#gi)" stroke-width="2"><defs><linearGradient id="gi" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#F5B342"/><stop offset=".5" stop-color="#E24BD8"/><stop offset="1" stop-color="#A855F7"/></linearGradient></defs><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="#E24BD8"/></svg>
+  <div class="h">@evafinanzas.us</div>
+</div>
+
+<script src="eva-sabado-tiempos.js"></script>
+<script>
+const F = T.frases, D = T.duracion * 1000, $ = (q) => document.querySelector(q), $$ = (q) => [...document.querySelectorAll(q)];
+const EZ = 'cubic-bezier(.2,.8,.2,1)';
+// track(el, [[segundos, {props}], ...]) → una animación de toda la duración del video
+function track(el, kf) {
+  kf.sort((a, b) => a[0] - b[0]);
+  const fr = kf.map(([t, p]) => ({ ...p, offset: Math.min(1, Math.max(0, t * 1000 / D)), easing: EZ }));
+  if (fr[0].offset > 0) fr.unshift({ ...fr[0], offset: 0 });
+  if (fr[fr.length - 1].offset < 1) fr.push({ ...fr[fr.length - 1], offset: 1 });
+  el.animate(fr, { duration: D, fill: 'both' });
+}
+const show = (el, t0, t1, d = .4, desde = 'translateY(40px) scale(.96)') => track(el, [
+  [t0, { opacity: 0, transform: desde }], [t0 + d, { opacity: 1, transform: 'none' }],
+  [t1 - .25, { opacity: 1, transform: 'none' }], [t1, { opacity: 0, transform: 'none' }]]);
+const pop = (el, t, hasta = 99) => show(el, t, hasta, .35, 'scale(.6)');
+const dibujar = (el, t, d = .8) => { const L = el.getTotalLength(); el.style.strokeDasharray = L; track(el, [[t, { strokeDashoffset: L }], [t + d, { strokeDashoffset: 0 }]]); };
+
+// tiempos por palabra (proporcional a las letras de cada palabra dentro de la frase)
+F.forEach((f) => {
+  const toks = []; let hl = false;
+  for (let raw of f.texto.split(' ')) {
+    let a = raw.startsWith('*'), b = raw.replace(/[.,:…]+$/, '').endsWith('*');
+    if (a) hl = true;
+    toks.push({ txt: raw.replace(/\*/g, ''), hl });
+    if (b) hl = false;
+  }
+  const pesos = toks.map((w) => w.txt.length + 2), tot = pesos.reduce((a, b) => a + b, 0);
+  let acc = 0;
+  toks.forEach((w, i) => { w.t = f.ini + (f.fin - f.ini) * acc / tot; acc += pesos[i]; });
+  f.toks = toks;
+});
+const tw = (i, palabra) => { const w = F[i].toks.find((w) => w.txt.toLowerCase().includes(palabra)); return w ? w.t : F[i].ini; };
+
+// subtítulos: bloques de hasta 5 palabras
+const subs = $('#subs'), bloques = [];
+F.forEach((f, i) => {
+  let cur = [];
+  f.toks.forEach((w, k) => {
+    cur.push(w);
+    const dentro = w.hl && f.toks[k + 1] && f.toks[k + 1].hl;
+    const corte = /[.,:…]$/.test(w.txt) && cur.length >= 3;
+    if ((cur.length >= 5 && !dentro) || corte || k === f.toks.length - 1) { bloques.push(cur); cur = []; }
+  });
+});
+bloques.forEach((b, i) => {
+  const el = document.createElement('div'); el.className = 'chunk'; subs.appendChild(el);
+  const t0 = b[0].t - .05, t1 = i + 1 < bloques.length ? bloques[i + 1][0].t - .05 : D / 1000 - 1.6;
+  track(el, [[t0, { opacity: 1 }], [t1 - .001, { opacity: 1 }], [t1, { opacity: 0 }]]);
+  b.forEach((w, k) => {
+    const s = document.createElement('span'); s.className = 'w' + (w.hl ? ' hl' : ''); s.textContent = w.txt;
+    if (w.hl) { s.appendChild(document.createElement('i')); s.appendChild(document.createElement('b')); }
+    el.appendChild(s);
+    const sig = k + 1 < b.length ? b[k + 1].t : t1;
+    const kf = [[w.t - .06, { opacity: 0, transform: 'translateY(14px)' }], [w.t + .08, { opacity: 1, transform: 'none' }]];
+    if (!w.hl) { kf[0][1].color = '#ffffff'; kf[1][1].color = '#ffffff'; kf.push([sig, { color: '#ffffff' }], [sig + .15, { color: '#8F85A3' }]); }
+    track(s, kf);
+  });
+});
+
+// escenas (una por frase)
+const ESC = ['intro', 'cafe', 'almuerzo', 'uber', 'noche', 'cierre'];
+const ini = {}; ESC.forEach((e) => { ini[e] = F.find((f) => f.escena === e).ini - .3; });
+ESC.forEach((e, k) => show($('#e-' + e), Math.max(0, ini[e]), k + 1 < ESC.length ? ini[ESC[k + 1]] : D / 1000 - 1.6));
+const idx = (e) => F.findIndex((f) => f.escena === e);
+{ pop($('#cal'), ini.intro + .3); ['#l1','#l2','#l3','#l4'].forEach((q, k) => pop($(q), ini.intro + .9 + k * .35)); }
+{ const i = idx('cafe'); pop($('#c1'), tw(i, 'café') - .1); pop($('#c2'), tw(i, 'escribo') - .1); }
+{ const i = idx('almuerzo'); pop($('#a1'), tw(i, 'pago') - .1); pop($('#a2'), tw(i, 'anota') - .1); pop($('#a3'), F[i].fin - .3); }
+{ const i = idx('uber'); pop($('#u1'), tw(i, 'uber') - .1); pop($('#u2'), tw(i, '14') + .2); }
+{ const i = idx('noche'); pop($('#n1'), tw(i, 'cómo') - .1); pop($('#n2'), tw(i, 'dice') - .1); }
+{ const i = idx('cierre'); pop($('#ctab'), tw(i, 'evafinanzas') - .2); pop($('#oferta'), tw(i, 'primer') - .2); }
+// contador "Hoy llevas"
+{ const t1 = tw(idx('cafe'), 'escribo'), t2 = tw(idx('almuerzo'), 'anota'), t3 = tw(idx('uber'), '14') + .3;
+  show($('#hoy'), t1, ini.noche + .2, .35, 'scale(.8)');
+  const swap = (el, a, b) => track(el, [[a - .01, { opacity: 0, transform: 'translateY(20px)' }], [a + .25, { opacity: 1, transform: 'none' }], [b, { opacity: 1, transform: 'none' }], [b + .2, { opacity: 0, transform: 'translateY(-20px)' }]]);
+  swap($('#h1'), t1, t2); swap($('#h2'), t2 + .2, t3); swap($('#h3'), t3 + .2, 99); }
+track($('#fin'), [[D / 1000 - 1.7, { opacity: 0 }], [D / 1000 - 1.2, { opacity: 1 }]]);
+track($('#ig'), [[D / 1000 - 1.7, { opacity: 1 }], [D / 1000 - 1.3, { opacity: 0 }]]);
+</script>
+</body></html>

@@ -3,20 +3,21 @@ import {
 } from 'recharts';
 import { money, moneyShort, n, pct, WEEKDAYS, hourLabel } from '../core/format';
 
-export const C = { orange: '#FF6D29', brown: '#8A5A44', grey: '#6E676C', light: '#BABABA', cream: '#F7F2EE', ok: '#4CC38A', warn: '#E7B455', bad: '#EF6461', grid: 'rgba(255,255,255,0.06)' };
-export const PALETTE = ['#FF6D29', '#B8673F', '#8C858A', '#D9CFC8', '#5E4A40', '#E7B455', '#4B4448'];
+/* Tema Partner X (claro): dorado + negro, acentos lavanda y verde como en la plataforma */
+export const C = { orange: '#E0B021', brown: '#1E1E1E', grey: '#A9A39A', light: '#7C83C9', cream: '#F7F2EE', ok: '#2FA36B', warn: '#D99A1E', bad: '#D9534F', grid: 'rgba(0,0,0,0.06)' };
+export const PALETTE = ['#E0B021', '#1E1E1E', '#7C83C9', '#2FA36B', '#C7BFB2', '#B4762C', '#5B5B5B'];
 
-const axis = { stroke: 'transparent', tick: { fill: '#8C858A', fontSize: 11 }, tickLine: false };
+const axis = { stroke: 'transparent', tick: { fill: '#8E8A84', fontSize: 11 }, tickLine: false };
 type TipFmt = 'money' | 'n' | 'pct';
 
 function Tip({ active, payload, label, fmt }: { active?: boolean; payload?: { name: string; value: number; color: string; dataKey: string }[]; label?: string; fmt: Record<string, TipFmt> }) {
   if (!active || !payload?.length) return null;
   return (
-    <div style={{ background: '#0d0b0d', border: '1px solid rgba(255,255,255,.12)', borderRadius: 8, padding: '8px 10px', fontSize: 12 }}>
-      <div style={{ color: '#BABABA', marginBottom: 4 }}>{label}</div>
+    <div style={{ background: '#FFFFFF', border: '1px solid rgba(0,0,0,.08)', borderRadius: 12, padding: '8px 12px', fontSize: 12, boxShadow: '0 10px 30px rgba(0,0,0,.08)', color: '#1B1B1B' }}>
+      <div style={{ color: '#8E8A84', marginBottom: 4 }}>{label}</div>
       {payload.map(p => {
         const f = fmt[p.dataKey] ?? 'n';
-        return <div key={p.dataKey} style={{ display: 'flex', gap: 8, alignItems: 'center' }}><i style={{ width: 8, height: 8, borderRadius: 2, background: p.color }} /><span style={{ color: '#BABABA' }}>{p.name}</span><b style={{ marginLeft: 'auto', fontWeight: 600 }}>{f === 'money' ? money(p.value) : f === 'pct' ? pct(p.value) : n(p.value)}</b></div>;
+        return <div key={p.dataKey} style={{ display: 'flex', gap: 8, alignItems: 'center' }}><i style={{ width: 8, height: 8, borderRadius: 2, background: p.color }} /><span style={{ color: '#55524D' }}>{p.name}</span><b style={{ marginLeft: 'auto', fontWeight: 600 }}>{f === 'money' ? money(p.value) : f === 'pct' ? pct(p.value) : n(p.value)}</b></div>;
       })}
     </div>
   );
@@ -28,13 +29,13 @@ export function RevenueChart({ data, opsLabel, compare }: { data: { label: strin
     <ResponsiveContainer width="100%" height={260}>
       <ComposedChart data={data} margin={{ top: 8, right: 4, left: 4, bottom: 0 }}>
         <defs>
-          <linearGradient id="gRev" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor={C.orange} stopOpacity={0.28} /><stop offset="100%" stopColor={C.orange} stopOpacity={0} /></linearGradient>
+          <linearGradient id="gRev" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor={C.orange} stopOpacity={0.35} /><stop offset="100%" stopColor={C.orange} stopOpacity={0} /></linearGradient>
         </defs>
         <CartesianGrid stroke={C.grid} vertical={false} />
         <XAxis dataKey="label" {...axis} interval="preserveStartEnd" minTickGap={24} />
         <YAxis yAxisId="m" {...axis} tickFormatter={v => moneyShort(v)} width={64} />
         <YAxis yAxisId="o" orientation="right" {...axis} width={34} allowDecimals={false} />
-        <Tooltip content={<Tip fmt={{ ingresos: 'money', prevIngresos: 'money', ops: 'n' }} />} cursor={{ stroke: 'rgba(255,255,255,.15)' }} />
+        <Tooltip content={<Tip fmt={{ ingresos: 'money', prevIngresos: 'money', ops: 'n' }} />} cursor={{ stroke: 'rgba(0,0,0,.12)' }} />
         {compare && <Line yAxisId="m" type="monotone" dataKey="prevIngresos" name="Ingresos período anterior" stroke={C.grey} strokeDasharray="4 4" dot={false} strokeWidth={1.5} />}
         <Area yAxisId="m" type="monotone" dataKey="ingresos" name="Ingresos" stroke={C.orange} strokeWidth={2} fill="url(#gRev)" />
         <Line yAxisId="o" type="monotone" dataKey="ops" name={opsLabel} stroke={C.light} strokeWidth={1.5} dot={false} />
@@ -50,7 +51,7 @@ export function Bars({ data, keys, height = 240, stacked, horizontal, fmt = 'n',
       <BarChart data={data} layout={horizontal ? 'vertical' : 'horizontal'} margin={{ top: 8, right: 8, left: 4, bottom: 0 }} barCategoryGap={horizontal ? 6 : '22%'}>
         <CartesianGrid stroke={C.grid} vertical={!!horizontal} horizontal={!horizontal} />
         {horizontal ? <><XAxis type="number" {...axis} tickFormatter={f} /><YAxis type="category" dataKey={xKey} {...axis} width={130} /></> : <><XAxis dataKey={xKey} {...axis} interval="preserveStartEnd" minTickGap={10} /><YAxis {...axis} tickFormatter={f} width={56} /></>}
-        <Tooltip content={<Tip fmt={Object.fromEntries(keys.map(k => [k[0], fmt]))} />} cursor={{ fill: 'rgba(255,255,255,.03)' }} />
+        <Tooltip content={<Tip fmt={Object.fromEntries(keys.map(k => [k[0], fmt]))} />} cursor={{ fill: 'rgba(0,0,0,.03)' }} />
         {keys.map(([k, name, color], i) => <Bar key={k} dataKey={k} name={name} fill={color} stackId={stacked ? 's' : undefined} radius={stacked ? (i === keys.length - 1 ? (horizontal ? [0, 4, 4, 0] : [4, 4, 0, 0]) : 0) : horizontal ? [0, 4, 4, 0] : [4, 4, 0, 0]} maxBarSize={36} />)}
       </BarChart>
     </ResponsiveContainer>
@@ -116,7 +117,7 @@ export function Funnel({ steps }: { steps: { stage: string; count: number }[] })
 
 function heatColor(v: number) {
   if (v < 0) return '';
-  const stops: [number, [number, number, number]][] = [[0, [36, 30, 34]], [0.35, [69, 48, 39]], [0.7, [163, 70, 31]], [1, [255, 109, 41]]];
+  const stops: [number, [number, number, number]][] = [[0, [246, 243, 236]], [0.35, [247, 228, 160]], [0.7, [236, 192, 52]], [1, [30, 30, 30]]];
   for (let i = 1; i < stops.length; i++) {
     if (v <= stops[i][0]) {
       const [a, ca] = stops[i - 1]; const [b, cb] = stops[i]; const t = (v - a) / (b - a);
@@ -124,7 +125,7 @@ function heatColor(v: number) {
       return `rgb(${c[0]},${c[1]},${c[2]})`;
     }
   }
-  return 'rgb(255,109,41)';
+  return 'rgb(30,30,30)';
 }
 
 export function Heatmap({ hours, cells, mode }: { hours: number[]; cells: number[][]; mode: 'ocupacion' | 'demanda' }) {
@@ -136,7 +137,7 @@ export function Heatmap({ hours, cells, mode }: { hours: number[]; cells: number
         {cells.map((row, wd) => [
           <span className="dl" key={`d${wd}`}>{WEEKDAYS[wd]}</span>,
           ...row.map((v, i) => (
-            <span key={`${wd}-${i}`} className={`c ${v < 0 ? 'closed' : ''}`} style={{ background: heatColor(v) }} title={v < 0 ? 'Cerrado' : `${WEEKDAYS[wd]} ${hourLabel(hours[i])}: ${Math.round(v * 100)} % ${mode === 'demanda' ? 'de la demanda máxima' : 'de ocupación'}`}>
+            <span key={`${wd}-${i}`} className={`c ${v < 0 ? 'closed' : ''}`} style={{ background: heatColor(v), color: v > 0.76 ? '#FFFFFF' : '#3A3732' }} title={v < 0 ? 'Cerrado' : `${WEEKDAYS[wd]} ${hourLabel(hours[i])}: ${Math.round(v * 100)} % ${mode === 'demanda' ? 'de la demanda máxima' : 'de ocupación'}`}>
               {v >= 0 && v >= 0.995 ? '' : v >= 0 ? Math.round(v * 100) : ''}
             </span>
           )),

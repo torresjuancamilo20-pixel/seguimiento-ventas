@@ -137,7 +137,7 @@ export function Heatmap({ hours, cells, mode }: { hours: number[]; cells: number
         {cells.map((row, wd) => [
           <span className="dl" key={`d${wd}`}>{WEEKDAYS[wd]}</span>,
           ...row.map((v, i) => (
-            <span key={`${wd}-${i}`} className={`c ${v < 0 ? 'closed' : ''}`} style={{ background: heatColor(v), color: v > 0.82 ? '#FFFFFF' : '#3A3732' }} title={v < 0 ? 'Cerrado' : `${WEEKDAYS[wd]} ${hourLabel(hours[i])}: ${Math.round(v * 100)} % ${mode === 'demanda' ? 'de la demanda máxima' : 'de ocupación'}`}>
+            <span key={`${wd}-${i}`} className={`c ${v < 0 ? 'closed' : ''}`} style={{ background: heatColor(v), color: v > 0.76 ? '#FFFFFF' : '#3A3732' }} title={v < 0 ? 'Cerrado' : `${WEEKDAYS[wd]} ${hourLabel(hours[i])}: ${Math.round(v * 100)} % ${mode === 'demanda' ? 'de la demanda máxima' : 'de ocupación'}`}>
               {v >= 0 && v >= 0.995 ? '' : v >= 0 ? Math.round(v * 100) : ''}
             </span>
           )),

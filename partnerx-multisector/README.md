@@ -38,3 +38,14 @@ Stack: React 18 + TypeScript (estricto), Vite, React Router (HashRouter), Zustan
 - `docs/capturas/`: 33 capturas individuales (3840×2160).
 - `docs/MATRIZ.md`: matriz de funcionalidades actuales, nuevas, integraciones pendientes y desarrollos para producción, más la revisión de calidad.
 - `docs/LOGOS.md`: instrucciones para cambiar los logos provisionales por los originales.
+
+## Ajustes de revisión (colores v2)
+- **Colores.** La v1 conserva su estructura (menú lateral con grupos, Inicio original), pero usa la paleta de la v2: fondo crema, tarjetas blancas, primer indicador en negro, acentos amarillos y lavanda, y botones negros tipo píldora. El logo blanco de FACTECH va sobre una píldora negra.
+- **Panel comercial.**
+  - Se quitaron «Rendimiento por ejecutivo / colaborador / profesional», «Ingresos por tipo de espacio» y «Clientes con más compras».
+  - «Rendimiento por canal» muestra el logo de cada red: WhatsApp, Instagram, Meta, Google. Son íconos de marca de *simple-icons*, en sus colores oficiales.
+- **Embudo comercial.** Se corrigió el desborde: los porcentajes se salían del panel en pantallas de 1280–1440 px.
+- **Panel operacional.**
+  - Se quitó «Recomendaciones de Pedro».
+  - «Clientes más recurrentes» muestra número de compras y dinero, con un selector para ordenar por compras o por dinero.
+- **v2.** Recibió los mismos cambios en el panel comercial y el operacional.

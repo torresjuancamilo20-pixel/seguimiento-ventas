@@ -1,9 +1,9 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useCfg, useCtx, useLookup } from '../core/hooks';
 import { useStore } from '../core/store';
-import { heatmap, lastPurchaseMap, occupancy, recommendations, series, topClients, weekdayTotals, type Kpi, Ctx } from '../core/metrics';
-import { Avatar, Badge, Bar, Icon, KpiGrid, PageHead, Panel, Status, Table, OriginBadge } from '../components/ui';
+import { heatmap, lastPurchaseMap, occupancy, series, topClients, weekdayTotals, type Kpi, Ctx } from '../core/metrics';
+import { Avatar, Badge, Bar, Icon, KpiGrid, PageHead, Panel, Status, Table, OriginBadge, Seg } from '../components/ui';
 import { Bars, C, Heatmap, Donut } from '../components/charts';
 import { DAY, addDays, hourLabel, money, n, pct, relative, sameDay, startOfDay, time, dateShort } from '../core/format';
 
@@ -27,12 +27,25 @@ export function Operational() {
   );
 }
 
-function Recs({ c }: { c: Ctx }) {
-  const cfg = useCfg(); const recs = useMemo(() => recommendations(c), [c]);
+/** Clientes más recurrentes: número de compras y dinero, ordenables por cualquiera de los dos. */
+function RecurrentClients({ c, unit, desc, sub }: { c: Ctx; unit: string; desc?: string; sub?: (x: ReturnType<typeof topClients>[number]) => string }) {
+  const [by, setBy] = useState<'count' | 'value'>('count');
+  const rows = useMemo(() => {
+    const all = topClients(c, 500);
+    return (by === 'value' ? [...all].sort((a, b) => b.value - a.value) : all).slice(0, 8);
+  }, [c, by]);
   return (
-    <Panel title="Recomendaciones de Pedro" desc="Simuladas a partir de los datos del prototipo" actions={<Badge tone="orange"><Icon name="Sparkles" size={12} />IA · simulación</Badge>}>
-      <div className="col" style={{ gap: 10 }}>
-        {recs.map(r => <div key={r.title} className="row" style={{ alignItems: 'flex-start', flexWrap: 'nowrap', gap: 10 }}><Avatar name="P" size="sm" pedro /><div><b className="small">{r.title}</b><p className="muted small">«{r.text}»</p><Link className="orange small" to={`/demo/${cfg.id}/${r.action === 'Crear campaña' ? 'campanas?new=1' : 'configuracion'}`}>{r.action} →</Link></div></div>)}
+    <Panel title="Clientes más recurrentes" desc={desc ?? `${c.r.label} · compras realizadas y dinero`} actions={<Seg value={by} onChange={setBy} options={[['count', 'Compras'], ['value', 'Dinero']]} />} flush>
+      <div style={{ padding: '0 16px 8px' }}>
+        {rows.map((x, i) => (
+          <div className="list-row" key={x.client.id}>
+            <span className="rank">{i + 1}</span><Avatar name={x.client.name} size="sm" />
+            <div style={{ flex: 1, minWidth: 0 }}><div className="ellipsis small">{x.client.name}</div>{sub && <div className="faint xs ellipsis">{sub(x)}</div>}</div>
+            <span className={`num small ${by === 'count' ? '' : 'faint'}`} style={{ fontWeight: by === 'count' ? 600 : 400 }}>{x.count} {unit}</span>
+            <span className={`num small ${by === 'value' ? '' : 'faint'}`} style={{ width: 96, textAlign: 'right', fontWeight: by === 'value' ? 600 : 400 }}>{money(x.value)}</span>
+          </div>
+        ))}
+        {!rows.length && <div className="empty">Sin compras en el período.</div>}
       </div>
     </Panel>
   );
@@ -49,7 +62,6 @@ function SportsOps({ c }: { c: Ctx }) {
   const occP = useMemo(() => occupancy(new Ctx(c.d, c.p, c.branch)), [c]);
   const hm = useMemo(() => heatmap(c), [c]);
   const wk = useMemo(() => weekdayTotals(c), [c]);
-  const tc = useMemo(() => topClients(c, 8), [c]);
   const busy = nowBusy(c);
   const res = c.d.resources.filter(r => c.bOk(r.branchId));
   const active = c.d.bookings.filter(b => b.serviceId !== 'mesa' && c.bOk(b.branchId) && (b.status === 'confirmada' || b.status === 'pendiente' || b.status === 'en_atencion') && new Date(b.start).getTime() + b.durationMin * 60000 > Date.now()).length;
@@ -79,7 +91,7 @@ function SportsOps({ c }: { c: Ctx }) {
           <div className="row small mt" style={{ justifyContent: 'space-between', marginTop: 6 }}><span className="faint">Menor demanda</span><b>{sorted[6].day} · {pct(sorted[6].value, 0)}</b></div>
         </Panel>
       </div>
-      <div className="grid g3 mt">
+      <div className="grid g2 mt">
         <Panel title="Ranking de canchas" desc="Ocupación e ingresos del período" flush>
           <div style={{ padding: '0 16px 8px' }}>
             {occ.byRes.map((r, i) => (
@@ -90,10 +102,7 @@ function SportsOps({ c }: { c: Ctx }) {
             ))}
           </div>
         </Panel>
-        <Panel title="Clientes más recurrentes" desc="Reservas realizadas en el período" flush>
-          <div style={{ padding: '0 16px 8px' }}>{tc.map((x, i) => <div className="list-row" key={x.client.id}><span className="rank">{i + 1}</span><Avatar name={x.client.name} size="sm" /><div style={{ flex: 1, minWidth: 0 }}><div className="ellipsis small">{x.client.name}</div><div className="faint xs">{x.client.tags.join(' · ') || L.branch.get(x.client.branchId)?.name}</div></div><span className="num small">{x.count} res.</span></div>)}</div>
-        </Panel>
-        <Recs c={c} />
+<RecurrentClients c={c} unit="res." desc={`${c.r.label} · reservas realizadas y dinero`} sub={x => x.client.tags.join(' · ') || (L.branch.get(x.client.branchId)?.name ?? '')} />
       </div>
     </>
   );
@@ -154,7 +163,7 @@ function BeautyOps({ c }: { c: Ctx }) {
         </Panel>
         <Panel title="Servicios con mayor demanda" desc="Citas no canceladas"><Donut data={services} fmt="n" height={170} /></Panel>
       </div>
-      <div className="grid g2 mt">
+      <div className="mt">
         <Panel title="Próxima visita recomendada" desc="Clientes que cumplen 21 días desde su último servicio en los próximos 7 días" flush>
           <Table rows={nextVisit} pageSize={8} cols={[
             { h: 'Cliente', c: x => <span className="row"><Avatar name={x.client.name} size="sm" />{x.client.name}</span> },
@@ -163,7 +172,6 @@ function BeautyOps({ c }: { c: Ctx }) {
             { h: '', c: () => <Badge tone="orange"><Icon name="Bot" size={12} />Pedro recordará</Badge> },
           ]} />
         </Panel>
-        <Recs c={c} />
       </div>
     </>
   );
@@ -203,7 +211,6 @@ function RestaurantOps({ c }: { c: Ctx }) {
   const s = useMemo(() => series(c), [c]);
   const kitchen = useMemo(() => { const m = new Map<string, number[]>(); for (const o of inR) if (o.readyAt) { const k = dateShort(o.createdAt); (m.get(k) ?? m.set(k, []).get(k)!).push((new Date(o.readyAt).getTime() - new Date(o.createdAt).getTime()) / 60000); } return [...m.entries()].map(([label, a]) => ({ label, v: Math.round(avg(a)) })); }, [inR]);
   const products = useMemo(() => { const m = new Map<string, number>(); for (const o of inR) if (o.status !== 'cancelado') for (const it of o.items) m.set(it.productId, (m.get(it.productId) ?? 0) + it.qty); return [...m.entries()].map(([id, qty]) => ({ name: L.catalog.get(id)?.name ?? id, qty })).sort((a, b) => b.qty - a.qty).slice(0, 7); }, [inR, L]);
-  const tc = useMemo(() => topClients(c, 6), [c]);
   return (
     <>
       <KpiGrid kpis={kpis} compare={compare} />
@@ -215,10 +222,9 @@ function RestaurantOps({ c }: { c: Ctx }) {
         <Panel title="Demanda por día y hora" desc="Pedidos por franja (relativo a la franja más alta)"><Heatmap {...hm} /></Panel>
         <Panel title="Evolución de pedidos" desc={c.r.label}><Bars data={s} keys={[['ops', 'Pedidos', C.orange]]} height={230} /></Panel>
       </div>
-      <div className="grid g3 mt">
+      <div className="grid g2 mt">
         <Panel title="Productos más solicitados" flush><div style={{ padding: '0 16px 8px' }}>{products.map((p, i) => <div className="list-row" key={p.name}><span className="rank">{i + 1}</span><span style={{ flex: 1 }} className="small">{p.name}</span><b className="num small">{n(p.qty)}</b></div>)}</div></Panel>
-        <Panel title="Clientes más recurrentes" flush><div style={{ padding: '0 16px 8px' }}>{tc.map((x, i) => <div className="list-row" key={x.client.id}><span className="rank">{i + 1}</span><Avatar name={x.client.name} size="sm" /><span className="ellipsis small" style={{ flex: 1 }}>{x.client.name}</span><span className="num small">{x.count} ped.</span></div>)}</div></Panel>
-        <Recs c={c} />
+        <RecurrentClients c={c} unit="ped." desc={`${c.r.label} · pedidos entregados y dinero`} />
       </div>
     </>
   );

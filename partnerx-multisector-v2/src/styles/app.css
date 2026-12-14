@@ -496,3 +496,10 @@ table.t { width: 100%; border-collapse: collapse; font-size: 13px; }
 .stats > .panel:first-child::after { background: rgba(255, 255, 255, .06); }
 .stats > .panel:first-child .faint { color: rgba(255, 255, 255, .6); }
 .stats > .panel > * { position: relative; z-index: 1; }
+
+/* Logos de canales (rendimiento por canal) */
+.ch { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.ch-ic { width: 24px; height: 24px; border-radius: 8px; display: inline-grid; place-items: center; flex: none; color: #fff; }
+.ch-ic svg { width: 14px; height: 14px; fill: currentColor; }
+.ch-ic.gen { background: var(--surface-3); color: var(--text-2); }
+@media (min-width: 861px) { .fn-row { grid-template-columns: minmax(80px, 170px) minmax(60px, 1fr) auto auto; } }

@@ -1,8 +1,9 @@
 <!DOCTYPE html><html lang="es"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>NX LEGENDARY</title>
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" type="image/png" href="favicon.png">
+<link rel="manifest" href="manifest.webmanifest?v=2">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
+<link rel="icon" type="image/png" href="favicon.png?v=2">
 <meta name="apple-mobile-web-app-title" content="LEGENDARY">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -370,6 +371,39 @@ input[type=date].minp::-webkit-calendar-picker-indicator{filter:invert(.8);curso
 .fmbtns{display:flex;gap:10px;margin-top:16px}
 .fmbtns .mbtn{flex:1}
 .pvbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.pvmodo{display:inline-flex;border:1px solid var(--glassbd);border-radius:12px;overflow:hidden}
+.pvmodo button{font-size:12.5px;font-weight:800;padding:8px 14px;border:0;background:transparent;color:var(--mut);cursor:pointer}
+.pvmodo button.on{background:linear-gradient(135deg,#7c3aed,#a78bfa);color:#fff}
+.pvboard{display:flex;gap:12px;overflow-x:auto;padding:2px 2px 14px;margin-bottom:16px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.pvcol{flex:1 0 220px;min-width:220px;display:flex;flex-direction:column;background:rgba(255,255,255,.025);border:1px solid var(--glassbd);border-radius:16px;scroll-snap-align:start;max-height:78vh}
+.pvcol.over{border-color:#a78bfa;background:rgba(139,92,246,.10)}
+.pvcolh{padding:12px 14px 10px;border-bottom:1px solid var(--line);border-top:3px solid var(--c);border-radius:16px 16px 0 0}
+.pvcolh .t{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:800;font-size:14px}
+.pvcolh .n{font-size:11.5px;font-weight:800;padding:2px 9px;border-radius:999px;background:rgba(255,255,255,.07);color:var(--ink2)}
+.pvcolh .m{font-family:'Space Grotesk';font-weight:800;font-size:18px;color:var(--c);margin-top:4px}
+.pvcolb{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:9px;min-height:90px}
+.pvk{background:rgba(18,15,31,.92);border:1px solid var(--glassbd);border-left:3px solid var(--c);border-radius:12px;padding:10px 11px;cursor:pointer;transition:border-color .12s,transform .12s}
+.pvk:hover{border-color:#a78bfa}
+.pvk.drag{opacity:.45;transform:scale(.98)}
+.pvk .nm{font-weight:800;font-size:13.5px;display:flex;align-items:center;gap:6px;justify-content:space-between}
+.pvk .ag{font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;background:#15314f;color:#c4b5fd;flex-shrink:0}
+.pvk .ln{font-size:12px;color:var(--ink2);margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pvk .ln.vence{color:#f87171;font-weight:700}
+.pvk .mny{font-family:'Space Grotesk';font-weight:800;font-size:15px;color:#e9c766;margin-top:5px}
+.pvk .chs{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.pvk .ch{font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;background:rgba(47,209,141,.14);color:#2fd18d}
+.pvk .acts{display:flex;align-items:center;gap:6px;margin-top:8px}
+.pvk .acts a,.pvk .acts button{font-size:12px;font-weight:800;border:1px solid var(--glassbd);background:rgba(255,255,255,.05);color:var(--ink);border-radius:9px;padding:4px 9px;text-decoration:none;cursor:pointer}
+.pvk .acts .mv{margin-left:auto}
+.pvk .acts .mv+.mv{margin-left:0}
+.pvk .acts button:disabled{opacity:.3;cursor:default}
+.pvvacio{font-size:12px;color:var(--mut);text-align:center;padding:18px 6px;border:1px dashed var(--line);border-radius:12px}
+.pvetsel{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.pvetsel button{font-size:12px;font-weight:800;padding:6px 11px;border-radius:10px;border:1px solid var(--glassbd);background:rgba(255,255,255,.04);color:var(--ink2);cursor:pointer}
+.pvetsel button.on{background:var(--c);border-color:var(--c);color:#0b0a14}
+.pvmodal .ftdmodal-card{max-width:560px;max-height:90vh;overflow-y:auto;position:relative}
+.pvmodal .pvitem{border-top:0;padding-top:4px}
+.pvmodalx{position:absolute;top:10px;right:12px;border:0;background:transparent;color:var(--mut);font-weight:800;font-size:18px;cursor:pointer}
 .pvbtn{font-size:12.5px;font-weight:800;padding:8px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;transition:all .12s}
 .pvbtn:hover{border-color:#8b5cf6}
 .pvbtn.on{background:rgba(47,209,141,.18);border-color:#2fd18d;color:#2fd18d}
@@ -402,7 +436,7 @@ input[type=date].minp::-webkit-calendar-picker-indicator{filter:invert(.8);curso
 .pill.reg{background:rgba(139,92,246,.16);color:#a78bfa}
 .pill.new{background:rgba(255,255,255,.06);color:var(--mut)}
 @media(max-width:760px){.mgrid,.mgrid3{grid-template-columns:1fr}}
-/* ---- Banner META LEGENDARY + vista META 23K ---- */
+/* ---- Banner META LEGENDARY + vista META 22K ---- */
 .metabanner{margin:0 0 18px}
 .mlbanner{background:linear-gradient(120deg,rgba(245,197,24,.16),rgba(139,92,246,.12) 60%,rgba(47,209,141,.10));border:1px solid rgba(245,197,24,.35);border-radius:18px;padding:16px 20px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .mlb-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
@@ -414,6 +448,21 @@ input[type=date].minp::-webkit-calendar-picker-indicator{filter:invert(.8);curso
 .mlb-sub{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px;font-size:12.5px;color:var(--mut);flex-wrap:wrap}
 .mlb-sub b{color:#eceaf6}
 .mlb-pct{font-family:'Space Grotesk',sans-serif;font-weight:800;color:#2fd18d}
+.pushcard{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 14px;padding:14px 18px;border-radius:16px;border:1px solid rgba(139,92,246,.45);background:linear-gradient(120deg,rgba(139,92,246,.18),rgba(56,189,248,.10))}
+.pushcard .ic{font-size:26px}.pushcard .tx{flex:1;min-width:220px;font-size:13.5px;color:var(--mut);line-height:1.45}.pushcard .tx b{color:#eceaf6;font-size:15px}
+.pushcard button{border:0;border-radius:12px;padding:10px 16px;font-weight:700;font-size:14px;cursor:pointer;background:linear-gradient(90deg,#7c3aed,#a78bfa);color:#fff}
+.pushcard .x{background:transparent;color:var(--mut);padding:6px 8px;font-size:16px}
+.mpbanner{padding:22px 24px}
+.mpb-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.mpb-ttl{font-size:22px}
+.mpb-dias{font-size:13px;color:var(--mut)}.mpb-dias b{color:#eceaf6}
+.mpb-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.mpb-lbl{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:14px;color:#eceaf6}
+.mpb-row .mlb-goal{font-size:24px}
+.mpb-de{font-size:15px;color:var(--mut);font-weight:700}
+.mpb-bar{height:24px;border-radius:13px}
+.mpb-row .mlb-pct{font-size:16px}
+@media(max-width:760px){.mpb-grid{grid-template-columns:1fr;gap:16px}.mpb-ttl{font-size:18px}}
 .m24-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line)}
 .m24-row:last-child{border-bottom:0}
 .m24-rank{width:24px;text-align:center;font-family:'Space Grotesk',sans-serif;font-weight:800;color:var(--mut)}
@@ -515,8 +564,9 @@ input[type=date].minp::-webkit-calendar-picker-indicator{filter:invert(.8);curso
   <nav id="nav">
    <div class="nav-item active" data-view="meta"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.3"/></svg></span> Mi Meta</div>
    <div class="nav-item" data-view="pventas"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h2l.4 2M7 13h10l3-7H6.4M7 13 5.4 5M7 13l-2 4h12"/><circle cx="9" cy="20" r="1.2"/><circle cx="17" cy="20" r="1.2"/></svg></span> Posibles ventas</div>
-   <div class="nav-item" data-view="misftd"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span> Mis FTD's</div>
-   <div class="nav-item" data-view="meta24k"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></span> META 23K</div>
+   <div class="nav-item" data-view="meta24k"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></span> META 22K</div>
+   <div class="nav-item" data-view="nexuscli" id="navNexusCli"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18.5 14.8c1.7.8 2.8 2.5 3.2 5.2"/></svg></span> <span id="navNexusCliTxt">Mis clientes Nexus</span></div>
+   <div class="nav-item hide" data-view="nexus" id="navNexus"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg></span> Nexus FTD</div>
   </nav>
   <div class="side-foot"><button class="side-btn" id="logoutBtn">↩ Cerrar sesión</button></div>
  </aside>
@@ -530,14 +580,17 @@ input[type=date].minp::-webkit-calendar-picker-indicator{filter:invert(.8);curso
    <div class="whoami">
     <div style="text-align:right"><div class="nm" id="waName">—</div><div class="ro" id="waRole">—</div></div>
     <div class="av" id="waAv">?</div>
+    <button class="logout-top hide" id="pushBtn" title="Notificaciones">🔔</button>
     <button class="logout-top" id="logoutTop">Salir</button>
    </div>
   </div>
+  <div id="pushAviso"></div>
   <div id="metaBanner" class="metabanner"></div>
   <div id="viewMeta"></div>
   <div id="viewPV" class="hide"></div>
-  <div id="viewFTD" class="hide"></div>
   <div id="viewMeta24k" class="hide"></div>
+  <div id="viewNexus" class="hide"></div>
+  <div id="viewNexusCli" class="hide"></div>
  </main>
 </div>
 
@@ -603,9 +656,6 @@ let PEND_QUITADOS=[];// {id,nombre,dias} posibles quitados por +2 días sin FTD 
 let PVENTAS=[];      // posibles ventas (del agente, o de todos si director)
 let PV_AG=null;      // agente seleccionado en Posibles ventas (director)
 let PV_FILTRO='todos'; // filtro por botón: todos|inv_clase|inv_operativa|inv_presentacion|uno_a_uno
-let FTDREG=[];       // Mis FTD's (del agente, o de todos si director)
-let FTDREG_FILTRO='todos'; // filtro: todos|tiene_plataforma|canal|clase_7pm
-let FTDREG_MES=null; // filtro por mes 'YYYY-MM' (null → mes actual)
 const MESNOM=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 function mesLabel(m){ if(!m) return 'Sin mes'; const p=m.split('-'); const i=(+p[1])-1; return (MESNOM[i]||p[1])+' '+p[0]; }
 const GHL_LOC='LyDmZPr3s5ICw2mIFTI5'; // location de GoHighLevel (para deep-links)
@@ -899,6 +949,17 @@ function agentesConMeta(){
  return base.filter(a=>METAS_MES.some(n=>sameAgent(n,a.nombre)));
 }
 function metaAgente(){ if(ROLE!=='director') return ME; if(META_AG) return META_AG; const l=agentesConMeta(); return (l[0]&&l[0].nombre)||(AGENTES[0]&&AGENTES[0].nombre)||''; }
+// FTD del mes desde Nexus: SOLO IQ Option (los de Exnova no suman a la meta). Tabla nexus_cuentas (sync cada 10 min).
+let NX_IQ=null; // [{agente,ftd_at}]
+async function loadFtdIq(){
+ const desde=mesActual()+'-01T05:00:00Z'; // inicio del mes en hora Colombia
+ try{const r=await fetch(SUPABASE_URL+'/rest/v1/nexus_cuentas?broker=eq.IQOPTION&ftd_at=gte.'+encodeURIComponent(desde)+'&select=agente,ftd_at&limit=20000',{headers:HDRS});const j=await r.json();NX_IQ=Array.isArray(j)?j:[];}catch(e){if(!NX_IQ)NX_IQ=[];}
+}
+function ftdIqDias(ag){const m={};(NX_IQ||[]).filter(x=>sameAgent(x.agente,ag)).forEach(x=>{const f=fechaBog(x.ftd_at);m[f]=(m[f]||0)+1;});return m;}
+function ftdIqTotal(ag){return (NX_IQ||[]).filter(x=>sameAgent(x.agente,ag)).length;}
+// facturación del Google Sheet: algunos nombres en la hoja difieren del de la plataforma
+const VENTAS_ALIAS={'maria jose guzman':'Maria Jose Rivera','keiner suarez':'Keiner Santiago Suárez','juliana facundo':'Keren Juliana Facundo Legendary'};
+function ventaDe(ag){const L=Array.isArray(VENTAS)?VENTAS:[];return L.find(v=>sameAgent(v.name,ag))||L.find(v=>{const a=VENTAS_ALIAS[norm(v.name)];return a&&sameAgent(a,ag);})||null;}
 async function loadMeta(){
  const ag=metaAgente(); const mes=mesActual();
  try{
@@ -1000,17 +1061,20 @@ async function agregarPV(){
  const n=$('pvNombre'), c=$('pvCel'), o=$('pvObs'), pr=$('pvProd'), fp=$('pvPago');
  if(!n) return; const nombre=(n.value||'').trim(); if(!nombre){ n.focus(); return; }
  const body={agente:ME,nombre,celular:(c&&c.value.trim())||null,observacion:(o&&o.value.trim())||null,producto:(pr&&pr.value.trim())||null,fecha_pago:(fp&&fp.value)||null,updated_at:new Date().toISOString()};
+ body.etapa=pvEtapaDatos(body);
  try{await fetch(SUPABASE_URL+'/rest/v1/posibles_ventas',{method:'POST',headers:{...WHDR,'Prefer':'return=minimal'},body:JSON.stringify(body)});}catch(e){}
  await loadPV(); renderPV();
 }
 async function pvToggle(id,campo,val){
  const p=PVENTAS.find(x=>x.id===id); if(p) p[campo]=val;
- try{await fetch(SUPABASE_URL+'/rest/v1/posibles_ventas?id=eq.'+id,{method:'PATCH',headers:{...WHDR,'Prefer':'return=minimal'},body:JSON.stringify({[campo]:val,updated_at:new Date().toISOString()})});}catch(e){}
- renderPV();
+ const obj={[campo]:val}; const et=pvAutoAvance(p); if(et) obj.etapa=et;
+ renderPV(); await pvPatch(id,obj);
 }
 async function pvCampo(id,campo,val){
  const p=PVENTAS.find(x=>x.id===id); if(p) p[campo]=val;
- try{await fetch(SUPABASE_URL+'/rest/v1/posibles_ventas?id=eq.'+id,{method:'PATCH',headers:{...WHDR,'Prefer':'return=minimal'},body:JSON.stringify({[campo]:val,updated_at:new Date().toISOString()})});}catch(e){}
+ const obj={[campo]:val}; const et=pvAutoAvance(p); if(et) obj.etapa=et;
+ await pvPatch(id,obj);
+ if(et) renderPV();
 }
 async function descartarPV(id){
  try{await fetch(SUPABASE_URL+'/rest/v1/posibles_ventas?id=eq.'+id,{method:'PATCH',headers:{...WHDR,'Prefer':'return=minimal'},body:JSON.stringify({descartado:true,updated_at:new Date().toISOString()})});}catch(e){}
@@ -1019,109 +1083,11 @@ async function descartarPV(id){
 function exportarPV(){
  const si=b=>b?'Sí':'No';
  const prodById={}; PRODUCTOS_DB.forEach(pd=>prodById[pd.id]=pd);
- const CAB=['Agente','Nombre','Celular','Membresía','Facturación','Ganancia','Compró','Producto','Fecha posible de pago','Observación','Inv. clase','Inv. operativa','Inv. presentación','1 a 1'];
+ const CAB=['Agente','Etapa','Nombre','Celular','Membresía','Facturación','Ganancia','Compró','Producto','Fecha posible de pago','Observación','Inv. clase','Inv. operativa','Inv. presentación','1 a 1'];
  const base=PVENTAS.filter(p=> PV_FILTRO==='todos' ? true : !!p[PV_FILTRO]);
- const filas=base.map(p=>{const pd=prodById[p.membresia_id];return [p.agente||'',p.nombre||'',p.celular||'',pd?pd.nombre:'',pd?(+pd.precio||0):'',pd?(+pd.comision||0):'',si(p.comprado),p.producto||'',p.fecha_pago||'',p.observacion||'',si(p.inv_clase),si(p.inv_operativa),si(p.inv_presentacion),si(p.uno_a_uno)];});
+ const filas=base.map(p=>{const pd=prodById[p.membresia_id];const et=PV_ETAPAS[PV_ORD[pvEtapa(p)]];return [p.agente||'',et?et[1]:'',p.nombre||'',p.celular||'',pd?pd.nombre:'',pd?(+pd.precio||0):'',pd?(+pd.comision||0):'',si(p.comprado),p.producto||'',p.fecha_pago||'',p.observacion||'',si(p.inv_clase),si(p.inv_operativa),si(p.inv_presentacion),si(p.uno_a_uno)];});
  const quien=ROLE==='director'?'equipo':(ME||'agente').replace(/\s+/g,'_');
  descargarCSV([CAB,...filas],'posibles_ventas_'+quien+'_'+hoyISO()+'.csv');
-}
-/* ---------- MIS FTD'S ---------- */
-async function loadFTDS(){
- try{
-  let url=SUPABASE_URL+'/rest/v1/ftds_registro?descartado=eq.false&select=*&order=updated_at.desc';
-  if(ROLE!=='director') url+='&agente=eq.'+encodeURIComponent(ME);
-  const r=await fetch(url,{headers:HDRS}); FTDREG=await r.json()||[];
- }catch(e){ FTDREG=[]; }
-}
-async function agregarFTD(){
- const n=$('ftdNombre'), c=$('ftdCel'), id=$('ftdId'), ms=$('ftdMes');
- if(!n) return; const nombre=(n.value||'').trim(); if(!nombre){ n.focus(); return; }
- const body={agente:ME,nombre,celular:(c&&c.value.trim())||null,registro_id:(id&&id.value.trim())||null,mes:(ms&&ms.value)||mesActual(),updated_at:new Date().toISOString()};
- try{await fetch(SUPABASE_URL+'/rest/v1/ftds_registro',{method:'POST',headers:{...WHDR,'Prefer':'return=minimal'},body:JSON.stringify(body)});}catch(e){}
- if(body.mes===mesActual()) aporteDelta(1);   // suma al avance de la meta
- await loadFTDS(); renderFTD();
-}
-async function ftdToggle(id,campo,val){
- const p=FTDREG.find(x=>x.id===id); if(p) p[campo]=val;
- try{await fetch(SUPABASE_URL+'/rest/v1/ftds_registro?id=eq.'+id,{method:'PATCH',headers:{...WHDR,'Prefer':'return=minimal'},body:JSON.stringify({[campo]:val,updated_at:new Date().toISOString()})});}catch(e){}
- renderFTD();
-}
-async function ftdCampo(id,campo,val){
- const p=FTDREG.find(x=>x.id===id); if(p) p[campo]=val;
- try{await fetch(SUPABASE_URL+'/rest/v1/ftds_registro?id=eq.'+id,{method:'PATCH',headers:{...WHDR,'Prefer':'return=minimal'},body:JSON.stringify({[campo]:val,updated_at:new Date().toISOString()})});}catch(e){}
-}
-async function descartarFTD(id){
- const p=FTDREG.find(x=>x.id===id);
- try{await fetch(SUPABASE_URL+'/rest/v1/ftds_registro?id=eq.'+id,{method:'PATCH',headers:{...WHDR,'Prefer':'return=minimal'},body:JSON.stringify({descartado:true,updated_at:new Date().toISOString()})});}catch(e){}
- if(p && !p.descartado && (p.mes||'')===mesActual()) aporteDelta(-1);   // resta del avance de la meta
- await loadFTDS(); renderFTD();
-}
-function exportarFTDS(){
- const si=b=>b?'Sí':'No';
- const CAB=['Agente','Mes','Nombre','Celular','ID','Tiene plataforma','Canal','Ingresó clase 7:00pm','Fecha'];
- const base=FTDREG.filter(p=> ((FTDREG_MES==='todos'||!FTDREG_MES)?true:(p.mes||'')===FTDREG_MES) && (FTDREG_FILTRO==='todos' ? true : !!p[FTDREG_FILTRO]));
- const filas=base.map(p=>[p.agente||'',mesLabel(p.mes),p.nombre||'',p.celular||'',p.registro_id||'',si(p.tiene_plataforma),si(p.canal),si(p.clase_7pm),p.creado_fecha||'']);
- const quien=ROLE==='director'?'equipo':(ME||'agente').replace(/\s+/g,'_');
- const sufMes=(FTDREG_MES && FTDREG_MES!=='todos')?('_'+FTDREG_MES):'';
- descargarCSV([CAB,...filas],'mis_ftds_'+quien+sufMes+'_'+hoyISO()+'.csv');
-}
-const FTD_CHKS=[['tiene_plataforma','Tiene plataforma'],['canal','Canal'],['clase_7pm','Ingresó a la clase 7:00pm']];
-function renderFTD(){
- const el=$('viewFTD'); if(!el) return;
- const dir=ROLE==='director';
- const chks=p=> dir
-   ? `<div class="pvbtns">${FTD_CHKS.map(([k,l])=>`<span class="pvchip ${p[k]?'on':''}">${p[k]?'✔ ':''}${l}</span>`).join('')}</div>`
-   : `<div class="pvbtns">${FTD_CHKS.map(([k,l])=>`<button class="pvbtn ${p[k]?'on':''}" data-id="${p.id}" data-campo="${k}" data-on="${p[k]?1:0}">${p[k]?'✔ ':''}${l}</button>`).join('')}</div>`;
- const acc=p=>{const d=(p.celular||'').replace(/[^0-9]/g,''); if(!d) return ''; return `<div class="leadbtns" style="margin:10px 0 0"><a class="lbtn wa" href="https://wa.me/${d}" target="_blank" rel="noopener">💬 WhatsApp</a><a class="lbtn call" href="tel:+${d}" rel="noopener">📞 Llamar</a></div>`;};
- const tarjeta=p=>`<div class="pvitem">
-   <div class="pvhead">
-     <div class="pvwho"><div class="nm">${esc(p.nombre||'(sin nombre)')}</div><div class="cel">${p.celular?('📱 '+esc(p.celular)):'<span class="mut">sin número</span>'}${p.registro_id?(' · 🆔 '+esc(p.registro_id)):''}${p.mes?(' · 🗓️ '+esc(mesLabel(p.mes))):''}</div></div>
-     ${dir?'':`<button class="pvdel" data-id="${p.id}" title="Quitar">✕</button>`}
-   </div>
-   ${dir?'':`<div class="pvfields"><div class="posf"><label>ID de registro</label><input class="ftdid" data-id="${p.id}" value="${esc(p.registro_id||'')}" placeholder="ID…"></div></div>`}
-   ${chks(p)}
-   ${acc(p)}
-  </div>`;
- const addCard = dir?'' : `<div class="mcard"><h3>➕ Agregar FTD</h3>
-   <div class="pvform">
-     <input class="minp" id="ftdNombre" placeholder="Nombre">
-     <input class="minp" id="ftdCel" placeholder="Número de celular">
-     <input class="minp" id="ftdId" placeholder="ID de registro">
-     <input class="minp" id="ftdMes" type="month" value="${mesActual()}" title="Mes del FTD">
-     <button class="mbtn gold" id="ftdAdd" style="margin-top:0">Agregar</button>
-   </div>
-   <div class="hint" style="margin-top:8px">Registra cada FTD y marca si tiene plataforma, el canal y si entró a la clase de las 7:00pm.</div></div>`;
- // meses disponibles (los que hay en los datos + el mes actual), descendente
- const mesesSet={}; FTDREG.forEach(p=>{if(p.mes) mesesSet[p.mes]=1;}); mesesSet[mesActual()]=1;
- const meses=Object.keys(mesesSet).sort().reverse();
- if(!FTDREG_MES) FTDREG_MES = meses.includes(mesActual())?mesActual():(meses[0]||mesActual());
- const MFILTROS=[['todos','Todos los meses']].concat(meses.map(m=>[m,mesLabel(m)]));
- const mesCard=`<div class="mcard"><h3>🗓️ Mes</h3><div class="lfilters">${MFILTROS.map(([k,l])=>`<span class="lfilchip ftdmes ${FTDREG_MES===k?'on':''}" data-m="${k}">${l}</span>`).join('')}</div></div>`;
- const FILTROS=[['todos','Todos']].concat(FTD_CHKS);
- const filtroCard=`<div class="mcard"><h3>🔎 Filtrar</h3><div class="lfilters">${FILTROS.map(([k,l])=>`<span class="lfilchip ftdfil ${FTDREG_FILTRO===k?'on':''}" data-f="${k}">${l}</span>`).join('')}</div>
-   <div class="leadbtns" style="margin:4px 0 0"><button class="lbtn call" id="ftdCsv">⬇️ Exportar a Excel</button></div></div>`;
- const pasaMes=p=> (FTDREG_MES==='todos'||!FTDREG_MES) ? true : (p.mes||'')===FTDREG_MES;
- const pasa=p=> pasaMes(p) && (FTDREG_FILTRO==='todos' ? true : !!p[FTDREG_FILTRO]);
- const rotMes = FTDREG_MES==='todos' ? 'Todos los meses' : mesLabel(FTDREG_MES);
- let lista;
- if(dir){
-   const porAg={}; FTDREG.filter(pasa).forEach(p=>{const a=p.agente||'(sin asignar)';(porAg[a]=porAg[a]||[]).push(p);});
-   const ags=Object.keys(porAg).filter(a=>!excluido(a)).sort((a,b)=>porAg[b].length-porAg[a].length);
-   lista = ags.length? ags.map(a=>`<div class="mcard"><h3>👤 ${esc(a)} · ${porAg[a].length}</h3>${porAg[a].map(tarjeta).join('')}</div>`).join('')
-     : '<div class="mcard"><div class="hint">Ningún FTD en '+esc(rotMes)+' con ese filtro.</div></div>';
- }else{
-   const fl=FTDREG.filter(pasa);
-   lista = `<div class="mcard"><h3>✅ Mis FTD's · ${esc(rotMes)} (${fl.length})</h3>${fl.length? fl.map(tarjeta).join('') : '<div class="hint">Sin FTD en '+esc(rotMes)+'.</div>'}</div>`;
- }
- el.innerHTML = addCard + mesCard + filtroCard + lista;
- const fa=$('ftdAdd'); if(fa) fa.onclick=agregarFTD;
- const fn=$('ftdNombre'); if(fn) fn.onkeydown=(e)=>{if(e.key==='Enter')agregarFTD();};
- el.querySelectorAll('.ftdmes').forEach(c=>c.onclick=()=>{FTDREG_MES=c.dataset.m;renderFTD();});
- el.querySelectorAll('.ftdfil').forEach(c=>c.onclick=()=>{FTDREG_FILTRO=c.dataset.f;renderFTD();});
- const fcsv=$('ftdCsv'); if(fcsv) fcsv.onclick=exportarFTDS;
- el.querySelectorAll('.pvbtn').forEach(b=>b.onclick=()=>ftdToggle(b.dataset.id,b.dataset.campo,!(b.dataset.on==='1')));
- el.querySelectorAll('.ftdid').forEach(i=>i.onchange=()=>ftdCampo(i.dataset.id,'registro_id',i.value.trim()||null));
- el.querySelectorAll('.pvdel').forEach(b=>b.onclick=()=>{if(confirm('¿Quitar este FTD?'))descartarFTD(b.dataset.id);});
 }
 function leadByCid(cid){
  return (LEADS_DET||[]).find(l=>l.contact_id===cid) || (LEADS_ALL||[]).find(l=>l.contact_id===cid) || null;
@@ -1320,16 +1286,86 @@ async function startApp(){
  $('waName').textContent=ME;$('waRole').textContent=ROLE==='director'?'Director':'Agente';
  $('waAv').textContent=initials(ME);$('waAv').classList.toggle('dir',ROLE==='director');
  document.querySelectorAll('.nav-item').forEach(n=>n.onclick=()=>showView(n.dataset.view));
+ {const nn=$('navNexus');if(nn)nn.classList.toggle('hide',ROLE!=='director');}
+ {const nt=$('navNexusCliTxt');if(nt)nt.textContent=ROLE==='director'?'Clientes Nexus':'Mis clientes Nexus';}
  showView('meta');
  await loadAgentes().catch(()=>{});
  await loadMetasMes().catch(()=>{});
- Promise.all([loadMeta().catch(()=>{}),loadAportes().catch(()=>{}),loadLeadsDetalle().catch(()=>{}),loadVentas().catch(()=>{}),loadPosibles().catch(()=>{}),loadPanel().catch(()=>{})]).then(()=>{renderMeta();procesarPendientesVencidos().catch(()=>{});});
+ Promise.all([loadMeta().catch(()=>{}),loadFtdIq().catch(()=>{}),loadAportes().catch(()=>{}),loadLeadsDetalle().catch(()=>{}),loadVentas().catch(()=>{}),loadPosibles().catch(()=>{}),loadPanel().catch(()=>{})]).then(()=>{renderMeta();procesarPendientesVencidos().catch(()=>{});renderMetaBanner();});
  await loadMetricas().catch(()=>{METRICAS=[];});renderMeta();
  loadMeta24k().then(()=>{renderMetaBanner();if(PAGE==='meta24k')renderMeta24k();}).catch(()=>{});
  showAvisoDiario().catch(()=>{});
+ initPush().catch(()=>{});
  // refresco de Mi Meta cada 60s: leads nuevos + aportes + facturación del Sheet (sin pisar lo que se esté escribiendo)
- setInterval(async()=>{if(PAGE==='meta'){const ae=document.activeElement;const editing=ae&&(['mMetaFtd','mMetaDia','mMetaFact','posNombre','lbusca'].includes(ae.id)||(ae.classList&&(ae.classList.contains('obsin')||ae.classList.contains('regidin')||ae.classList.contains('posnota')||ae.classList.contains('posregid')||ae.classList.contains('posftdhora'))));if(editing)return;await Promise.all([loadMetricas().catch(()=>{}),loadAportes().catch(()=>{}),loadLeadsDetalle().catch(()=>{}),loadVentas().catch(()=>{}),loadMetasMes().catch(()=>{}),loadPosibles().catch(()=>{}),loadPanel().catch(()=>{})]);renderMeta();procesarPendientesVencidos().catch(()=>{});}
-  await loadMeta24k().catch(()=>{}); renderMetaBanner(); if(PAGE==='meta24k') renderMeta24k();},60000);
+ setInterval(async()=>{if(PAGE==='meta'){const ae=document.activeElement;const editing=ae&&(['mMetaFtd','mMetaDia','mMetaFact','posNombre','lbusca'].includes(ae.id)||(ae.classList&&(ae.classList.contains('obsin')||ae.classList.contains('regidin')||ae.classList.contains('posnota')||ae.classList.contains('posregid')||ae.classList.contains('posftdhora'))));if(editing)return;await Promise.all([loadMetricas().catch(()=>{}),loadFtdIq().catch(()=>{}),loadAportes().catch(()=>{}),loadLeadsDetalle().catch(()=>{}),loadVentas().catch(()=>{}),loadMetasMes().catch(()=>{}),loadPosibles().catch(()=>{}),loadPanel().catch(()=>{})]);renderMeta();procesarPendientesVencidos().catch(()=>{});}
+  await Promise.all([loadMeta24k().catch(()=>{}),loadFtdIq().catch(()=>{})]); renderMetaBanner(); if(PAGE==='meta24k') renderMeta24k();
+  if(PAGE==='nexus'){await loadNexus().catch(()=>{});renderNexus();}
+  if(PAGE==='nexuscli'&&document.activeElement&&document.activeElement.id!=='ncBusca'){await loadNexusClientes().catch(()=>{});renderNexusClientes();}},60000);
+}
+/* ---------- NOTIFICACIONES PUSH (como app): FTD nuevos, leads nuevos y avance de la meta ---------- */
+const VAPID_PUB='BD7U9Er2nT_CxYoXkP168SN7Sjaaj6GBSrTJGr4ElmXocsonhekV2h73ITQ3CfCNPGLScfDbB65owdH0mUdZfWs';
+function pushB64(s){const p='='.repeat((4-s.length%4)%4);const b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0));}
+function pushEsIOS(){return /iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);}
+function pushStandalone(){return window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;}
+function pushSoportado(){return 'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;}
+async function pushGuardar(sub){
+ const j=sub.toJSON();
+ await fetch(SUPABASE_URL+'/rest/v1/rpc/guardar_push',{method:'POST',headers:{...HDRS,'Content-Type':'application/json'},
+  body:JSON.stringify({p_agente:ME,p_rol:ROLE==='director'?'director':'agente',p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_ua:navigator.userAgent})});
+}
+async function pushSub(){if(!pushSoportado())return null;const reg=await navigator.serviceWorker.getRegistration('sw.js');return reg?await reg.pushManager.getSubscription():null;}
+async function initPush(){
+ if(pushSoportado()){
+  const reg=await navigator.serviceWorker.register('sw.js').catch(()=>null);
+  const sub=reg&&Notification.permission==='granted'?await reg.pushManager.getSubscription():null;
+  if(sub) pushGuardar(sub).catch(()=>{}); // mantiene el dispositivo asociado al agente que inició sesión
+ }
+ renderPushUI();
+}
+async function activarPush(){
+ try{localStorage.removeItem('nexrep_push_cerrado');}catch(e){}
+ // En iPhone, Safari no permite notificaciones: solo funcionan desde el ícono agregado a la pantalla de inicio
+ if(pushEsIOS()&&!pushStandalone()){alert('En iPhone las notificaciones solo funcionan desde el ícono de LEGENDARY en tu pantalla de inicio.\n\n1. Si aún no lo tienes: toca Compartir → "Agregar a inicio".\n2. Cierra Safari y abre LEGENDARY desde ese ícono.\n3. Toca la campana 🔕 y acepta "Permitir".');renderPushUI();return;}
+ if(!pushSoportado()){alert('Este navegador no permite notificaciones. Usa Chrome (Android o computador) o, en iPhone, el ícono de LEGENDARY en tu pantalla de inicio.');renderPushUI();return;}
+ const perm=await Notification.requestPermission();
+ if(perm!=='granted'){alert(pushEsIOS()?'No se activaron las notificaciones. Actívalas en Ajustes del iPhone → Notificaciones → LEGENDARY → Permitir notificaciones, y vuelve a abrir la app.':'No se activaron las notificaciones. Si las bloqueaste, actívalas en la configuración del navegador para esta página.');renderPushUI();return;}
+ try{
+  const reg=await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready;
+  let sub=await reg.pushManager.getSubscription();
+  if(!sub) sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushB64(VAPID_PUB)});
+  await pushGuardar(sub);
+  try{localStorage.setItem('nexrep_push_ok','1');}catch(e){}
+  reg.showNotification('🔔 Notificaciones activas',{body:'Te avisaremos de cada FTD, cada lead nuevo y cómo vas de tu meta.',icon:'icon-192.png?v=2',badge:'badge-96.png?v=2',tag:'test'});
+ }catch(e){alert('No se pudieron activar las notificaciones: '+(e&&e.message||e));}
+ renderPushUI();
+}
+async function desactivarPush(){
+ const sub=await pushSub().catch(()=>null);
+ if(sub){try{await fetch(SUPABASE_URL+'/rest/v1/rpc/borrar_push',{method:'POST',headers:{...HDRS,'Content-Type':'application/json'},body:JSON.stringify({p_endpoint:sub.endpoint})});}catch(e){} await sub.unsubscribe().catch(()=>{});}
+ try{localStorage.removeItem('nexrep_push_ok');}catch(e){}
+ renderPushUI();
+}
+async function renderPushUI(){
+ const box=$('pushAviso'), btn=$('pushBtn'); if(!box||!btn)return;
+ const sub=await pushSub().catch(()=>null);
+ const activo=!!sub&&Notification.permission==='granted';
+ btn.classList.remove('hide'); btn.textContent=activo?'🔔':'🔕'; btn.title=activo?'Notificaciones activas (toca para desactivar)':'Activar notificaciones';
+ btn.onclick=()=>{ if(activo){ if(confirm('¿Desactivar las notificaciones en este dispositivo?')) desactivarPush(); } else activarPush(); };
+ let oculto=false; try{oculto=localStorage.getItem('nexrep_push_cerrado')===hoyISO();}catch(e){}
+ if(activo||oculto){box.innerHTML='';return;}
+ const quien=ROLE==='director'?'cada FTD del equipo y cuando un agente avanza en su meta':'cada FTD, cada lead nuevo y cómo vas de tu meta (a las 9 p. m.)';
+ let accion='', tx='';
+ if(pushEsIOS()&&!pushStandalone()){
+  tx=`<b>Recibe notificaciones en tu iPhone</b><br>Toca <b>Compartir</b> <span style="font-size:15px">⎋</span> → <b>Agregar a inicio</b>, abre <b>LEGENDARY</b> desde ese ícono y activa las notificaciones. Te avisaremos de ${quien}.`;
+ }else if(!pushSoportado()){
+  tx=`<b>Notificaciones</b><br>Este navegador no permite notificaciones. Usa Chrome (Android o computador) o, en iPhone, agrega la página a tu pantalla de inicio.`;
+ }else if(Notification.permission==='denied'){
+  tx=pushEsIOS()?`<b>Notificaciones bloqueadas</b><br>Actívalas en <b>Ajustes</b> del iPhone → <b>Notificaciones</b> → <b>LEGENDARY</b> → Permitir notificaciones, y vuelve a abrir la app.`:`<b>Notificaciones bloqueadas</b><br>Las bloqueaste para esta página. Actívalas en la configuración del navegador (ícono 🔒 junto a la dirección) y vuelve a entrar.`;
+ }else{
+  tx=`<b>Activa tus notificaciones</b><br>Entérate al instante, como en una app, de ${quien}.`;
+  accion=`<button onclick="activarPush()">🔔 Activar notificaciones</button>`;
+ }
+ box.innerHTML=`<div class="pushcard"><div class="ic">🔔</div><div class="tx">${tx}</div>${accion}<button class="x" title="Ocultar por hoy" onclick="try{localStorage.setItem('nexrep_push_cerrado',hoyISO())}catch(e){};renderPushUI()">✕</button></div>`;
 }
 async function showAvisoDiario(){
  if(!ME) return;
@@ -1359,11 +1395,11 @@ async function showAvisoDiario(){
  ov.onclick=(e)=>{ if(e.target===ov) close(); };
  document.getElementById('appScreen').appendChild(ov);
 }
-/* ---------- META LEGENDARY (23K) ---------- */
+/* ---------- META LEGENDARY (22K) ---------- */
 // La meta se conecta con el Google Sheet de facturación (variable VENTAS),
 // la misma fuente que usa "Mi Meta": v.total es la facturación del mes de
 // cada agente. Se excluyen las filas de oficina/extensión (excluido()).
-const META_LEGENDARY=23000;   // meta de facturación del equipo (USD)
+const META_LEGENDARY=22000;   // meta de facturación del equipo (USD)
 async function loadMeta24k(){ try{ await loadVentas(); }catch(e){} }
 function metaVentasList(){
  return (Array.isArray(VENTAS)?VENTAS:[]).filter(v=>!excluido(v.name)).map(v=>({a:v.name,v:+v.total||0}));
@@ -1373,8 +1409,35 @@ function metaTotales(){
  const pct=META_LEGENDARY>0?(total/META_LEGENDARY*100):0;
  return {total,pct:Math.max(0,Math.min(100,pct)),meta:META_LEGENDARY,falta:Math.max(0,META_LEGENDARY-total)};
 }
+function bannerMetaPersonal(){
+ const m=META_ROW||{};
+ const ftdAcum=ftdIqTotal(ME);
+ const vrow=ventaDe(ME);
+ const factAcum=vrow?(+vrow.total||0):0;
+ const metaFtd=+m.meta_ftd||0, metaFact=+m.meta_fact_usd||0;
+ const pF=metaFtd?Math.min(100,ftdAcum/metaFtd*100):0, pV=metaFact?Math.min(100,factAcum/metaFact*100):0;
+ const pFr=metaFtd?ftdAcum/metaFtd*100:0, pVr=metaFact?factAcum/metaFact*100:0;
+ const nombre=esc((ME||'').split(' ')[0]||'');
+ const dRest=diasRestantes();
+ const fila=(ic,lbl,val,meta,p,pr,faltaN,falta,grad,sinMeta)=>`<div class="mpb-row">
+   <div class="mlb-top"><div class="mpb-lbl">${ic} ${lbl}</div><div class="mlb-goal">${val} <span class="mpb-de">/ ${meta}</span></div></div>
+   <div class="mlb-bar mpb-bar"><div class="mlb-fill" style="width:${p}%;background:${grad}"></div></div>
+   <div class="mlb-sub"><span>${sinMeta?'Aún no tienes meta definida':(faltaN>0?'Te faltan <b>'+falta+'</b>':'<b>¡Meta cumplida! 🎉</b>')}</span><span class="mlb-pct">${pr.toFixed(1)}%</span></div>
+  </div>`;
+ const fFtd=Math.max(0,metaFtd-ftdAcum), fFact=Math.max(0,metaFact-factAcum);
+ return `<div class="mlbanner mpbanner">
+  <div class="mpb-head"><div class="mlb-ttl mpb-ttl"><span class="crown">🎯</span> ASÍ VAS DE TU META${nombre?', '+nombre.toUpperCase():''}</div>
+   <div class="mpb-dias">Quedan <b>${dRest}</b> días del mes</div></div>
+  <div class="mpb-grid">
+   ${fila('🚀','FTD del mes',ftdAcum,metaFtd||'—',pF,pFr,fFtd,fFtd+' FTD','linear-gradient(90deg,#7c3aed,#2fd18d)',!metaFtd)}
+   ${fila('💰','Facturación del mes',factAcum?money(factAcum):'$0',metaFact?money(metaFact):'—',pV,pVr,fFact,money(fFact),'linear-gradient(90deg,#f5c518,#2fd18d)',!metaFact)}
+  </div>
+ </div>`;
+}
 function renderMetaBanner(){
  const el=$('metaBanner'); if(!el) return;
+ // agentes: su meta personal es lo primero que ven; la META LEGENDARY solo dentro de la vista META 23K
+ if(ROLE!=='director' && PAGE!=='meta24k'){ el.innerHTML=bannerMetaPersonal(); return; }
  const t=metaTotales();
  el.innerHTML=`<div class="mlbanner">
    <div class="mlb-top">
@@ -1408,27 +1471,34 @@ function renderMeta24k(){
 }
 function showView(v){
  PAGE=v;
+ try{renderMetaBanner();}catch(e){}
  document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active',n.dataset.view===v));
- const pv=v==='pventas', ftd=v==='misftd', m24=v==='meta24k';
- $('viewMeta').classList.toggle('hide',pv||ftd||m24);
+ const pv=v==='pventas', m24=v==='meta24k', nx=v==='nexus', nc=v==='nexuscli';
+ $('viewMeta').classList.toggle('hide',pv||m24||nx||nc);
+ $('viewNexus').classList.toggle('hide',!nx);
+ $('viewNexusCli').classList.toggle('hide',!nc);
  $('viewPV').classList.toggle('hide',!pv);
- $('viewFTD').classList.toggle('hide',!ftd);
  $('viewMeta24k').classList.toggle('hide',!m24);
- if(m24){
+ if(nc){
+   $('eyebrow').textContent='Nexus';
+   $('viewTitle').textContent=ROLE==='director'?'Clientes Nexus del equipo':'Mis clientes Nexus';
+   $('viewSub').textContent=ROLE==='director'?'FTD de cada agente, cuánto han depositado sus clientes y si están operando. Se actualiza solo cada 10 min.':'Tus FTD, cuánto han depositado tus clientes y si están operando. Marca si tienen plataforma, canal y si entraron a la clase de las 7:00pm.';
+   loadNexusClientes().then(renderNexusClientes).catch(()=>{NC_ROWS=[];renderNexusClientes();}); renderNexusClientes();
+ }else if(nx){
+   $('eyebrow').textContent='Nexus';
+   $('viewTitle').textContent='Registros y FTD de Nexus';
+   $('viewSub').textContent='Datos de comunidadnexus.com.co cruzados con los leads de la plataforma. Se actualizan solos cada 10 min.';
+   loadNexus().then(renderNexus).catch(()=>{NX_ROWS=[];renderNexus();}); renderNexus();
+ }else if(m24){
    $('eyebrow').textContent='Equipo';
-   $('viewTitle').textContent='Meta Legendary · 23K';
-   $('viewSub').textContent='Cuánto lleva cada agente y cómo vamos hacia los $23,000 del mes.';
+   $('viewTitle').textContent='Meta Legendary · 22K';
+   $('viewSub').textContent='Cuánto lleva cada agente y cómo vamos hacia los $22,000 del mes.';
    loadMeta24k().then(()=>{renderMeta24k();renderMetaBanner();}); renderMeta24k();
  }else if(pv){
    $('eyebrow').textContent='Prospectos';
    $('viewTitle').textContent='Posibles ventas';
    $('viewSub').textContent='Clientes que escriben y las invitaciones que les has hecho.';
    Promise.all([loadPV(),(PRODUCTOS_DB.length?Promise.resolve():loadProductos())]).then(renderPV); renderPV();
- }else if(ftd){
-   $('eyebrow').textContent='Depósitos';
-   $('viewTitle').textContent="Mis FTD's";
-   $('viewSub').textContent='Registra cada FTD y marca su plataforma, canal e ingreso a la clase.';
-   loadFTDS().then(renderFTD); renderFTD();
  }else{
    $('eyebrow').textContent='Objetivo';
    $('viewTitle').textContent=ROLE==='agente'?'Mi meta del mes':'Metas por agente';
@@ -1488,18 +1558,20 @@ function carreraChartSVG(apById, metaFtd, ftdAcum, pctFtd){
  <div class="rc-stat"><div class="rc-lb">Avance hacia tu meta</div><div class="rc-n">${pct}%<span class="rc-ar">↗</span></div><div class="rc-sub">${ftdAcum} de ${metaFtd} FTD este mes</div></div>`;
 }
 function renderMeta(){
+ try{renderMetaBanner();}catch(e){}
  const el=$('viewMeta'); if(!el) return;
  const ag=metaAgente();
  const m=META_ROW||{meta_ftd:0,meta_diaria_ftd:0,meta_fact_usd:0};
- const ftdAcum=APORTES.reduce((s,a)=>s+(+a.ftd||0),0);
- const vrow=(Array.isArray(VENTAS)?VENTAS:[]).find(v=>sameAgent(v.name,ag));
+ const ftdAcum=ftdIqTotal(ag); // FTD de IQ Option en Nexus (Exnova no suma)
+ const vrow=ventaDe(ag);
  const factAcum=vrow?(+vrow.total||0):0; // facturación directa del Google Sheet
  const metaFtd=+m.meta_ftd||0, metaDia=+m.meta_diaria_ftd||0, metaFact=+m.meta_fact_usd||0;
  const faltaFtd=Math.max(0,metaFtd-ftdAcum), faltaFact=Math.max(0,metaFact-factAcum);
  const pctFtd=metaFtd?ftdAcum/metaFtd*100:0, pctFact=metaFact?factAcum/metaFact*100:0;
  const dRest=diasRestantes();
  const ritmo=faltaFtd>0?(faltaFtd/dRest):0;
- const apById={}; APORTES.forEach(a=>apById[a.fecha]=a);
+ const apById={}; APORTES.forEach(a=>apById[a.fecha]=Object.assign({},a,{ftd:0}));
+ {const d=ftdIqDias(ag);Object.keys(d).forEach(f=>{apById[f]=Object.assign({fecha:f,fact_usd:0},apById[f]||{},{ftd:d[f]});});}
  // leads del agente por día
  const porDia={}; METRICAS.filter(x=>sameAgent(x.agente,ag)).forEach(x=>{porDia[x.fecha]=porDia[x.fecha]||{leads:0,registros:0,ftd:0};porDia[x.fecha].leads+=(+x.leads||0);porDia[x.fecha].registros+=(+x.registros||0);porDia[x.fecha].ftd+=(+x.ftd||0);});
  const diasLeads=Object.keys(porDia).sort().reverse();
@@ -1771,6 +1843,39 @@ function renderPosibles(ag){
    <div class="pendavisolist">${PEND_QUITADOS.map(x=>`<span class="pendavisochip"><b>${esc(x.nombre||'(sin nombre)')}</b> · ${x.dias} días</span>`).join('')}</div></div>` : '';
  return addCard + avisoCard + hoyCard + pendCard;
 }
+// ---- Pipeline (tablero tipo GHL) ----
+const PV_ETAPAS=[['nuevo','Nuevo','🆕','#94a3b8'],['invitado','Invitado','📨','#38bdf8'],['uno_a_uno','1 a 1','🤝','#a78bfa'],['pactado','Pago pactado','💳','#e9c766'],['compro','Compró','✅','#2fd18d']];
+const PV_ORD={}; PV_ETAPAS.forEach((e,i)=>PV_ORD[e[0]]=i);
+let PV_MODO=(function(){try{return localStorage.getItem('nexrep_pv_modo')||'tablero';}catch(e){return 'tablero';}})();
+let PV_AGF='todos', PV_ABIERTO=null;
+// Etapa que corresponde por los datos (para avanzar solo, nunca retroceder)
+function pvEtapaDatos(p){
+ if(p.comprado) return 'compro';
+ if(p.fecha_pago||p.membresia_id) return 'pactado';
+ if(p.uno_a_uno) return 'uno_a_uno';
+ if(p.inv_clase||p.inv_operativa||p.inv_presentacion) return 'invitado';
+ return 'nuevo';
+}
+function pvEtapa(p){ return (p.etapa && PV_ORD[p.etapa]!=null)? p.etapa : pvEtapaDatos(p); }
+async function pvPatch(id,obj){
+ try{await fetch(SUPABASE_URL+'/rest/v1/posibles_ventas?id=eq.'+id,{method:'PATCH',headers:{...WHDR,'Prefer':'return=minimal'},body:JSON.stringify({...obj,updated_at:new Date().toISOString()})});}catch(e){}
+}
+// Mover de etapa (arrastrar, flechas o selector). Compró <-> comprado
+async function pvMover(id,etapa){
+ const p=PVENTAS.find(x=>x.id===id); if(!p || PV_ORD[etapa]==null || pvEtapa(p)===etapa) return;
+ const obj={etapa};
+ if(etapa==='compro') obj.comprado=true; else if(p.comprado) obj.comprado=false;
+ if(etapa==='uno_a_uno' && !p.uno_a_uno) obj.uno_a_uno=true;
+ Object.assign(p,obj,{updated_at:new Date().toISOString()});
+ renderPV(); await pvPatch(id,obj);
+}
+// Si los datos indican una etapa más avanzada, el cliente avanza solo en el tablero
+function pvAutoAvance(p){
+ if(!p) return null; const cur=pvEtapa(p), dat=pvEtapaDatos(p);
+ if(PV_ORD[dat]>PV_ORD[cur]){ p.etapa=dat; return dat; }
+ if(cur==='compro' && !p.comprado){ p.etapa=dat; return dat; }
+ return null;
+}
 const PV_BTNS=[['inv_clase','Invitación a clase'],['inv_operativa','Invitación a operativa'],['inv_presentacion','Invitación a presentación'],['uno_a_uno','1 a 1']];
 // Embudo en orden para la mini línea de tiempo: [campo, etiqueta corta, emoji]
 const PV_FUNNEL=[['inv_presentacion','Presentación','🎤'],['inv_clase','Clase','🎓'],['inv_operativa','Operativa','📊'],['uno_a_uno','1 a 1','🤝'],['comprado','Compró','✅']];
@@ -1844,38 +1949,105 @@ function renderPV(){
    </div>
    <div class="hint" style="margin-top:8px">Agrega los clientes que escriben y marca cada invitación que les hagas.</div></div>`;
  const FILTROS=[['todos','Todos']].concat(PV_BTNS);
- const filtroCard=`<div class="mcard"><h3>🔎 Filtrar</h3><div class="lfilters">${FILTROS.map(([k,l])=>`<span class="lfilchip pvfil ${PV_FILTRO===k?'on':''}" data-f="${k}">${l}</span>`).join('')}</div>
+ const tablero = PV_MODO!=='lista';
+ const ags = dir ? [...new Set(PVENTAS.map(p=>p.agente||'(sin asignar)'))].filter(a=>!excluido(a)).sort((a,b)=>a.localeCompare(b)) : [];
+ if(PV_AGF!=='todos' && !ags.includes(PV_AGF)) PV_AGF='todos';
+ const modoSel=`<div class="pvmodo"><button class="pvmodob ${tablero?'on':''}" data-m="tablero">📋 Tablero</button><button class="pvmodob ${tablero?'':'on'}" data-m="lista">📄 Lista</button></div>`;
+ const filtroCard=`<div class="mcard"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px"><h3 style="margin:0">🔎 Filtrar</h3>${modoSel}</div>
+   <div class="lfilters">${FILTROS.map(([k,l])=>`<span class="lfilchip pvfil ${PV_FILTRO===k?'on':''}" data-f="${k}">${l}</span>`).join('')}</div>
+   ${dir&&ags.length>1?`<div class="lfilters">${[['todos','👥 Todos los agentes']].concat(ags.map(a=>[a,a])).map(([k,l])=>`<span class="lfilchip pvagf ${PV_AGF===k?'on':''}" data-a="${esc(k)}">${esc(l)}</span>`).join('')}</div>`:''}
    <div class="leadbtns" style="margin:4px 0 0"><button class="lbtn call" id="pvCsv">⬇️ Exportar a Excel</button></div></div>`;
- const pasa=p=> PV_FILTRO==='todos' ? true : !!p[PV_FILTRO];
+ const pasa=p=> (PV_FILTRO==='todos' ? true : !!p[PV_FILTRO]) && (!dir || (!excluido(p.agente||'(sin asignar)') && (PV_AGF==='todos' || (p.agente||'(sin asignar)')===PV_AGF)));
  let lista;
- if(dir){
+ if(tablero){
+   const fl=PVENTAS.filter(pasa);
+   const hoy=hoyISO();
+   const precio=p=>{const pd=prodById[p.membresia_id];return pd?(+pd.precio||0):0;};
+   const kard=(p,i,col)=>{
+     const pd=prodById[p.membresia_id]; const d=(p.celular||'').replace(/[^0-9]/g,'');
+     const vence=p.fecha_pago && p.fecha_pago<hoy && col[0]!=='compro';
+     const chs=PV_BTNS.filter(([k])=>p[k]).map(([k,l])=>`<span class="ch">✔ ${l.replace('Invitación a ','')}</span>`).join('');
+     return `<div class="pvk" style="--c:${col[3]}" data-id="${p.id}" ${dir?'':'draggable="true"'}>
+       <div class="nm"><span>${esc(p.nombre||'(sin nombre)')}</span>${dir?`<span class="ag" title="${esc(p.agente||'')}">${esc(initials(p.agente))}</span>`:''}</div>
+       ${pd?`<div class="mny">${money(pd.precio)}</div><div class="ln">💳 ${esc(pd.nombre)}</div>`:''}
+       ${p.celular?`<div class="ln">📱 ${esc(p.celular)}</div>`:''}
+       ${p.fecha_pago?`<div class="ln ${vence?'vence':''}">📆 Pago: ${fpfmt(p.fecha_pago)}${vence?' · vencido':''}</div>`:''}
+       ${p.producto?`<div class="ln">🎯 ${esc(p.producto)}</div>`:''}
+       ${p.observacion?`<div class="ln">📝 ${esc(p.observacion)}</div>`:''}
+       ${chs?`<div class="chs">${chs}</div>`:''}
+       <div class="acts">${d?`<a href="https://wa.me/${d}" target="_blank" rel="noopener" title="WhatsApp">💬</a><a href="tel:+${d}" title="Llamar">📞</a>`:''}
+         ${dir?'':`<button class="mv pvmv" data-id="${p.id}" data-e="${i>0?PV_ETAPAS[i-1][0]:''}" ${i>0?'':'disabled'} title="${i>0?'Mover a '+PV_ETAPAS[i-1][1]:''}">◀</button><button class="mv pvmv" data-id="${p.id}" data-e="${i<PV_ETAPAS.length-1?PV_ETAPAS[i+1][0]:''}" ${i<PV_ETAPAS.length-1?'':'disabled'} title="${i<PV_ETAPAS.length-1?'Mover a '+PV_ETAPAS[i+1][1]:''}">▶</button>`}</div>
+     </div>`;
+   };
+   const cols=PV_ETAPAS.map((col,i)=>{
+     const items=fl.filter(p=>pvEtapa(p)===col[0]);
+     const tot=items.reduce((s,p)=>s+precio(p),0);
+     return `<div class="pvcol" data-e="${col[0]}" style="--c:${col[3]}">
+       <div class="pvcolh"><div class="t"><span>${col[2]} ${col[1]}</span><span class="n">${items.length}</span></div><div class="m">${money(tot)}</div></div>
+       <div class="pvcolb">${items.length?items.map(p=>kard(p,i,col)).join(''):`<div class="pvvacio">${dir?'Sin clientes':'Arrastra clientes aquí'}</div>`}</div>
+     </div>`;
+   }).join('');
+   const totAll=fl.reduce((s,p)=>s+precio(p),0);
+   lista=`<div class="mcard" style="padding-bottom:6px"><h3>🧭 Pipeline de posibles ventas · ${fl.length} ${fl.length===1?'cliente':'clientes'} · ${money(totAll)}</h3>
+     <div class="hint" style="margin:-4px 0 12px">${dir?'Toca un cliente para ver su detalle.':'Arrastra cada cliente a su etapa (o usa ◀ ▶). Toca la tarjeta para editar sus datos.'}</div>
+     <div class="pvboard">${cols}</div></div>`;
+ }else if(dir){
    const porAg={}; PVENTAS.filter(pasa).forEach(p=>{const a=p.agente||'(sin asignar)';(porAg[a]=porAg[a]||[]).push(p);});
-   const ags=Object.keys(porAg).filter(a=>!excluido(a)).sort((a,b)=>porAg[b].length-porAg[a].length);
-   lista = ags.length? ags.map(a=>`<div class="mcard"><h3>👤 ${esc(a)} · ${porAg[a].length}</h3>${porAg[a].map(tarjeta).join('')}</div>`).join('')
+   const agl=Object.keys(porAg).sort((a,b)=>porAg[b].length-porAg[a].length);
+   lista = agl.length? agl.map(a=>`<div class="mcard"><h3>👤 ${esc(a)} · ${porAg[a].length}</h3>${porAg[a].map(tarjeta).join('')}</div>`).join('')
      : '<div class="mcard"><div class="hint">Ningún posible venta coincide con el filtro.</div></div>';
  }else{
    const fl=PVENTAS.filter(pasa);
    lista = `<div class="mcard"><h3>🛒 Mis posibles ventas (${fl.length}${fl.length!==PVENTAS.length?' de '+PVENTAS.length:''})</h3>${fl.length? fl.map(tarjeta).join('') : '<div class="hint">Ningún posible venta coincide con el filtro.</div>'}</div>`;
  }
- el.innerHTML = projCard + addCard + filtroCard + lista;
+ // Detalle del cliente (al tocar una tarjeta del tablero)
+ const abierto = tablero && PV_ABIERTO ? PVENTAS.find(p=>p.id===PV_ABIERTO) : null;
+ if(!abierto) PV_ABIERTO=null;
+ const etAb = abierto? pvEtapa(abierto) : '';
+ const modal = abierto? `<div class="ftdmodal pvmodal" id="pvModal"><div class="ftdmodal-card">
+     <button class="pvmodalx" id="pvModalX" title="Cerrar">✕</button>
+     ${dir?`<div class="hint" style="margin:0 0 4px">👤 ${esc(abierto.agente||'')}</div>`:''}
+     <div class="fml" style="margin-top:0">Etapa del pipeline</div>
+     <div class="pvetsel">${PV_ETAPAS.map(e=>`<button class="${dir?'':'pvet'} ${etAb===e[0]?'on':''}" style="--c:${e[3]}" data-id="${abierto.id}" data-e="${e[0]}" ${dir?'disabled':''}>${e[2]} ${e[1]}</button>`).join('')}</div>
+     ${tarjeta(abierto)}
+   </div></div>` : '';
+ el.innerHTML = projCard + addCard + filtroCard + lista + modal;
  const pa=$('pvAdd'); if(pa) pa.onclick=agregarPV;
  el.querySelectorAll('.pvmemb').forEach(s=>s.onchange=()=>{pvCampo(s.dataset.id,'membresia_id',s.value||null);renderPV();});
  el.querySelectorAll('.pvcompro').forEach(b=>b.onclick=()=>pvToggle(b.dataset.id,'comprado',!(b.dataset.on==='1')));
  const pn=$('pvNombre'); if(pn) pn.onkeydown=(e)=>{if(e.key==='Enter')agregarPV();};
  el.querySelectorAll('.pvfil').forEach(c=>c.onclick=()=>{PV_FILTRO=c.dataset.f;renderPV();});
+ el.querySelectorAll('.pvagf').forEach(c=>c.onclick=()=>{PV_AGF=c.dataset.a;renderPV();});
+ el.querySelectorAll('.pvmodob').forEach(b=>b.onclick=()=>{PV_MODO=b.dataset.m;try{localStorage.setItem('nexrep_pv_modo',PV_MODO);}catch(e){}renderPV();});
  const pcsv=$('pvCsv'); if(pcsv) pcsv.onclick=exportarPV;
  el.querySelectorAll('.pvbtn').forEach(b=>b.onclick=()=>pvToggle(b.dataset.id,b.dataset.campo,!(b.dataset.on==='1')));
  el.querySelectorAll('.pvobs').forEach(i=>i.onchange=()=>pvCampo(i.dataset.id,'observacion',i.value.trim()||null));
  el.querySelectorAll('.pvprod').forEach(i=>i.onchange=()=>pvCampo(i.dataset.id,'producto',i.value.trim()||null));
  el.querySelectorAll('.pvpago').forEach(i=>i.onchange=()=>pvCampo(i.dataset.id,'fecha_pago',i.value||null));
- el.querySelectorAll('.pvdel').forEach(b=>b.onclick=()=>{if(confirm('¿Quitar este posible venta?'))descartarPV(b.dataset.id);});
+ el.querySelectorAll('.pvdel').forEach(b=>b.onclick=()=>{if(confirm('¿Quitar este posible venta?')){PV_ABIERTO=null;descartarPV(b.dataset.id);}});
+ // Tablero: abrir detalle, mover con flechas, arrastrar y soltar
+ el.querySelectorAll('.pvk').forEach(k=>{
+   k.onclick=(e)=>{ if(e.target.closest('a,button')) return; PV_ABIERTO=k.dataset.id; renderPV(); };
+   k.ondragstart=(e)=>{ e.dataTransfer.setData('text/plain',k.dataset.id); e.dataTransfer.effectAllowed='move'; k.classList.add('drag'); };
+   k.ondragend=()=>{ k.classList.remove('drag'); el.querySelectorAll('.pvcol.over').forEach(c=>c.classList.remove('over')); };
+ });
+ el.querySelectorAll('.pvmv').forEach(b=>b.onclick=(e)=>{ e.stopPropagation(); if(b.dataset.e) pvMover(b.dataset.id,b.dataset.e); });
+ if(!dir) el.querySelectorAll('.pvcol').forEach(c=>{
+   c.ondragover=(e)=>{ e.preventDefault(); e.dataTransfer.dropEffect='move'; c.classList.add('over'); };
+   c.ondragleave=(e)=>{ if(!c.contains(e.relatedTarget)) c.classList.remove('over'); };
+   c.ondrop=(e)=>{ e.preventDefault(); c.classList.remove('over'); const id=e.dataTransfer.getData('text/plain'); if(id) pvMover(id,c.dataset.e); };
+ });
+ el.querySelectorAll('.pvet').forEach(b=>b.onclick=()=>pvMover(b.dataset.id,b.dataset.e));
+ const mx=$('pvModalX'); if(mx) mx.onclick=()=>{PV_ABIERTO=null;renderPV();};
+ const md=$('pvModal'); if(md) md.onclick=(e)=>{ if(e.target===md){PV_ABIERTO=null;renderPV();} };
 }
+
 function renderPanel(){
  const set={}; agentesConMeta().forEach(a=>set[a.nombre]=1); Object.keys(EQUIPO_FTD).forEach(n=>set[n]=1);
  const lista=[]; const ext=[];
  Object.keys(set).filter(n=>n && !excluido(n) && n!=='sin asignar').forEach(n=>{
-   const m=EQUIPO_METAS[n]||{}; const ftd=EQUIPO_FTD[n]||0;
-   const vrow=(Array.isArray(VENTAS)?VENTAS:[]).find(v=>sameAgent(v.name,n));
+   const m=EQUIPO_METAS[n]||{}; const ftd=NX_IQ?ftdIqTotal(n):(EQUIPO_FTD[n]||0);
+   const vrow=ventaDe(n);
    const fact=vrow?(+vrow.total||0):0;
    const row={n,ftd,metaFtd:+m.meta_ftd||0,fact,metaFact:+m.meta_fact_usd||0};
    if(esExtension(n)) ext.push(row); else lista.push(row);   // la extensión va en su propio cuadro, aparte del total
@@ -2153,6 +2325,214 @@ function ftdClientesPanel(agent,perLbl){
    <div class="note" style="margin:12px 0 0">Toca un ítem para marcar el avance de cada cliente: <b>${ITEMS_FTD.join(' · ')}</b>. Se guarda automáticamente.${nExt?` Los marcados como <b>externo</b> vienen del registro del evento y <b>no se suman</b> al conteo de FTD.`:''}</div></div>`;
 }
 function ftdItemFiltro(v){FTD_ITEM_FILTRO=(FTD_ITEM_FILTRO===v?'':v);renderFtds();}
+
+/* ---------- NEXUS (registros y FTD de comunidadnexus.com.co, sincronizados por sync-nexus cada 10 min) ---------- */
+const NX_CPL=7600; // costo por lead en COP
+let NX_ROWS=null, NX_PER='mes', NX_FROM='', NX_TO='', NX_SEL='';
+function nxRango(){
+ const hoy=bogotaHoy(), d=n=>new Date(Date.parse(hoy+'T12:00:00Z')-n*864e5).toISOString().slice(0,10);
+ if(NX_PER==='hoy')return [hoy,hoy];
+ if(NX_PER==='7')return [d(6),hoy];
+ if(NX_PER==='mesant'){const m=new Date(Date.parse(hoy.slice(0,8)+'01T12:00:00Z')-864e5).toISOString().slice(0,10);return [m.slice(0,8)+'01',m];}
+ if(NX_PER==='rango')return [NX_FROM||hoy.slice(0,8)+'01',NX_TO||hoy];
+ if(NX_PER==='todo')return ['2026-07-01',hoy];
+ return [hoy.slice(0,8)+'01',hoy];
+}
+async function loadNexus(){
+ const r=await fetch(SUPABASE_URL+'/rest/v1/metricas_diarias?select=fecha,agente,leads,registros_nexus,ftd_nexus,nexus_at&fecha=gte.2026-07-01&order=fecha.desc&limit=20000',{headers:HDRS});
+ const j=await r.json(); NX_ROWS=Array.isArray(j)?j:[];
+ // FTD por broker (IQ Option / Exnova) desde el detalle de cuentas
+ try{const r2=await fetch(SUPABASE_URL+'/rest/v1/nexus_cuentas?select=agente,broker,ftd_at&ftd_at=not.is.null&limit=20000',{headers:HDRS});const j2=await r2.json();
+  NX_BRK={};(Array.isArray(j2)?j2:[]).forEach(c=>{const f=fechaBog(c.ftd_at),k=(c.agente||'')+'|'+f;NX_BRK[k]=NX_BRK[k]||{iq:0,ex:0};if(c.broker==='IQOPTION')NX_BRK[k].iq++;else if(c.broker==='EXNOVA')NX_BRK[k].ex++;});}catch(e){NX_BRK={};}
+}
+let NX_BRK={};
+function nxSet(p){NX_PER=p;if(p==='rango'&&!NX_FROM){const h=bogotaHoy();NX_FROM=h.slice(0,8)+'01';NX_TO=h;}renderNexus();}
+function nxSelIdx(i){const x=NX_LIST[i];const a=x?x.a:'';NX_SEL=(NX_SEL===a?'':a);renderNexus();}
+let NX_LIST=[];
+function nxCop(v){return v>0?'$'+Math.round(v).toLocaleString('es-CO'):'<span class=z>—</span>';}
+function nxPct(a,b){return b>0?(Math.round(a/b*1000)/10)+'%':'<span class=z>—</span>';}
+function renderNexus(){
+ const el=$('viewNexus'); if(!el)return;
+ if(NX_ROWS===null){el.innerHTML='<div class="loading">Cargando datos de Nexus…</div>';return;}
+ const [a,b]=nxRango();
+ const rows=NX_ROWS.filter(r=>r.fecha>=a&&r.fecha<=b);
+ const ag={}, dia={};
+ rows.forEach(r=>{const k=r.agente||'';const L=+r.leads||0,R=+r.registros_nexus||0,F=+r.ftd_nexus||0;if(!L&&!R&&!F)return;
+  const B=NX_BRK[k+'|'+r.fecha]||{iq:0,ex:0};
+  ag[k]=ag[k]||{a:k,leads:0,reg:0,ftd:0,iq:0,ex:0};ag[k].leads+=L;ag[k].reg+=R;ag[k].ftd+=F;ag[k].iq+=B.iq;ag[k].ex+=B.ex;
+  if(!NX_SEL||NX_SEL===k){dia[r.fecha]=dia[r.fecha]||{f:r.fecha,leads:0,reg:0,ftd:0,iq:0,ex:0};dia[r.fecha].leads+=L;dia[r.fecha].reg+=R;dia[r.fecha].ftd+=F;dia[r.fecha].iq+=B.iq;dia[r.fecha].ex+=B.ex;}});
+ const list=Object.values(ag).sort((x,y)=>y.ftd-x.ftd||y.reg-x.reg||y.leads-x.leads);
+ NX_LIST=list;
+ const tot=list.reduce((s,x)=>({leads:s.leads+x.leads,reg:s.reg+x.reg,ftd:s.ftd+x.ftd,iq:s.iq+x.iq,ex:s.ex+x.ex}),{leads:0,reg:0,ftd:0,iq:0,ex:0});
+ const IQC='#38bdf8', EXC='#f59e0b';
+ const ult=NX_ROWS.reduce((m,r)=>r.nexus_at&&r.nexus_at>m?r.nexus_at:m,'');
+ const ultTxt=ult?new Date(ult).toLocaleString('es-CO',{timeZone:'America/Bogota',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'sin datos';
+ const cpf=tot.ftd?tot.leads*NX_CPL/tot.ftd:0;
+ const kpis=`<div class="kpis" style="grid-template-columns:repeat(5,1fr)">
+  <div class="kpi"><div class="kpi-top"><div class="kpi-ic ic-blue">${ICONS.tray}</div><div class="kpi-l">Leads plataforma</div></div><div class="kpi-n">${tot.leads.toLocaleString('es-CO')}</div></div>
+  <div class="kpi"><div class="kpi-top"><div class="kpi-ic ic-violet">${ICONS.check}</div><div class="kpi-l">Registros Nexus</div></div><div class="kpi-n">${tot.reg.toLocaleString('es-CO')}</div></div>
+  <div class="kpi"><div class="kpi-top"><div class="kpi-ic ic-green">${ICONS.coins}</div><div class="kpi-l">FTD Nexus</div></div><div class="kpi-n" style="color:#4ade80">${tot.ftd.toLocaleString('es-CO')}</div><div style="font-size:12px;margin-top:6px;color:var(--mut)"><b style="color:${IQC}">IQ ${tot.iq}</b> · <b style="color:${EXC}">Exnova ${tot.ex}</b></div></div>
+  <div class="kpi"><div class="kpi-top"><div class="kpi-ic ic-gold">${ICONS.target}</div><div class="kpi-l">Lead → FTD</div></div><div class="kpi-n" style="color:#f5c518">${nxPct(tot.ftd,tot.leads)}</div></div>
+  <div class="kpi"><div class="kpi-top"><div class="kpi-ic ic-gold">${ICONS.dollar}</div><div class="kpi-l">Costo por FTD</div></div><div class="kpi-n">${nxCop(cpf)}</div></div>
+ </div>`;
+ const c=(p,t)=>`<div class="chip ${NX_PER===p?'on':''}" onclick="nxSet('${p}')">${t}</div>`;
+ const bar=`<div class="bar">${c('hoy','Hoy')}${c('7','7 días')}${c('mes','Este mes')}${c('mesant','Mes anterior')}${c('todo','Desde julio')}${c('rango','Rango')}
+  ${NX_PER==='rango'?`<input type="date" id="nxFrom" value="${NX_FROM}" min="2026-07-01"><span style="color:var(--mut)">→</span><input type="date" id="nxTo" value="${NX_TO}">`:''}
+  <span class="sp"></span><span style="color:var(--mut);font-size:12px">Última actualización: ${esc(ultTxt)}</span></div>`;
+ const fila=(x,i)=>`<tr class="${NX_SEL===x.a?'me':''}" onclick="nxSelIdx(${i})" style="cursor:pointer"><td class="rk">${i+1}</td><td class="ag">${avatar(x.a)}${esc(x.a)}</td>
+  <td class="b" data-label="Leads">${x.leads}</td><td data-label="Registros">${x.reg}</td><td class="g" data-label="FTD">${x.ftd}</td><td data-label="FTD IQ" style="color:${IQC};font-weight:700">${x.iq}</td><td data-label="FTD Exnova" style="color:${EXC};font-weight:700">${x.ex}</td>
+  <td class="conv" data-label="Lead→Reg">${nxPct(x.reg,x.leads)}</td><td class="conv" data-label="Reg→FTD">${nxPct(x.ftd,x.reg)}</td><td class="conv" data-label="Lead→FTD">${nxPct(x.ftd,x.leads)}</td>
+  <td data-label="Inversión">${nxCop(x.leads*NX_CPL)}</td><td class="b" data-label="Costo/FTD">${x.ftd&&x.leads?nxCop(x.leads*NX_CPL/x.ftd):'<span class=z>—</span>'}</td></tr>`;
+ const head=`<th>#</th><th>Agente</th><th>Leads</th><th>Registros</th><th>FTD</th><th style="color:${IQC}">FTD IQ</th><th style="color:${EXC}">FTD Exnova</th><th>Lead→Reg</th><th>Reg→FTD</th><th>Lead→FTD</th><th>Inversión</th><th>Costo/FTD</th>`;
+ const foot=`<td></td><td class="lb">Total</td><td>${tot.leads}</td><td>${tot.reg}</td><td class="g">${tot.ftd}</td><td style="color:${IQC}">${tot.iq}</td><td style="color:${EXC}">${tot.ex}</td><td>${nxPct(tot.reg,tot.leads)}</td><td>${nxPct(tot.ftd,tot.reg)}</td><td>${nxPct(tot.ftd,tot.leads)}</td><td>${nxCop(tot.leads*NX_CPL)}</td><td>${nxCop(cpf)}</td>`;
+ const dias=Object.values(dia).sort((x,y)=>y.f.localeCompare(x.f));
+ const tdia=dias.map(d=>`<tr><td class="ag">${fechaCorta(d.f)}</td><td class="b" data-label="Leads">${d.leads}</td><td data-label="Registros">${d.reg}</td><td class="g" data-label="FTD">${d.ftd}</td><td data-label="FTD IQ" style="color:${IQC};font-weight:700">${d.iq}</td><td data-label="FTD Exnova" style="color:${EXC};font-weight:700">${d.ex}</td><td class="conv" data-label="Lead→FTD">${nxPct(d.ftd,d.leads)}</td><td data-label="Costo leads">${nxCop(d.leads*NX_CPL)}</td></tr>`).join('');
+ const cpl=NX_CPL.toLocaleString('es-CO');
+ el.innerHTML=kpis+bar+`<div class="panel scroll"><table><thead><tr>${head}</tr></thead><tbody>${list.map(fila).join('')||'<tr><td colspan="12" style="text-align:center;color:var(--mut)">Sin datos en este periodo</td></tr>'}</tbody><tfoot><tr>${foot}</tr></tfoot></table></div>
+  <div class="panel scroll" style="margin-top:14px"><div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:14px 14px 4px"><b style="font-size:15px">Por día · ${NX_SEL?esc(NX_SEL):'todo el equipo'}</b>${NX_SEL?`<button class="icobtn" onclick="NX_SEL='';renderNexus()" style="margin-left:auto">Ver todo el equipo ✕</button>`:'<span style="color:var(--mut);font-size:12px">Toca un agente para ver solo sus días</span>'}</div>
+  <table><thead><tr><th>Fecha</th><th>Leads</th><th>Registros</th><th>FTD</th><th style="color:${IQC}">FTD IQ</th><th style="color:${EXC}">FTD Exnova</th><th>Lead→FTD</th><th>Costo leads</th></tr></thead><tbody>${tdia||'<tr><td colspan="8" style="text-align:center;color:var(--mut)">Sin datos</td></tr>'}</tbody></table></div>
+  <div class="note"><b>Leads</b>: leads de pauta asignados en la plataforma (GHL), a $${cpl} COP cada uno. <b>Registros</b> y <b>FTD</b>: cuentas de broker en Nexus del link de cada agente; registros por fecha de registro y FTD por fecha del primer depósito (hora Colombia). <b>Costo/FTD</b> = Leads × $${cpl} ÷ FTD. En la tabla por día, <b>Costo leads</b> = Leads del día × $${cpl}. Nexus también incluye registros que no vienen de pauta (referidos, orgánicos).</div>`;
+ if($('nxFrom'))$('nxFrom').onchange=e=>{NX_FROM=e.target.value;renderNexus();};
+ if($('nxTo'))$('nxTo').onchange=e=>{NX_TO=e.target.value;renderNexus();};
+}
+
+/* ---------- MIS CLIENTES NEXUS (detalle por cuenta: FTD, depósitos y operaciones; tabla nexus_cuentas, sync-nexus cada 10 min) ---------- */
+let NC_ROWS=null, NC_RES=null, NC_PER='mes', NC_EST='', NC_AG='', NC_Q='', NC_BRK='', NC_MARCA='';
+// marcas de seguimiento por cuenta (tabla nexus_marcas): tiene plataforma, canal, ingresó a la clase 7:00pm
+let NC_MARCAS={};
+const NC_CHKS=[['tiene_plataforma','Tiene plataforma'],['canal','Canal'],['clase_7pm','Clase 7:00pm']];
+function ncKey(c){return (c.broker||'')+'|'+(c.cuenta||'');}
+function ncMarca(c){return NC_MARCAS[ncKey(c)]||{};}
+async function loadNcMarcas(){
+ try{const r=await fetch(SUPABASE_URL+'/rest/v1/nexus_marcas?select=broker,cuenta,tiene_plataforma,canal,clase_7pm&limit=20000',{headers:HDRS});const j=await r.json();
+  const m={};(Array.isArray(j)?j:[]).forEach(x=>{m[x.broker+'|'+x.cuenta]=x;});NC_MARCAS=m;}catch(e){}
+}
+async function ncToggle(broker,cuenta,campo){
+ const k=broker+'|'+cuenta; const cur=NC_MARCAS[k]||{broker,cuenta,tiene_plataforma:false,canal:false,clase_7pm:false};
+ const nuevo={...cur,[campo]:!cur[campo]}; NC_MARCAS[k]=nuevo; renderNexusClientes();
+ try{const r=await fetch(SUPABASE_URL+'/rest/v1/nexus_marcas?on_conflict=broker,cuenta',{method:'POST',headers:{...WHDR,'Prefer':'resolution=merge-duplicates,return=minimal'},
+   body:JSON.stringify({broker,cuenta,tiene_plataforma:!!nuevo.tiene_plataforma,canal:!!nuevo.canal,clase_7pm:!!nuevo.clase_7pm,updated_at:new Date().toISOString()})});
+  if(!r.ok)throw 0;}catch(e){NC_MARCAS[k]=cur;renderNexusClientes();alert('No se pudo guardar la marca. Intenta de nuevo.');}
+}
+function ncExportar(rows){
+ const si=b=>b?'Sí':'No';
+ const CAB=['Agente','Cliente','Broker','Cuenta','Registro','FTD','1er depósito','Total depositado','Operaciones','Estado','Tiene plataforma','Canal','Ingresó clase 7:00pm'];
+ const filas=rows.map(c=>{const m=ncMarca(c);return [c.agente||'',c.titular||'',ncBrokerNom(c.broker),c.cuenta||'',c.registrado_at?fechaBog(c.registrado_at):'',c.ftd_at?fechaBog(c.ftd_at):'',+c.monto_ftd||0,+c.depositos_total||0,+c.operaciones||0,ncEstado(c).t,si(m.tiene_plataforma),si(m.canal),si(m.clase_7pm)];});
+ descargarCSV([CAB,...filas],'clientes_nexus_'+(ROLE==='director'?(NC_AG||'equipo'):ME)+'_'+hoyISO()+'.csv');
+}
+const NC_BROKERS=[['IQOPTION','IQ Option','#38bdf8'],['EXNOVA','Exnova','#f59e0b'],['EXOPTION','ExOption','#a78bfa']];
+function ncBrokerNom(b){const x=NC_BROKERS.find(k=>k[0]===b);return x?x[1]:(b||'—');}
+function ncBrokerCol(b){const x=NC_BROKERS.find(k=>k[0]===b);return x?x[2]:'#94a3b8';}
+async function loadNexusClientes(){
+ const pm=loadNcMarcas();
+ const sel='select=id,agente,broker,cuenta,estado,titular,registrado_at,ftd_at,monto_ftd,depositos_total,operaciones,ultima_operacion_at,updated_at';
+ const base=SUPABASE_URL+'/rest/v1/nexus_cuentas?'+sel+'&order=ftd_at.desc.nullslast,registrado_at.desc&limit=20000';
+ if(ROLE==='director'){
+  const r=await fetch(base,{headers:HDRS});const j=await r.json();NC_ROWS=Array.isArray(j)?j:[];
+  try{const r2=await fetch(SUPABASE_URL+'/rest/v1/nexus_resumen?clave=eq.equipo_mes&select=datos,updated_at',{headers:HDRS});const j2=await r2.json();NC_RES=(j2&&j2[0])||null;}catch(e){NC_RES=null;}
+ }else{
+  const r=await fetch(base+'&agente=eq.'+encodeURIComponent(ME),{headers:HDRS});let j=await r.json();j=Array.isArray(j)?j:[];
+  if(!j.length){ // el nombre en Nexus puede variar un poco: emparejar como en el resto de la app
+   const r2=await fetch(base,{headers:HDRS});const all=await r2.json();j=(Array.isArray(all)?all:[]).filter(x=>sameAgent(x.agente,ME));
+  }
+  NC_ROWS=j;
+ }
+ await pm;
+}
+function ncSet(k,v){if(k==='per')NC_PER=v;else if(k==='est')NC_EST=(NC_EST===v?'':v);else if(k==='ag')NC_AG=v;else if(k==='brk')NC_BRK=v;else if(k==='marca')NC_MARCA=(NC_MARCA===v?'':v);renderNexusClientes();}
+function ncUsd(v){v=+v||0;return v?'$'+(Math.round(v*100)/100).toLocaleString('en-US'):'<span class=z>$0</span>';}
+function ncDias(iso){return iso?Math.floor((Date.now()-Date.parse(iso))/864e5):null;}
+function ncEstado(c){
+ if(!c.ftd_at)return {k:'sinftd',t:'Registrado sin FTD',col:'#94a3b8'};
+ if(!(+c.operaciones>0))return {k:'sinop',t:'Sin operar',col:'#f87171'};
+ const d=ncDias(c.ultima_operacion_at);
+ if(d!=null&&d>7)return {k:'inactivo',t:'Inactivo '+d+' días',col:'#facc15'};
+ return {k:'operando',t:'Operando',col:'#4ade80'};
+}
+function ncRango(){
+ const hoy=bogotaHoy();
+ if(NC_PER==='mesant'){const m=new Date(Date.parse(hoy.slice(0,8)+'01T12:00:00Z')-864e5).toISOString().slice(0,10);return [m.slice(0,8)+'01',m];}
+ if(NC_PER==='todo')return ['2026-07-01',hoy];
+ return [hoy.slice(0,8)+'01',hoy];
+}
+function ncProgreso(){
+ const d=NC_RES&&NC_RES.datos; if(!d)return '';
+ const t=d.reachedTier||{}, n=d.nextTier||{};
+ const falta=n.missing!=null?n.missing:null, umbral=n.threshold||0, pctN=umbral?Math.min(100,Math.round((d.available||0)/umbral*100)):100;
+ return `<div class="panel" style="padding:16px 18px;margin-bottom:16px">
+  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><b style="font-size:15px">Liquidación del equipo en Nexus · este mes</b>
+   <span class="pill" style="background:rgba(34,197,94,.13);color:#22c55e">${d.newFtds||0} FTD</span>
+   ${t.amountPerFtd?`<span class="pill" style="background:rgba(245,197,24,.14);color:#f5c518">Nivel $${t.amountPerFtd} por FTD · ~$${(t.estimatedAmount||0).toLocaleString('en-US')} USD</span>`:''}</div>
+  ${n.threshold?`${barHTML(pctN,'linear-gradient(90deg,#7c3aed,#a78bfa)')}<div style="color:var(--mut);font-size:12.5px;margin-top:8px">Faltan <b style="color:var(--ink)">${falta}</b> FTD para llegar a ${umbral} y subir a <b style="color:var(--ink)">$${n.amountPerFtd} por FTD</b>.</div>`:''}
+ </div>`;
+}
+function renderNexusClientes(){
+ const el=$('viewNexusCli'); if(!el)return;
+ if(NC_ROWS===null){el.innerHTML='<div class="loading">Cargando tus clientes de Nexus…</div>';return;}
+ const dir=ROLE==='director';
+ const [a,b]=ncRango();
+ let rows=NC_ROWS.filter(c=>{const f=c.ftd_at?fechaBog(c.ftd_at):null, r=c.registrado_at?fechaBog(c.registrado_at):null;
+  return (f&&f>=a&&f<=b)||(!f&&r&&r>=a&&r<=b);});
+ if(dir&&NC_AG)rows=rows.filter(c=>c.agente===NC_AG);
+ const rowsTodos=rows;
+ if(NC_BRK)rows=rows.filter(c=>c.broker===NC_BRK);
+ const ftds=rows.filter(c=>c.ftd_at);
+ const cnt={operando:0,inactivo:0,sinop:0,sinftd:0};rows.forEach(c=>cnt[ncEstado(c).k]++);
+ const dep=ftds.reduce((s,c)=>s+(+c.depositos_total||0),0), dep1=ftds.reduce((s,c)=>s+(+c.monto_ftd||0),0);
+ const redep=ftds.filter(c=>(+c.depositos_total||0)>(+c.monto_ftd||0)+0.009).length;
+ let disp=NC_EST?rows.filter(c=>ncEstado(c).k===NC_EST):rows;
+ const cntM={};NC_CHKS.forEach(([k])=>cntM[k]=disp.filter(c=>ncMarca(c)[k]).length);
+ if(NC_MARCA)disp=disp.filter(c=>ncMarca(c)[NC_MARCA]);
+ const q=norm(NC_Q); if(q)disp=disp.filter(c=>norm(c.titular||'').includes(q)||String(c.cuenta||'').includes(q));
+ const ult=NC_ROWS.reduce((m,r)=>r.updated_at&&r.updated_at>m?r.updated_at:m,'');
+ const ultTxt=ult?new Date(ult).toLocaleString('es-CO',{timeZone:'America/Bogota',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'sin datos';
+ const kpis=`<div class="kpis" style="grid-template-columns:repeat(5,1fr)">
+  <div class="kpi"><div class="kpi-top"><div class="kpi-ic ic-green">${ICONS.coins}</div><div class="kpi-l">FTD</div></div><div class="kpi-n" style="color:#4ade80">${ftds.length}</div></div>
+  <div class="kpi"><div class="kpi-top"><div class="kpi-ic ic-gold">${ICONS.dollar}</div><div class="kpi-l">Depositado total</div></div><div class="kpi-n">${ncUsd(dep)}</div><div style="color:var(--mut);font-size:11.5px;margin-top:6px">1er depósito: ${ncUsd(dep1)}</div></div>
+  <div class="kpi"><div class="kpi-top"><div class="kpi-ic ic-violet">${ICONS.star}</div><div class="kpi-l">Redepositaron</div></div><div class="kpi-n">${redep}</div></div>
+  <div class="kpi"><div class="kpi-top"><div class="kpi-ic ic-blue">${ICONS.check}</div><div class="kpi-l">Operando (7 días)</div></div><div class="kpi-n">${cnt.operando}</div></div>
+  <div class="kpi"><div class="kpi-top"><div class="kpi-ic ic-gold">${ICONS.alert}</div><div class="kpi-l">Sin operar</div></div><div class="kpi-n" style="color:#f87171">${cnt.sinop}</div></div>
+ </div>`;
+ const c=(k,v,t)=>`<div class="chip ${(k==='per'?NC_PER:NC_EST)===v?'on':''}" onclick="ncSet('${k}','${v}')">${t}</div>`;
+ const agentes=dir?[...new Set(NC_ROWS.map(x=>x.agente))].sort((x,y)=>x.localeCompare(y)):[];
+ const bar=`<div class="bar">${c('per','mes','Este mes')}${c('per','mesant','Mes anterior')}${c('per','todo','Desde julio')}
+  ${dir?`<select onchange="ncSet('ag',this.value)" style="padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--white);font-family:'Inter';font-size:13px"><option value="">Todos los agentes</option>${agentes.map(x=>`<option value="${esc(x)}" ${NC_AG===x?'selected':''}>${esc(x)}</option>`).join('')}</select>`:''}
+  <input id="ncBusca" placeholder="Buscar cliente o cuenta…" value="${esc(NC_Q)}" style="padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--white);font-family:'Inter';font-size:12.5px;min-width:190px">
+  <span class="sp"></span><span style="color:var(--mut);font-size:12px">Actualizado: ${esc(ultTxt)}</span></div>
+  <div class="bar" style="margin-top:-8px">${c('est','operando','🟢 Operando ('+cnt.operando+')')}${c('est','inactivo','🟡 Inactivos +7 días ('+cnt.inactivo+')')}${c('est','sinop','🔴 Sin operar ('+cnt.sinop+')')}${c('est','sinftd','⚪ Registrados sin FTD ('+cnt.sinftd+')')}</div>
+  <div class="bar" style="margin-top:-8px">${NC_CHKS.map(([k,l])=>`<div class="chip ${NC_MARCA===k?'on':''}" onclick="ncSet('marca','${k}')">✔ ${l} (${cntM[k]})</div>`).join('')}
+   <span class="sp"></span><button class="btn" id="ncCsv" style="width:auto;margin-top:0;padding:8px 14px;font-size:12px;letter-spacing:.02em;text-transform:none">⬇️ Exportar a Excel</button></div>`;
+ const body=disp.map((x,i)=>{const e=ncEstado(x);const ud=ncDias(x.ultima_operacion_at);
+  return `<tr><td class="rk">${i+1}</td><td class="ag">${avatar(x.titular||'?')}${x.titular?esc(x.titular):'<span style="color:var(--mut)">Sin nombre en Nexus</span>'}</td>
+  <td data-label="Seguimiento"><div class="pvbtns" style="margin-top:0;gap:6px;min-width:150px">${NC_CHKS.map(([k,l])=>{const on=!!ncMarca(x)[k];return `<button class="pvbtn ${on?'on':''}" style="padding:6px 10px;font-size:11.5px;white-space:nowrap" onclick="ncToggle('${esc(x.broker||'')}','${esc(x.cuenta||'')}','${k}')">${on?'✔ ':''}${l}</button>`;}).join('')}</div></td>
+  ${dir&&!NC_AG?`<td data-label="Agente">${esc(x.agente)}</td>`:''}
+  <td data-label="Broker"><span style="color:${ncBrokerCol(x.broker)};font-weight:700">${esc(ncBrokerNom(x.broker))}</span><div style="color:var(--mut);font-size:11px">${esc(x.cuenta||'')}</div></td>
+  <td data-label="Registro">${x.registrado_at?fechaCorta(fechaBog(x.registrado_at)):'—'}</td>
+  <td data-label="FTD">${x.ftd_at?fechaCorta(fechaBog(x.ftd_at)):'<span class=z>—</span>'}</td>
+  <td data-label="1er depósito">${x.ftd_at?ncUsd(x.monto_ftd):'<span class=z>—</span>'}</td>
+  <td class="g" data-label="Total depositado">${x.ftd_at?ncUsd(x.depositos_total):'<span class=z>—</span>'}</td>
+  <td data-label="Operaciones">${+x.operaciones||0}</td>
+  <td data-label="Última operación">${x.ultima_operacion_at?(ud===0?'hoy':ud===1?'ayer':'hace '+ud+' días'):'<span class=z>nunca</span>'}</td>
+  <td data-label="Estado"><span class="pill" style="background:${e.col}22;color:${e.col}">${e.t}</span></td>
+</tr>`;}).join('');
+ const head=`<th>#</th><th>Cliente</th><th>Seguimiento</th>${dir&&!NC_AG?'<th>Agente</th>':''}<th>Broker / cuenta</th><th>Registro</th><th>FTD</th><th>1er depósito</th><th>Total depositado</th><th>Operaciones</th><th>Última operación</th><th>Estado</th>`;
+ // resumen separado por broker
+ const brks=[...NC_BROKERS.map(k=>k[0]),...new Set(rowsTodos.map(c=>c.broker).filter(b=>b&&!NC_BROKERS.some(k=>k[0]===b)))];
+ const resB=brks.map(b=>{const rb=rowsTodos.filter(c=>c.broker===b),fb=rb.filter(c=>c.ftd_at);
+  return {b,n:rb.length,ftd:fb.length,dep:fb.reduce((s,c)=>s+(+c.depositos_total||0),0),op:rb.filter(c=>ncEstado(c).k==='operando').length,sinop:rb.filter(c=>ncEstado(c).k==='sinop').length};}).filter(x=>x.n>0);
+ const card=x=>{const on=NC_BRK===x.b;const col=ncBrokerCol(x.b);
+  return `<div class="kpi" onclick="ncSet('brk','${on?'':x.b}')" style="cursor:pointer;border-color:${on?col:'var(--line)'};${on?'box-shadow:0 0 0 1px '+col+' inset;':''}">
+   <div class="kpi-top"><span style="width:10px;height:10px;border-radius:50%;background:${col};display:inline-block"></span><div class="kpi-l" style="color:${on?col:''}">${esc(ncBrokerNom(x.b))}${on?' · filtrando':''}</div></div>
+   <div style="display:flex;gap:16px;align-items:baseline;flex-wrap:wrap"><div><div class="kpi-n" style="color:#4ade80">${x.ftd}</div><div style="color:var(--mut);font-size:11px;margin-top:4px">FTD</div></div>
+   <div><div class="kpi-n" style="font-size:20px">${ncUsd(x.dep)}</div><div style="color:var(--mut);font-size:11px;margin-top:4px">depositado</div></div></div>
+   <div style="color:var(--mut);font-size:11.5px;margin-top:8px">🟢 ${x.op} operando · 🔴 ${x.sinop} sin operar</div></div>`;};
+ const brokerBar=resB.length?`<div class="kpis" style="grid-template-columns:repeat(${Math.min(resB.length,3)},1fr);margin-bottom:14px">${resB.map(card).join('')}</div>`:'';
+ const brkChips=`<div class="bar" style="margin-top:-8px"><div class="chip ${NC_BRK===''?'on':''}" onclick="ncSet('brk','')">Todos los brokers (${rowsTodos.length})</div>${resB.map(x=>`<div class="chip ${NC_BRK===x.b?'on':''}" onclick="ncSet('brk','${x.b}')"><span style="color:${ncBrokerCol(x.b)}">●</span> ${esc(ncBrokerNom(x.b))} (${x.n})</div>`).join('')}</div>`;
+ el.innerHTML=(dir?ncProgreso():'')+brokerBar+kpis+bar+brkChips+`<div class="panel scroll"><table><thead><tr>${head}</tr></thead><tbody>${body||`<tr><td colspan="12" style="text-align:center;color:var(--mut)">No hay clientes con ese filtro.</td></tr>`}</tbody></table></div>
+  <div class="note">Datos de las cuentas de broker en Nexus de ${dir?'cada agente':'tus clientes'} (montos en USD), actualizados cada 10 min. El periodo filtra por fecha de FTD (o de registro si aún no deposita). <b>Seguimiento</b>: toca <b>Tiene plataforma</b>, <b>Canal</b> o <b>Clase 7:00pm</b> para marcar cada cliente (se guarda al instante). <b>Operando</b>: operó en los últimos 7 días. <b>Inactivo</b>: tiene operaciones pero ninguna en más de 7 días. <b>Sin operar</b>: depositó pero nunca ha operado. <b>Redepositaron</b>: su total depositado es mayor que el primer depósito.</div>`;
+ const nb2=$('ncCsv'); if(nb2) nb2.onclick=()=>ncExportar(disp);
+ const bx=$('ncBusca'); if(bx){bx.oninput=e=>{NC_Q=e.target.value;const pos=e.target.selectionStart;renderNexusClientes();const nb=$('ncBusca');if(nb){nb.focus();nb.setSelectionRange(pos,pos);}};}
+}
 
 /* ---------- PRODUCTIVIDAD ---------- */
 function minsSince(iso){return iso?Math.floor((Date.now()-Date.parse(iso))/60000):null;}

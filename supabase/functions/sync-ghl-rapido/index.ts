@@ -4,14 +4,14 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 // Sincronización rápida de leads de GoHighLevel (cada minuto).
 // Solo trae los contactos creados HOY (hora Colombia) y actualiza:
 //  - clientes_lead (datos básicos del lead; el registro/FTD los sigue llenando sync-ghl completo cada 15 min)
-//  - metricas_diarias.leads de hoy por agente (no toca registros ni FTD)
+//  - metricas_diarias.leads_ghl de hoy por agente (leads = leads_ghl + leads_px por trigger; no toca registros ni FTD)
 // Así las notificaciones de lead nuevo y el total de leads de las 11:59 p. m. quedan al día.
 
 const GHL = "https://services.leadconnectorhq.com";
 const RENAME: Record<string, string> = { "Agente Santiago Viveros": "Santiago Viveros" };
 const fixName = (n: string) => RENAME[n] || n;
 const EXCLUIR = new Set(["alejandro facundo", "alejandro facundo junior", "dannia cordoba", "isabel ramirez", "juan carlos", "valentina gutierrez", "juan miguel pacheco"]);
-const norm = (s: string) => (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ").trim();
+const norm = (s: string) => (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim();
 const dloc = (iso: string) => new Date(new Date(iso).getTime() - 5 * 3600 * 1000).toISOString().slice(0, 10);
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { "Content-Type": "application/json" } });
 
@@ -67,7 +67,7 @@ Deno.serve(async (req: Request) => {
     // Solo se actualiza el conteo de leads de hoy cuando se leyó la lista completa
     let metricas = 0;
     if (completo) {
-      const filas = Object.entries(leadsHoy).map(([agente, leads]) => ({ fecha: hoy, agente, leads, updated_at: new Date().toISOString() }));
+      const filas = Object.entries(leadsHoy).map(([agente, leads]) => ({ fecha: hoy, agente, leads_ghl: leads, updated_at: new Date().toISOString() }));
       if (filas.length) {
         const { error } = await sb.from("metricas_diarias").upsert(filas, { onConflict: "fecha,agente" });
         if (error) throw new Error("metricas: " + error.message);

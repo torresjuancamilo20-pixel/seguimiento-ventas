@@ -7,6 +7,7 @@ import { Commercial } from './pages/Commercial';
 import { Operational } from './pages/Operational';
 import { Clients } from './pages/Clients';
 import { Conversations } from './pages/Conversations';
+import { useTheme } from './core/theme';
 import { Pipeline } from './pages/Pipeline';
 import { Agenda } from './pages/Agenda';
 import { Catalog } from './pages/Catalog';
@@ -53,5 +54,5 @@ export function App() {
     </HashRouter>
   );
 }
-function ShellRoute() { return <Shell><Page /></Shell>; }
+function ShellRoute() { const mode = useTheme(t => t.mode); return <Shell><Page key={mode} /></Shell>; }
 function RedirectHome() { const { ind } = useParams(); return <Navigate to={`/demo/${ind}/inicio`} replace />; }

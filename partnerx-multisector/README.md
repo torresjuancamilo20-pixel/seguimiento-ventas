@@ -58,3 +58,7 @@ Stack: React 18 + TypeScript (estricto), Vite, React Router (HashRouter), Zustan
 ### Bandeja de WhatsApp
 - Conversaciones se rediseñó con el estilo de la bandeja de Partner X: lista con filtros, buscador, etapa, responsable y no leídos; chat con fondo tipo WhatsApp, ventana de 24 h (abierta con tiempo restante o cerrada con "Enviar plantilla"); barra "Pedro activo/apagado"; ficha lateral (etapa, lo que sabe la IA, quién atiende, última cita, acciones, etiquetas) y menú de opciones.
 - Nombres y teléfonos son ficticios. Enviar, llamar, adjuntar, reasignar y etiquetar están simulados: la demo no envía nada real.
+
+### Modo día / modo noche
+- En la barra superior (v1 y v2) hay un selector Día / Noche. Día es el estilo actual de Partner X; Noche recupera la paleta de la primera versión (naranja FACTECH sobre negro), incluidas las gráficas.
+- La preferencia se guarda en el navegador (`px-theme`). Los estilos del modo noche están en `src/styles/night.css` y se activan con la clase `night` en `<html>`.

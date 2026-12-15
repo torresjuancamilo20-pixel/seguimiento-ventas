@@ -605,3 +605,9 @@ table.t { width: 100%; border-collapse: collapse; font-size: 12.5px; }
   .wa-msgs { padding: 14px 10px; }
 }
 @media (max-width: 900px) { .ph-pills { flex-wrap: wrap; } .ph-l1 { word-spacing: normal; } }
+
+/* ---------- Selector de modo día / noche ---------- */
+.theme-tg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border-2); flex: none; }
+.theme-tg button { display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 11px; border: 0; border-radius: 999px; background: transparent; color: var(--text-3); font: inherit; font-size: 12px; cursor: pointer; }
+.theme-tg button.on { background: var(--ink); color: #fff; }
+@media (max-width: 860px) { .theme-tg button span { display: none; } .theme-tg button { padding: 0 8px; } }

@@ -1,3 +1,4 @@
+import { useTheme } from '../core/theme';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { NavLink, useNavigate, useParams } from 'react-router-dom';
 import { useStore, type RangePreset } from '../core/store';
@@ -240,12 +241,24 @@ export function Shell({ children }: { children: ReactNode }) {
           <span className="desk-only"><DateFilter /></span>
           <OperationStatus />
           <PedroStatus />
+          <ThemeToggle />
           <Notifications />
           <Profile />
         </header>
         <div className="demo-ribbon"><Icon name="Info" size={13} /><b>Demostración conceptual de producto</b>· datos ficticios en pesos colombianos · no se envían mensajes, cobros ni conexiones reales<span className="mobile-only" style={{ marginLeft: 'auto' }}><DateFilter /></span></div>
         <main className="content" id="content">{children}</main>
       </div>
+    </div>
+  );
+}
+
+/** Modo día / modo noche. */
+function ThemeToggle() {
+  const mode = useTheme(t => t.mode); const set = useTheme(t => t.set);
+  return (
+    <div className="theme-tg" role="group" aria-label="Modo de color">
+      <button className={mode === 'day' ? 'on' : ''} onClick={() => set('day')} aria-pressed={mode === 'day'} title="Modo día"><Icon name="Sun" size={14} /><span>Día</span></button>
+      <button className={mode === 'night' ? 'on' : ''} onClick={() => set('night')} aria-pressed={mode === 'night'} title="Modo noche"><Icon name="Moon" size={14} /><span>Noche</span></button>
     </div>
   );
 }

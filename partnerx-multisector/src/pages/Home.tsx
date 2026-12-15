@@ -27,7 +27,6 @@ export function Home() {
       <PageHead eyebrow={cfg.product} title={`Hola, ${d.staff[0].name.split(' ')[0]}`} sub={<>{dateLong(today)} · {cfg.company}. {cfg.tagline}</>}
         actions={<><Link className="btn" to={`/demo/${cfg.id}/comercial`}><Icon name="TrendingUp" size={15} />Panel comercial</Link><Link className="btn primary" to={`/demo/${cfg.id}/${d.industry === 'restaurants' ? 'pedidos' : 'agenda'}`}><Icon name="Plus" size={15} />{d.industry === 'restaurants' ? 'Nuevo pedido' : `Nueva ${cfg.terms.booking.toLowerCase()}`}</Link></>} />
       <KpiGrid kpis={k} compare={compare} big />
-      <div className="mt"><PedroHero recs={recs} base={`/demo/${cfg.id}`} /></div>
       <div className="mt">
         <Panel title="Ingresos y operación" desc={`${c.r.label} · ingresos registrados y ${cfg.terms.bookings.toLowerCase()} ${d.industry === 'digital-business' ? '(ventas)' : ''}`}>
           <RevenueChart data={s} opsLabel={d.industry === 'restaurants' ? 'Pedidos' : d.industry === 'digital-business' ? 'Ventas' : cfg.terms.bookings} compare={compare} />
@@ -58,6 +57,7 @@ export function Home() {
           </div>
         </Panel>
       </div>
+      <div className="mt2"><PedroHero recs={recs} base={`/demo/${cfg.id}`} /></div>
     </>
   );
 }

@@ -166,8 +166,6 @@ export function Home() {
         </>}
       </div>
 
-      <div className="mt2"><PedroHero recs={recs} base={`/demo/${cfg.id}`} /></div>
-
       <div className="section-title">Análisis del período · {c.r.label}</div>
       <div>
         <Panel title="Ingresos y operación" desc={`${c.r.label} · ingresos registrados y ${opsWord.toLowerCase()}`}>
@@ -188,6 +186,7 @@ export function Home() {
           <div className="row mt"><Badge tone="warn">{d.incomes.filter(i => i.reconciliation === 'verificacion').length} pagos en verificación</Badge><Badge tone="info">{d.commissions.filter(x => x.status === 'pendiente').length} comisiones pendientes</Badge></div>
         </Panel>
       </div>
+      <div className="mt2"><PedroHero recs={recs} base={`/demo/${cfg.id}`} /></div>
     </>
   );
 }

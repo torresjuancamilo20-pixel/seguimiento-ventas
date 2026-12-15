@@ -51,7 +51,7 @@ Stack: React 18 + TypeScript (estricto), Vite, React Router (HashRouter), Zustan
 - **v2.** Recibió los mismos cambios en el panel comercial y el operacional.
 
 ### Pedro recomienda (hero)
-- En Inicio, "Pedro recomienda" deja de ser una ficha y pasa a un hero oscuro: título grande detrás del robot, pestañas por recomendación, botón de acción y tarjetas con la cifra de cada recomendación (calculada con los datos de la demo).
+- "Pedro recomienda" va al final de Inicio como un hero oscuro (menú superior, título grande detrás del robot, línea, pestañas, botón de acción, miniatura, dos tarjetas de cifras y fila "Pedro analiza"). Las cifras salen de los datos de la demo.
 - El robot (`public/img/pedro-bot.webp`) es un render 3D ilustrativo generado con IA, original; puede reemplazarse por el personaje oficial de Pedro.
 - El hero muestra la nota "Demostración conceptual · recomendaciones simuladas con datos de la demo · Pedro: render ilustrativo".
 

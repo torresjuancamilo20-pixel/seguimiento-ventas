@@ -54,3 +54,7 @@ Stack: React 18 + TypeScript (estricto), Vite, React Router (HashRouter), Zustan
 - En Inicio, "Pedro recomienda" deja de ser una ficha y pasa a un hero oscuro: título grande detrás del robot, pestañas por recomendación, botón de acción y tarjetas con la cifra de cada recomendación (calculada con los datos de la demo).
 - El robot (`public/img/pedro-bot.webp`) es un render 3D ilustrativo generado con IA, original; puede reemplazarse por el personaje oficial de Pedro.
 - El hero muestra la nota "Demostración conceptual · recomendaciones simuladas con datos de la demo · Pedro: render ilustrativo".
+
+### Bandeja de WhatsApp
+- Conversaciones se rediseñó con el estilo de la bandeja de Partner X: lista con filtros, buscador, etapa, responsable y no leídos; chat con fondo tipo WhatsApp, ventana de 24 h (abierta con tiempo restante o cerrada con "Enviar plantilla"); barra "Pedro activo/apagado"; ficha lateral (etapa, lo que sabe la IA, quién atiende, última cita, acciones, etiquetas) y menú de opciones.
+- Nombres y teléfonos son ficticios. Enviar, llamar, adjuntar, reasignar y etiquetar están simulados: la demo no envía nada real.

@@ -5,6 +5,7 @@ import {
   Plug, Plus, ReceiptText, RefreshCw, Search, Settings2, Sparkles, TrendingUp, Trophy, Users, UtensilsCrossed, Wallet, X,
   ArrowUpRight, ArrowDownRight, Building2, MapPin, Phone, Mail, Tag, Cake, FileText, Pencil, Trash2, Power, Send, ShieldCheck,
   Globe, Link2, Unplug, History, Calculator, Lock, Eye, UserPlus, Store, Flame, Truck, TimerReset, Check, MoreHorizontal, Menu,
+  ArrowLeftRight, EllipsisVertical, Mic, CheckCheck, CalendarPlus,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -15,4 +16,5 @@ export const ICONS: Record<string, LucideIcon> = {
   Plug, Plus, ReceiptText, RefreshCw, Search, Settings2, Sparkles, TrendingUp, Trophy, Users, UtensilsCrossed, Wallet, X,
   ArrowUpRight, ArrowDownRight, Building2, MapPin, Phone, Mail, Tag, Cake, FileText, Pencil, Trash2, Power, Send, ShieldCheck,
   Globe, Link2, Unplug, History, Calculator, Lock, Eye, UserPlus, Store, Flame, Truck, TimerReset, Check, MoreHorizontal, Menu,
+  ArrowLeftRight, EllipsisVertical, Mic, CheckCheck, CalendarPlus,
 };

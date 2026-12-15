@@ -5,6 +5,7 @@ import { useStore } from '../core/store';
 import { headline, series, recommendations, occupancy, finance } from '../core/metrics';
 import { Avatar, Badge, Icon, KpiGrid, OriginBadge, PageHead, Panel, Status } from '../components/ui';
 import { RevenueChart } from '../components/charts';
+import { PedroHero } from '../components/PedroHero';
 import { dateLong, money, relative, time, sameDay, pct } from '../core/format';
 
 export function Home() {
@@ -26,20 +27,10 @@ export function Home() {
       <PageHead eyebrow={cfg.product} title={`Hola, ${d.staff[0].name.split(' ')[0]}`} sub={<>{dateLong(today)} · {cfg.company}. {cfg.tagline}</>}
         actions={<><Link className="btn" to={`/demo/${cfg.id}/comercial`}><Icon name="TrendingUp" size={15} />Panel comercial</Link><Link className="btn primary" to={`/demo/${cfg.id}/${d.industry === 'restaurants' ? 'pedidos' : 'agenda'}`}><Icon name="Plus" size={15} />{d.industry === 'restaurants' ? 'Nuevo pedido' : `Nueva ${cfg.terms.booking.toLowerCase()}`}</Link></>} />
       <KpiGrid kpis={k} compare={compare} big />
-      <div className="grid g-21 mt">
+      <div className="mt"><PedroHero recs={recs} base={`/demo/${cfg.id}`} /></div>
+      <div className="mt">
         <Panel title="Ingresos y operación" desc={`${c.r.label} · ingresos registrados y ${cfg.terms.bookings.toLowerCase()} ${d.industry === 'digital-business' ? '(ventas)' : ''}`}>
           <RevenueChart data={s} opsLabel={d.industry === 'restaurants' ? 'Pedidos' : d.industry === 'digital-business' ? 'Ventas' : cfg.terms.bookings} compare={compare} />
-        </Panel>
-        <Panel title="Pedro recomienda" desc="Sugerencias calculadas con los datos de la demo" actions={<Badge tone="orange"><Icon name="Sparkles" size={12} />Simulado</Badge>}>
-          <div className="col" style={{ gap: 12 }}>
-            {recs.map(r => (
-              <div key={r.title} style={{ padding: 12, borderRadius: 10, background: 'var(--surface-2)', border: '1px solid var(--border)' }}>
-                <div className="row" style={{ justifyContent: 'space-between' }}><b className="small">{r.title}</b></div>
-                <p className="muted small" style={{ marginTop: 4 }}>{r.text}</p>
-                <Link to={`/demo/${cfg.id}/${r.action === 'Crear campaña' ? 'campanas?new=1' : 'configuracion'}`} className="orange small row" style={{ marginTop: 8, fontWeight: 500 }}>{r.action}<Icon name="ArrowUpRight" size={13} /></Link>
-              </div>
-            ))}
-          </div>
         </Panel>
       </div>
       <div className="grid g3 mt">

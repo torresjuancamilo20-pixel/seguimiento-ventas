@@ -49,3 +49,8 @@ Stack: React 18 + TypeScript (estricto), Vite, React Router (HashRouter), Zustan
   - Se quitó «Recomendaciones de Pedro».
   - «Clientes más recurrentes» muestra número de compras y dinero, con un selector para ordenar por compras o por dinero.
 - **v2.** Recibió los mismos cambios en el panel comercial y el operacional.
+
+### Pedro recomienda (hero)
+- En Inicio, "Pedro recomienda" deja de ser una ficha y pasa a un hero oscuro: título grande detrás del robot, pestañas por recomendación, botón de acción y tarjetas con la cifra de cada recomendación (calculada con los datos de la demo).
+- El robot (`public/img/pedro-bot.webp`) es un render 3D ilustrativo generado con IA, original; puede reemplazarse por el personaje oficial de Pedro.
+- El hero muestra la nota "Demostración conceptual · recomendaciones simuladas con datos de la demo · Pedro: render ilustrativo".

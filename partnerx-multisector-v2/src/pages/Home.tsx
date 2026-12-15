@@ -5,6 +5,7 @@ import { useStore } from '../core/store';
 import { Ctx, resolveRange, series, recommendations, occupancy, finance, staffPerformance, channels } from '../core/metrics';
 import { Avatar, Badge, Icon, OriginBadge, Panel, Status } from '../components/ui';
 import { RevenueChart } from '../components/charts';
+import { PedroHero } from '../components/PedroHero';
 import { dateLong, money, moneyShort, n, relative, time, sameDay, pct, initials } from '../core/format';
 
 const MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
@@ -165,21 +166,12 @@ export function Home() {
         </>}
       </div>
 
+      <div className="mt2"><PedroHero recs={recs} base={`/demo/${cfg.id}`} /></div>
+
       <div className="section-title">Análisis del período · {c.r.label}</div>
-      <div className="grid g-21">
+      <div>
         <Panel title="Ingresos y operación" desc={`${c.r.label} · ingresos registrados y ${opsWord.toLowerCase()}`}>
           <RevenueChart data={s} opsLabel={opsWord} compare={compare} />
-        </Panel>
-        <Panel title="Pedro recomienda" desc="Sugerencias calculadas con los datos de la demo" actions={<Badge tone="orange"><Icon name="Sparkles" size={12} />Simulado</Badge>}>
-          <div className="col" style={{ gap: 10 }}>
-            {recs.map(r => (
-              <div key={r.title} style={{ padding: 14, borderRadius: 16, background: 'var(--surface-2)' }}>
-                <b className="small">{r.title}</b>
-                <p className="muted small" style={{ marginTop: 4 }}>{r.text}</p>
-                <Link to={go(r.action === 'Crear campaña' ? 'campanas?new=1' : 'configuracion')} className="small row" style={{ marginTop: 8, fontWeight: 600, textDecoration: 'underline' }}>{r.action}<Icon name="ArrowUpRight" size={13} /></Link>
-              </div>
-            ))}
-          </div>
         </Panel>
       </div>
       <div className="grid g2 mt">

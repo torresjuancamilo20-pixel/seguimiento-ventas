@@ -277,8 +277,9 @@ export function weekdayTotals(c: Ctx) {
 }
 
 /** Recomendaciones de Pedro calculadas a partir del mapa de calor y los registros (simuladas). */
-export function recommendations(c: Ctx): { title: string; text: string; action: string }[] {
-  const hm = heatmap(c); const out: { title: string; text: string; action: string }[] = [];
+export interface Rec { title: string; text: string; action: string; stat: string; statLabel: string }
+export function recommendations(c: Ctx): Rec[] {
+  const hm = heatmap(c); const out: Rec[] = [];
   const cfg = INDUSTRIES[c.ind];
   // franja de 2 horas con menor ocupación entre semana en horario laboral
   let best = { v: 2, wd: 0, h: 0 }; let peak = { v: -1, wd: 0, h: 0 };
@@ -290,13 +291,13 @@ export function recommendations(c: Ctx): { title: string; text: string; action: 
   for (let wd = 0; wd < 7; wd++) for (let i = 0; i < hm.hours.length; i++) if (hm.cells[wd][i] > peak.v) peak = { v: hm.cells[wd][i], wd, h: hm.hours[i] };
   const dayName = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábados', 'domingos'];
   const metric = hm.mode === 'demanda' ? 'demanda relativa' : 'ocupación';
-  out.push({ title: 'Franja de baja demanda', text: `Los ${dayName[best.wd]} entre las ${hourLabel(best.h)} y las ${hourLabel(best.h + 2)} registran la menor ${metric} (${Math.round(best.v * 100)} %). Considera activar una promoción para clientes recurrentes.`, action: 'Crear campaña' });
-  out.push({ title: 'Franja de mayor demanda', text: `Los ${dayName[peak.wd]} a las ${hourLabel(peak.h)} alcanzan ${Math.round(peak.v * 100)} % de ${metric}. Prioriza clientes recurrentes y pide anticipo en esa franja.`, action: 'Ver configuración' });
+  out.push({ title: 'Franja de baja demanda', text: `Los ${dayName[best.wd]} entre las ${hourLabel(best.h)} y las ${hourLabel(best.h + 2)} registran la menor ${metric} (${Math.round(best.v * 100)} %). Considera activar una promoción para clientes recurrentes.`, action: 'Crear campaña', stat: `${Math.round(best.v * 100)} %`, statLabel: `${metric} · ${dayName[best.wd]} ${hourLabel(best.h)}` });
+  out.push({ title: 'Franja de mayor demanda', text: `Los ${dayName[peak.wd]} a las ${hourLabel(peak.h)} alcanzan ${Math.round(peak.v * 100)} % de ${metric}. Prioriza clientes recurrentes y pide anticipo en esa franja.`, action: 'Ver configuración', stat: `${Math.round(peak.v * 100)} %`, statLabel: `${metric} · ${dayName[peak.wd]} ${hourLabel(peak.h)}` });
   const now = new Date();
   const lastDone = new Map<string, string>();
   for (const o of c.all) if (o.status === 'done') { const l = lastDone.get(o.clientId); if (!l || o.date > l) lastDone.set(o.clientId, o.date); }
   const inactive = [...lastDone.values()].filter(d => (now.getTime() - new Date(d).getTime()) / DAY > 30).length;
-  out.push({ title: 'Clientes para reactivar', text: `${inactive} clientes no registran ${cfg.terms.bookings.toLowerCase()} hace más de 30 días. Pedro puede enviarles un mensaje de reactivación con una promoción autorizada.`, action: 'Crear campaña' });
+  out.push({ title: 'Clientes para reactivar', text: `${inactive} clientes no registran ${cfg.terms.bookings.toLowerCase()} hace más de 30 días. Pedro puede enviarles un mensaje de reactivación con una promoción autorizada.`, action: 'Crear campaña', stat: `${inactive}`, statLabel: 'clientes sin compra hace +30 días' });
   return out;
 }
 

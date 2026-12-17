@@ -87,6 +87,22 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .fl input{flex:1;min-width:200px}
 .more{margin-top:14px}
 .muted{color:var(--mute);font-size:13px}
+/* form */
+.addrow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.pf{display:grid;grid-template-columns:240px 1fr;gap:20px}
+.ph2{display:grid;gap:8px;align-content:start}
+.drop{border:1.5px dashed #c9c9c6;background:var(--soft);min-height:300px;display:grid;grid-template-columns:repeat(2,1fr);gap:4px;place-items:center;cursor:pointer;text-align:center;color:var(--mute);padding:4px}
+.drop span{grid-column:1/-1}
+.drop img{width:100%;aspect-ratio:3/4;object-fit:cover}
+.drop img:only-child{grid-column:1/-1}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-content:start}
+.f{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mute)}
+.f.w{grid-column:1/-1}
+.f input,.f select{height:46px;border:1px solid var(--line);background:#fff;padding:0 12px;font-size:16px;color:var(--ink)}
+.f input[type=color]{padding:4px;width:80px}
+.lnk{background:none;border:0;padding:0;text-decoration:underline;color:var(--mute);font-size:13px}
+.err{grid-column:1/-1;color:var(--bad);margin:0}
+@media(max-width:700px){.pf,.fg{grid-template-columns:1fr}}
 .tag{font-size:12px;color:var(--mute);border:1px solid var(--line);padding:1px 8px;margin-left:6px;white-space:nowrap}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute);font-size:12px}.stack td.n{text-align:start}}
 </style>
@@ -101,7 +117,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cop=n=>'$'+Math.round(n).toLocaleString('es-CO');
 const copM=n=>n>=1e6?'$'+(n/1e6).toLocaleString('es-CO',{maximumFractionDigits:1})+' M':cop(n);
-const P=window.VALMA_P,byId=id=>P.find(p=>p.id==id),img=i=>`../img/p${i}.jpg`;
+const P=window.VALMA_P,byId=id=>P.find(p=>p.id==id),img=i=>typeof i=='string'?i:`../img/p${i}.jpg`;
 const DAY=864e5;const today=new Date();today.setHours(12,0,0,0);
 const dOff=d=>Math.round((today-d)/DAY);
 const fmtD=d=>d.toLocaleDateString('es-CO',{day:'numeric',month:'short'});
@@ -118,7 +134,7 @@ const CAMP=[
  {id:'carr',n:'Conjuntos lino · Carrusel',src:'Meta Ads',col:'#5a5a58'},
  {id:'ret',n:'Retargeting · Historias',src:'Meta Ads',col:'#8d8d8a'},
  {id:'gg',n:'Búsqueda · ropa en lino',src:'Google Ads',col:'#c2c2bf'}];
-const pw=P.map(p=>({1:7,6:6,8:7,10:8,18:6,21:5,23:6,2:4,11:4,20:4,12:3,17:4}[p.id]||2));
+const BASE=P.filter(p=>!p.custom);const pw=BASE.map(p=>({1:7,6:6,8:7,10:8,18:6,21:5,23:6,2:4,11:4,20:4,12:3,17:4}[p.id]||2));
 const dayW=[1.15,0.75,0.8,0.9,1.25,1.1,1.35]; /* dom..sáb */
 /* clientes y pedidos (últimos 180 días) */
 const used=new Set();const CUST=[];
@@ -127,7 +143,7 @@ for(let i=0;i<64;i++){let n;do{n=pick(NOM)+' '+pick(APE)}while(used.has(n));used
   CUST.push({id:i+1,n,ciu:pick(CIU),tel:'300 555 '+String(1000+i*37).slice(-4),type,orders:[]})}
 const ORD=[];let on=1200;
 function mkOrder(c,daysAgo,campId,at,first){const d=at?new Date(at):new Date(today-daysAgo*DAY);if(!at)d.setHours(9+Math.floor(rnd()*12),Math.floor(rnd()*60));
-  const k=wpick([1,2,3],[6,3,1]);const items=[];if(first)items.push({id:first.id,q:1,p:first.p});for(let j=items.length;j<k;j++){const p=wpick(P,pw);const it=items.find(x=>x.id==p.id);it?it.q++:items.push({id:p.id,q:1,p:p.p})}
+  const k=wpick([1,2,3],[6,3,1]);const items=[];if(first)items.push({id:first.id,q:1,p:first.p});for(let j=items.length;j<k;j++){const p=wpick(BASE,pw);const it=items.find(x=>x.id==p.id);it?it.q++:items.push({id:p.id,q:1,p:p.p})}
   const o={num:'VAL-'+(on++),c,d,items,total:items.reduce((a,x)=>a+x.p*x.q,0),camp:campId||'org'};ORD.push(o);c.orders.push(o)}
 function dayAgoW(max,min=0){let t;do{t=min+Math.floor(rnd()*(max-min))}while(rnd()>dayW[new Date(today-t*DAY).getDay()]/1.35);return t}
 CUST.forEach(c=>{
@@ -141,7 +157,7 @@ const LEADS=[];const ST=['Nuevo','Contactado','Interesado','Compró','No respond
 for(let t=89;t>=0;t--){const dt=new Date(today-t*DAY);const base=(9+Math.floor(rnd()*8))*dayW[dt.getDay()]*(1+(89-t)/180);
   const n=Math.round(base);for(let j=0;j<n;j++){const cp=wpick(CAMP,[34,27,20,19]);const d=new Date(dt);d.setHours(7+Math.floor(rnd()*16),Math.floor(rnd()*60));
    let st=t<2?wpick(ST,[6,3,1,0,0]):t<7?wpick(ST,[2,4,3,1,1]):wpick(ST,[0,2,2,0.9,3]);if(cp.id=='ret'&&st=='No respondió'&&rnd()<.4)st='Compró';
-   LEADS.push({n:pick(NOM)+' '+pick(APE),tel:'3'+(10+Math.floor(rnd()*20))+' 555 '+String(Math.floor(rnd()*9000)+1000),ciu:pick(CIU),camp:cp,prod:wpick(P,pw),d,st,canal:wpick(['WhatsApp','Formulario','DM Instagram'],[6,3,2])})}}
+   LEADS.push({n:pick(NOM)+' '+pick(APE),tel:'3'+(10+Math.floor(rnd()*20))+' 555 '+String(Math.floor(rnd()*9000)+1000),ciu:pick(CIU),camp:cp,prod:wpick(BASE,pw),d,st,canal:wpick(['WhatsApp','Formulario','DM Instagram'],[6,3,2])})}}
 LEADS.sort((a,b)=>a.d-b.d);
 /* cada lead que compró genera su pedido, atribuido a su campaña */
 LEADS.filter(l=>l.st=='Compró').forEach(l=>{let c=rnd()<.2?pick(CUST):null;
@@ -209,9 +225,30 @@ function vLeads(){const s=stats();
    <div class="c w"><h2>Todos los leads</h2><p class="sub">${L.length} leads en los últimos ${per} días</p>
     <div class="fl"><input id="lq" placeholder="Buscar nombre, producto o ciudad" value="${esc(lf.q)}"><select id="lc"><option value="">Todas las campañas</option>${CAMP.map(c=>`<option value="${c.id}" ${lf.camp==c.id?'selected':''}>${esc(c.n)}</option>`).join('')}</select><select id="ls"><option value="">Todos los estados</option>${ST.map(x=>`<option ${lf.st==x?'selected':''}>${x}</option>`).join('')}</select></div>
     ${leadTable(L.slice(0,lshow))}${L.length>lshow?`<button class="btn alt more" id="lm">Ver más (${L.length-lshow} restantes)</button>`:''}</div></div>`}
-function vProductos(){const s=stats();const mx=s.byR[0].r;
-  return `<div class="hl">${[['Más vendido',s.byU[0],`${s.byU[0].u} unidades`],['El que más genera',s.byR[0],copM(s.byR[0].r)],['Menos vendido',s.byU[s.byU.length-1],`${s.byU[s.byU.length-1].u} unidades`]].map(([t,x,v])=>`<div class="h"><img src="${img(x.p.g[0])}" alt=""><div><span>${t}</span><b>${esc(x.p.n)}</b><small>${v}</small></div></div>`).join('')}</div>
-  <div class="grid"><div class="c w"><h2>Ranking de productos</h2><p class="sub">Últimos ${per} días · ordenado por ventas</p>
+const CUSTK='valma-products';
+const getCustom=()=>{try{return JSON.parse(localStorage.getItem(CUSTK)||'[]')}catch(e){return []}};
+let form=null,fmsg='';
+function vForm(){const cols=Object.keys(window.VALMA_COL);const f=form;
+  return `<div class="c w" id="pform"><h2>Agregar producto</h2><p class="sub">Aparece de inmediato en la tienda con la etiqueta "Nuevo"</p>
+  <form id="pf" class="pf" novalidate>
+   <div class="ph2"><label class="drop" for="fimg">${f.imgs.length?f.imgs.map((u,i)=>`<img src="${u}" alt="Foto ${i+1}">`).join(''):'<span>Subir fotos<br><small>JPG o PNG · hasta 4</small></span>'}</label><input id="fimg" type="file" accept="image/*" multiple hidden>${f.imgs.length?'<button type="button" class="lnk" id="fclr">Quitar fotos</button>':''}</div>
+   <div class="fg">
+    <label class="f w">Nombre del producto<input id="fn" required value="${esc(f.n)}" placeholder="Ej. Conjunto lino Marfil"></label>
+    <label class="f">Categoría<select id="fc">${['Conjuntos','Tops','Pantalones','Shorts'].map(x=>`<option ${f.c==x?'selected':''}>${x}</option>`).join('')}</select></label>
+    <label class="f">Precio (COP)<input id="fp" required inputmode="numeric" value="${esc(f.p)}" placeholder="189900"></label>
+    <label class="f">Color<select id="fcol">${cols.map(x=>`<option ${f.col==x?'selected':''}>${esc(x)}</option>`).join('')}<option value="__n" ${f.col=='__n'?'selected':''}>Otro color…</option></select></label>
+    ${f.col=='__n'?`<label class="f">Nombre del color<input id="fcn" value="${esc(f.cn)}" placeholder="Ej. Marfil"></label><label class="f">Tono<input id="fhx" type="color" value="${esc(f.hx)}"></label>`:''}
+    <label class="f w">Descripción<input id="fd" value="${esc(f.d)}" placeholder="Material, corte, detalles"></label>
+    <div class="f w" style="flex-direction:row;display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="submit">Guardar producto</button><button class="btn alt" type="button" id="fcan">Cancelar</button></div>
+    ${fmsg?`<p class="err">${esc(fmsg)}</p>`:''}
+   </div></form></div>`}
+function vMine(){const C=getCustom();if(!C.length)return '';
+  return `<div class="c w"><h2>Productos que agregaste</h2><p class="sub">${C.length} producto${C.length>1?'s':''} · visibles en la tienda de este navegador</p>
+  <div class="tw"><table class="stack"><thead><tr><th>Producto</th><th>Categoría</th><th>Color</th><th class="n">Precio</th><th></th></tr></thead><tbody>
+  ${C.map(x=>`<tr><td><div style="display:flex;gap:12px;align-items:center"><img src="${x.g[0]}" alt="" style="width:40px;aspect-ratio:3/4;object-fit:cover">${esc(x.n)}</div></td><td>${esc(x.c)}</td><td>${esc(x.col)}</td><td class="n">${cop(x.p)}</td><td class="n"><a href="../#catalogo" target="_blank">Ver en tienda</a> · <button class="lnk" data-del="${x.id}">Eliminar</button></td></tr>`).join('')}</tbody></table></div></div>`}
+function vProductos(){const s=stats();const mx=s.byR[0].r;const lw=s.byU.filter(x=>!x.p.custom).pop();
+  return `<div class="hl">${[['Más vendido',s.byU[0],`${s.byU[0].u} unidades`],['El que más genera',s.byR[0],copM(s.byR[0].r)],['Menos vendido',lw,`${lw.u} unidades`]].map(([t,x,v])=>`<div class="h"><img src="${img(x.p.g[0])}" alt=""><div><span>${t}</span><b>${esc(x.p.n)}</b><small>${v}</small></div></div>`).join('')}</div>
+  <div class="grid">${form?vForm():`<div class="c w addrow"><div><h2>Catálogo</h2><p class="sub" style="margin:0">${P.length} productos en la tienda</p></div><button class="btn" id="padd">+ Agregar producto</button></div>`}${vMine()}<div class="c w"><h2>Ranking de productos</h2><p class="sub">Últimos ${per} días · ordenado por ventas</p>
    <div class="tw"><table class="stack"><thead><tr><th>Producto</th><th>Categoría</th><th class="n">Precio</th><th class="n">Unidades</th><th class="n">Ventas</th><th style="width:28%">Participación</th></tr></thead><tbody>
    ${s.byR.map((x,i)=>`<tr><td><div style="display:flex;gap:12px;align-items:center"><img src="${img(x.p.g[0])}" alt="" style="width:40px;aspect-ratio:3/4;object-fit:cover">${i+1}. ${esc(x.p.n)}</div></td><td>${x.p.c}</td><td class="n">${cop(x.p.p)}</td><td class="n">${x.u}</td><td class="n">${copM(x.r)}</td><td><div class="r" style="grid-template-columns:1fr auto"><div class="tr"><i style="width:${x.r/mx*100}%"></i></div><em class="muted">${s.rev?(x.r/s.rev*100).toFixed(1).replace('.',','):0} %</em></div></td></tr>`).join('')}</tbody></table></div></div></div>`}
 function vClientes(){const cs=custStats();
@@ -243,7 +280,27 @@ addEventListener('hashchange',()=>{route();scrollTo(0,0)});
 document.addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t)return;
   if(t.id=='enter'){try{sessionStorage.setItem('valma-admin','1')}catch(x){window._ok=1}render()}
   if(t.id=='out'){e.preventDefault();try{sessionStorage.removeItem('valma-admin')}catch(x){}window._ok=0;render()}
-  if(t.id=='lm'){lshow+=40;render()}});
+  if(t.id=='lm'){lshow+=40;render()}
+  if(t.id=='padd'){form={imgs:[],n:'',c:'Conjuntos',p:'',col:Object.keys(window.VALMA_COL)[0],cn:'',hx:'#d8cfc4',d:''};fmsg='';render()}
+  if(t.id=='fcan'){form=null;render()}
+  if(t.id=='fclr'){keep();form.imgs=[];render()}
+  if(t.dataset.del){const C=getCustom().filter(x=>x.id!=t.dataset.del);try{localStorage.setItem(CUSTK,JSON.stringify(C))}catch(x){}const i=P.findIndex(p=>p.id==t.dataset.del);if(i>=0)P.splice(i,1);render()}});
+function keep(){if(!form)return;const v=id=>{const e=document.getElementById(id);return e?e.value:null};
+  ['n','c','p','col','cn','hx','d'].forEach(k=>{const x=v({n:'fn',c:'fc',p:'fp',col:'fcol',cn:'fcn',hx:'fhx',d:'fd'}[k]);if(x!==null)form[k]=x})}
+function shrink(file){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const w=Math.min(700,im.width),h=Math.round(im.height*w/im.width);const cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(im,0,0,w,h);res(cv.toDataURL('image/jpeg',0.8))};im.onerror=()=>res(null);im.src=r.result};r.readAsDataURL(file)})}
+document.addEventListener('change',async e=>{
+  if(e.target.id=='fimg'){keep();const fs=[...e.target.files].slice(0,4-form.imgs.length);for(const f of fs){const u=await shrink(f);if(u)form.imgs.push(u)}render();return}
+  if(e.target.id=='fcol'){keep();render()}});
+document.addEventListener('submit',e=>{if(e.target.id!='pf')return;e.preventDefault();keep();const f=form;
+  const price=parseInt(String(f.p).replace(/[^0-9]/g,''),10);
+  if(!f.imgs.length){fmsg='Sube al menos una foto del producto.';return render()}
+  if(!f.n.trim()){fmsg='Escribe el nombre del producto.';return render()}
+  if(!(price>0)){fmsg='Escribe un precio válido.';return render()}
+  const col=f.col=='__n'?(f.cn.trim()||'Otro'):f.col;
+  const x={id:'c'+Date.now(),n:f.n.trim(),c:f.c,col,p:price,g:f.imgs,d:f.d.trim()||'Prenda de la nueva colección VALMA.',nw:true,custom:true};if(f.col=='__n')x.hex=f.hx;
+  const C=getCustom();C.push(x);
+  try{localStorage.setItem(CUSTK,JSON.stringify(C))}catch(err){fmsg='No hay espacio para guardar más fotos en este navegador. Elimina algún producto agregado o usa menos fotos.';return render()}
+  P.push(x);if(x.hex)window.VALMA_COL[x.col]=x.hex;form=null;fmsg='';render()});
 let tm;document.addEventListener('input',e=>{const id=e.target.id;if(id!='lq'&&id!='cq')return;clearTimeout(tm);tm=setTimeout(()=>{if(id=='lq'){lf.q=e.target.value;lshow=40}else cf.q=e.target.value;const pos=e.target.selectionStart;render();const el=$('#'+id);el.focus();el.setSelectionRange(pos,pos)},250)});
 document.addEventListener('change',e=>{const id=e.target.id;
   if(id=='per'){per=+e.target.value;lshow=40;render()}if(id=='lc'){lf.camp=e.target.value;lshow=40;render()}if(id=='ls'){lf.st=e.target.value;lshow=40;render()}if(id=='cs'){cf.seg=e.target.value;render()}});

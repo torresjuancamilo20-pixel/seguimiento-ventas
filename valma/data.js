@@ -25,3 +25,5 @@ window.VALMA_P=[
  [22,'Pantalón wide leg Noir','Pantalones','Negro',129900,[22,21],'Pantalón de lino tiro bajo con pretina elástica.',1],
  [23,'Conjunto strapless Cacao','Conjuntos','Cacao',239900,[23],'Top strapless asimétrico y pantalón recto. También en negro y arena.',1],
 ].map(([id,n,c,col,p,g,d,nw])=>({id,n,c,col,p,g,d,nw:!!nw}));
+/* Productos agregados desde el panel del propietario (se guardan en este navegador) */
+try{JSON.parse(localStorage.getItem('valma-products')||'[]').forEach(x=>{window.VALMA_P.push(x);if(x.hex&&!window.VALMA_COL[x.col])window.VALMA_COL[x.col]=x.hex})}catch(e){}

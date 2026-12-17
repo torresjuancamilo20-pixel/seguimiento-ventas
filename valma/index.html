@@ -194,7 +194,7 @@ const $=s=>document.querySelector(s);
 const cop=n=>'$'+n.toLocaleString('es-CO');
 const COL=window.VALMA_COL,P=window.VALMA_P;
 const byId=id=>P.find(x=>x.id==id);
-const img=i=>`img/p${i}.jpg`;
+const img=i=>typeof i=='string'?i:`img/p${i}.jpg`;
 const CATS=['Todo','Nuevo','Conjuntos','Tops','Pantalones','Shorts'];
 let cat='Todo',sort='dest',cart=[];
 try{cart=JSON.parse(localStorage.getItem('valma-cart')||'[]')}catch(e){cart=[]}
@@ -207,13 +207,13 @@ function renderBar(){
   $('#sort').value=sort;
 }
 function renderGrid(){
-  let L=P.filter(p=>cat=='Todo'||(cat=='Nuevo'?p.nw:p.c==cat));if(sort=='dest')L=[...L].sort((a,b)=>b.nw-a.nw);
+  let L=P.filter(p=>cat=='Todo'||(cat=='Nuevo'?p.nw:p.c==cat));if(sort=='dest'){const r=p=>p.custom?2:p.nw?1:0;L=[...L].sort((a,b)=>r(b)-r(a))}
   if(sort=='asc')L=[...L].sort((a,b)=>a.p-b.p);if(sort=='desc')L=[...L].sort((a,b)=>b.p-a.p);
   $('#count').textContent=`${L.length} productos`;
   $('#grid').innerHTML=L.map(p=>`<article class="card">
     <div class="ph" data-qv="${p.id}">${p.nw?'<span class="badge">Nuevo</span>':''}<img src="${img(p.g[0])}" alt="${p.n}" loading="lazy">${p.g[1]?`<img src="${img(p.g[1])}" alt="" loading="lazy">`:''}<button class="qv" data-qv="${p.id}">Vista rápida</button></div>
     <h3>${p.n}</h3><div class="meta"><span>${p.c} · ${p.col}</span><b>${cop(p.p)}</b></div>
-    <div class="dots"><i style="background:${COL[p.col]}"></i></div></article>`).join('');
+    <div class="dots"><i style="background:${COL[p.col]||'#ccc'}"></i></div></article>`).join('');
 }
 function count(){const n=cart.reduce((a,b)=>a+b.q,0);$('#cnt').textContent=n}
 

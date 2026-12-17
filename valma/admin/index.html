@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>VALMA · Panel del propietario</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f4f4f3;--card:#fff;--ink:#1c1c1c;--mute:#6f6f6d;--line:#e2e2e0;--soft:#ececea;--bar:#1c1c1c;--bar2:#b9b9b6;--ok:#2f6b45;--warn:#9a5b12;--bad:#a23b3b}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Jost,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+a{color:inherit}
+.note{background:#e4e4e2;color:var(--mute);font-size:13px;text-align:center;padding:6px 16px}
+/* login */
+.login{min-height:100dvh;display:grid;place-items:center;padding:24px}
+.lg{background:var(--card);width:min(420px,100%);padding:36px 32px;border:1px solid var(--line);display:grid;gap:16px;text-align:center}
+.logo{font-size:26px;font-weight:500;letter-spacing:.32em}
+.lg p{color:var(--mute);margin:0}
+.btn{background:var(--ink);color:#fff;border:0;height:48px;padding:0 22px;font-size:15px;letter-spacing:.03em;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.btn.alt{background:none;color:var(--ink);border:1px solid var(--line)}
+/* app */
+.app{display:grid;grid-template-columns:230px 1fr;min-height:100dvh}
+aside{background:var(--card);border-right:1px solid var(--line);padding:24px 16px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100dvh}
+aside .logo{font-size:22px;padding:0 10px}
+aside small{color:var(--mute);padding:0 10px 18px;display:block}
+aside a{display:flex;align-items:center;gap:12px;padding:11px 12px;text-decoration:none;color:var(--mute)}
+aside a.on{background:var(--soft);color:var(--ink)}
+aside a svg{width:19px;height:19px;flex:none}
+aside .sp{margin-top:auto}
+main{padding:24px max(3vw,16px) 48px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:22px}
+.top h1{font-weight:400;font-size:32px;line-height:1.1;margin:0 auto 0 0}
+.top select{height:44px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-size:15px}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.k{background:var(--card);border:1px solid var(--line);padding:16px 18px}
+.k span{color:var(--mute);font-size:13px}
+.k b{display:block;font-size:26px;font-weight:500;line-height:1.2;margin-top:4px}
+.k small{color:var(--mute);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
+.c{background:var(--card);border:1px solid var(--line);padding:20px;grid-column:span 6}
+.c.w{grid-column:span 12}.c.t{grid-column:span 4}.c.e{grid-column:span 8}
+.c h2{font-weight:500;font-size:17px;margin:0 0 2px}
+.c .sub{color:var(--mute);font-size:13px;margin:0 0 16px}
+@media(max-width:1100px){.c,.c.t,.c.e{grid-column:span 12}}
+@media(max-width:820px){.app{grid-template-columns:1fr}aside{position:static;height:auto;flex-direction:row;flex-wrap:wrap;padding:12px;gap:4px;border-right:0;border-bottom:1px solid var(--line)}aside small,aside .logo{display:none}aside .sp{margin:0}aside a{padding:10px}}
+.hl{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:16px}
+.h{background:var(--card);border:1px solid var(--line);display:grid;grid-template-columns:72px 1fr;gap:14px;padding:14px;align-items:center}
+.h img{width:72px;aspect-ratio:3/4;object-fit:cover;background:var(--soft)}
+.h .av{width:56px;height:56px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-weight:500;font-size:18px}
+.h.cust{grid-template-columns:56px 1fr}
+.h span{color:var(--mute);font-size:13px;display:block}
+.h b{font-weight:500;font-size:17px;display:block;line-height:1.25}
+.h small{color:var(--mute)}
+/* bars */
+.rows{display:grid;gap:10px}
+.r{display:grid;grid-template-columns:minmax(0,170px) 1fr auto;gap:12px;align-items:center;font-size:14px}
+.r .tr{height:12px;background:var(--soft)}
+.r .tr i{display:block;height:100%;background:var(--bar)}
+.r .tr i.g{background:var(--bar2)}
+.r em{font-style:normal;white-space:nowrap;font-variant-numeric:tabular-nums}
+.vb{display:flex;align-items:flex-end;gap:4px;height:180px;padding-top:10px}
+.vb div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px}
+.vb i{display:block;width:100%;background:var(--bar2);min-height:2px}
+.vb i.top{background:var(--bar)}
+.vb small{font-size:11px;color:var(--mute)}
+.vb b{font-size:12px;font-weight:500}
+.wk{gap:10px}
+.wk small{font-size:13px}
+/* tables */
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-weight:500;color:var(--mute);font-size:13px;padding:10px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;background:var(--soft);white-space:nowrap}
+.pill.ok{background:#e3efe6;color:var(--ok)}.pill.warn{background:#f6ebdc;color:var(--warn)}.pill.bad{background:#f4e1e1;color:var(--bad)}.pill.dk{background:var(--ink);color:#fff}
+.src{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.src i{width:8px;height:8px;border-radius:50%}
+.fl{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.fl input,.fl select{height:44px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-size:16px}
+.fl input{flex:1;min-width:200px}
+.more{margin-top:14px}
+.muted{color:var(--mute);font-size:13px}
+.tag{font-size:12px;color:var(--mute);border:1px solid var(--line);padding:1px 8px;margin-left:6px;white-space:nowrap}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute);font-size:12px}.stack td.n{text-align:start}}
+</style>
+</head>
+<body>
+<div class="note">Panel de demostración · datos ficticios generados para el mockup · en producción se protege con usuario y contraseña</div>
+<div id="root"></div>
+<script src="../data.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cop=n=>'$'+Math.round(n).toLocaleString('es-CO');
+const copM=n=>n>=1e6?'$'+(n/1e6).toLocaleString('es-CO',{maximumFractionDigits:1})+' M':cop(n);
+const P=window.VALMA_P,byId=id=>P.find(p=>p.id==id),img=i=>`../img/p${i}.jpg`;
+const DAY=864e5;const today=new Date();today.setHours(12,0,0,0);
+const dOff=d=>Math.round((today-d)/DAY);
+const fmtD=d=>d.toLocaleDateString('es-CO',{day:'numeric',month:'short'});
+const WD=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+/* ---- datos ficticios con semilla fija ---- */
+let sd=20261217;const rnd=()=>(sd=(sd*1664525+1013904223)%4294967296)/4294967296;
+const pick=a=>a[Math.floor(rnd()*a.length)];
+const wpick=(a,w)=>{let t=w.reduce((x,y)=>x+y,0),r=rnd()*t;for(let i=0;i<a.length;i++){r-=w[i];if(r<0)return a[i]}return a[a.length-1]};
+const NOM=['Valentina','Sofía','Camila','Mariana','Isabella','Daniela','Laura','Natalia','Juliana','Sara','Manuela','Paula','Gabriela','Andrea','Carolina','Luisa','Alejandra','Catalina','María José','Antonia','Salomé','Verónica','Lina','Tatiana'];
+const APE=['Restrepo','Gómez','Ramírez','Osorio','Castaño','Muñoz','Jaramillo','Arango','Rincón','Vélez','Mejía','Herrera','Cárdenas','Londoño','Salazar','Ortiz','Duque','Giraldo','Zapata','Patiño'];
+const CIU=['Medellín','Bogotá','Cali','Barranquilla','Bucaramanga','Pereira','Cartagena','Manizales'];
+const CAMP=[
+ {id:'reels',n:'Nueva colección · Reels',src:'Meta Ads',col:'#1c1c1c'},
+ {id:'carr',n:'Conjuntos lino · Carrusel',src:'Meta Ads',col:'#5a5a58'},
+ {id:'ret',n:'Retargeting · Historias',src:'Meta Ads',col:'#8d8d8a'},
+ {id:'gg',n:'Búsqueda · ropa en lino',src:'Google Ads',col:'#c2c2bf'}];
+const pw=P.map(p=>({1:7,6:6,8:7,10:8,18:6,21:5,23:6,2:4,11:4,20:4,12:3,17:4}[p.id]||2));
+const dayW=[1.15,0.75,0.8,0.9,1.25,1.1,1.35]; /* dom..sáb */
+/* clientes y pedidos (últimos 180 días) */
+const used=new Set();const CUST=[];
+for(let i=0;i<64;i++){let n;do{n=pick(NOM)+' '+pick(APE)}while(used.has(n));used.add(n);
+  const type=wpick(['fiel','normal','unica','perdida'],[10,22,22,10]);
+  CUST.push({id:i+1,n,ciu:pick(CIU),tel:'300 555 '+String(1000+i*37).slice(-4),type,orders:[]})}
+const ORD=[];let on=1200;
+function mkOrder(c,daysAgo,campId,at,first){const d=at?new Date(at):new Date(today-daysAgo*DAY);if(!at)d.setHours(9+Math.floor(rnd()*12),Math.floor(rnd()*60));
+  const k=wpick([1,2,3],[6,3,1]);const items=[];if(first)items.push({id:first.id,q:1,p:first.p});for(let j=items.length;j<k;j++){const p=wpick(P,pw);const it=items.find(x=>x.id==p.id);it?it.q++:items.push({id:p.id,q:1,p:p.p})}
+  const o={num:'VAL-'+(on++),c,d,items,total:items.reduce((a,x)=>a+x.p*x.q,0),camp:campId||'org'};ORD.push(o);c.orders.push(o)}
+function dayAgoW(max,min=0){let t;do{t=min+Math.floor(rnd()*(max-min))}while(rnd()>dayW[new Date(today-t*DAY).getDay()]/1.35);return t}
+CUST.forEach(c=>{
+  if(c.type=='fiel'){const k=4+Math.floor(rnd()*4);for(let j=0;j<k;j++)mkOrder(c,dayAgoW(175))}
+  if(c.type=='normal'){const k=2+Math.floor(rnd()*2);for(let j=0;j<k;j++)mkOrder(c,dayAgoW(150))}
+  if(c.type=='unica')mkOrder(c,dayAgoW(90));
+  if(c.type=='perdida'){const k=1+Math.floor(rnd()*3);for(let j=0;j<k;j++)mkOrder(c,dayAgoW(178,75))}
+});
+/* leads de pautas (últimos 90 días) */
+const LEADS=[];const ST=['Nuevo','Contactado','Interesado','Compró','No respondió'];
+for(let t=89;t>=0;t--){const dt=new Date(today-t*DAY);const base=(9+Math.floor(rnd()*8))*dayW[dt.getDay()]*(1+(89-t)/180);
+  const n=Math.round(base);for(let j=0;j<n;j++){const cp=wpick(CAMP,[34,27,20,19]);const d=new Date(dt);d.setHours(7+Math.floor(rnd()*16),Math.floor(rnd()*60));
+   let st=t<2?wpick(ST,[6,3,1,0,0]):t<7?wpick(ST,[2,4,3,1,1]):wpick(ST,[0,2,2,0.9,3]);if(cp.id=='ret'&&st=='No respondió'&&rnd()<.4)st='Compró';
+   LEADS.push({n:pick(NOM)+' '+pick(APE),tel:'3'+(10+Math.floor(rnd()*20))+' 555 '+String(Math.floor(rnd()*9000)+1000),ciu:pick(CIU),camp:cp,prod:wpick(P,pw),d,st,canal:wpick(['WhatsApp','Formulario','DM Instagram'],[6,3,2])})}}
+LEADS.sort((a,b)=>a.d-b.d);
+/* cada lead que compró genera su pedido, atribuido a su campaña */
+LEADS.filter(l=>l.st=='Compró').forEach(l=>{let c=rnd()<.2?pick(CUST):null;
+  if(!c){c={id:CUST.length+1,n:l.n,ciu:l.ciu,tel:l.tel,orders:[]};CUST.push(c)}
+  const at=new Date(Math.min(+l.d+Math.floor(rnd()*36)*36e5,Date.now()-6e5));mkOrder(c,0,l.camp.id,at,l.prod)});
+LEADS.sort((a,b)=>b.d-a.d);
+/* pedidos hechos desde la tienda en este navegador */
+try{JSON.parse(localStorage.getItem('valma-orders')||'[]').forEach(x=>{const nm=(x.d&&x.d.nombre)||'Cliente de la tienda';let c=CUST.find(y=>y.n.toLowerCase()==nm.toLowerCase());if(!c){c={id:CUST.length+1,n:nm,ciu:(x.d&&x.d.ciudad)||'—',tel:(x.d&&x.d.cel)||'—',orders:[],web:1};CUST.push(c)}
+  const o={num:x.num,c,d:new Date(x.t),items:x.items,total:x.items.reduce((a,i)=>a+i.p*i.q,0),camp:'web',web:1};ORD.push(o);c.orders.push(o)})}catch(e){}
+ORD.sort((a,b)=>b.d-a.d);CUST.forEach(c=>c.orders.sort((a,b)=>b.d-a.d));
+
+/* ---- vistas ---- */
+let per=30,view='resumen',lf={q:'',camp:'',st:''},lshow=40,cf={q:'',seg:''};
+const inPer=d=>dOff(d)<per;
+const NAV=[['resumen','Resumen','M3 13h8V3H3v10Zm0 8h8v-6H3v6Zm10 0h8V11h-8v10Zm0-18v6h8V3h-8Z'],['leads','Leads de pautas','M3 11l18-8-8 18-2-8-8-2Z'],['productos','Productos','M6 7h12l-1 13H7L6 7Zm3 0a3 3 0 0 1 6 0'],['clientes','Clientes','M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 10a4 4 0 1 0 0-8 4 4 0 0 0 0 8m13 9v-1a4 4 0 0 0-3-3.9M16 2.1a4 4 0 0 1 0 7.8']];
+function stats(){
+  const O=ORD.filter(o=>inPer(o.d)),L=LEADS.filter(l=>inPer(l.d));
+  const rev=O.reduce((a,o)=>a+o.total,0);
+  const prod=P.map(p=>({p,u:0,r:0}));O.forEach(o=>o.items.forEach(i=>{const x=prod.find(y=>y.p.id==i.id);x.u+=i.q;x.r+=i.q*i.p}));
+  const byU=[...prod].sort((a,b)=>b.u-a.u||b.r-a.r),byR=[...prod].sort((a,b)=>b.r-a.r);
+  const wd=WD.map((n,i)=>({n,r:0,o:0}));O.forEach(o=>{const w=wd[o.d.getDay()];w.r+=o.total;w.o++});
+  const bestD=[...wd].sort((a,b)=>b.r-a.r)[0];
+  const camp=CAMP.map(c=>{const l=L.filter(x=>x.camp==c);const ord=O.filter(o=>o.camp==c.id);return {c,l:l.length,v:l.filter(x=>x.st=='Compró').length,r:ord.reduce((a,o)=>a+o.total,0)}});
+  const leadProd=P.map(p=>({p,n:L.filter(l=>l.prod==p).length})).sort((a,b)=>b.n-a.n);
+  return {O,L,rev,byU,byR,wd,bestD,camp,leadProd,conv:L.length?L.filter(l=>l.st=='Compró').length/L.length:0}}
+function custStats(){return CUST.filter(c=>c.orders.length).map(c=>{const tot=c.orders.reduce((a,o)=>a+o.total,0);const last=c.orders[0].d;const days=dOff(last);const n=c.orders.length;
+  const seg=days>60?'Sin volver':n>=4?'Recurrente':n==1&&days<=30?'Nueva':'Activa';return {c,tot,n,last,days,seg,first:c.orders[n-1].d,avg:tot/n}})}
+const pill=s=>`<span class="pill ${{'Compró':'ok','Interesado':'dk','Contactado':'','Nuevo':'warn','No respondió':'bad','Recurrente':'ok','Sin volver':'bad','Nueva':'warn','Activa':''}[s]||''}">${esc(s)}</span>`;
+const srcTag=c=>`<span class="src"><i style="background:${c.col}"></i>${esc(c.n)}</span>`;
+const bars=(rows,mx,fmt,g)=>`<div class="rows">${rows.map(([l,v,sub])=>`<div class="r"><span>${l}</span><div class="tr"><i class="${g?'g':''}" style="width:${mx?Math.max(1,v/mx*100):0}%"></i></div><em>${fmt(v)}${sub?` <span class="muted">${sub}</span>`:''}</em></div>`).join('')}</div>`;
+const ini=n=>n.split(' ').slice(0,2).map(x=>x[0]).join('');
+
+function vResumen(){const s=stats();const bu=s.byU[0],br=s.byR[0];const cs=custStats();
+  const daysN=Math.min(per,30);const dl=[];for(let t=daysN-1;t>=0;t--){const d=new Date(today-t*DAY);dl.push({d,n:LEADS.filter(l=>dOff(l.d)==t).length})}
+  const mxl=Math.max(...dl.map(x=>x.n));const mxw=Math.max(...s.wd.map(x=>x.r));
+  return `<div class="kp">
+   <div class="k"><span>Leads de pautas</span><b>${s.L.length}</b><small>últimos ${per} días</small></div>
+   <div class="k"><span>Pedidos</span><b>${s.O.length}</b><small>${new Set(s.O.map(o=>o.c)).size} clientes</small></div>
+   <div class="k"><span>Ventas</span><b>${copM(s.rev)}</b><small>ticket ${cop(s.O.length?s.rev/s.O.length:0)}</small></div>
+   <div class="k"><span>Leads que compraron</span><b>${(s.conv*100).toFixed(1).replace('.',',')} %</b><small>${s.L.filter(l=>l.st=='Compró').length} de ${s.L.length}</small></div></div>
+  <div class="hl">
+   <div class="h"><img src="${img(bu.p.g[0])}" alt=""><div><span>Producto más vendido</span><b>${esc(bu.p.n)}</b><small>${bu.u} unidades</small></div></div>
+   <div class="h"><img src="${img(br.p.g[0])}" alt=""><div><span>Producto que más genera</span><b>${esc(br.p.n)}</b><small>${copM(br.r)} en ventas</small></div></div>
+   <div class="h cust"><div class="av">${s.bestD.n.slice(0,2)}</div><div><span>Mejor día de venta</span><b>${s.bestD.n}</b><small>${copM(s.bestD.r)} · ${s.bestD.o} pedidos</small></div></div></div>
+  <div class="grid">
+   <div class="c e"><h2>Leads por día</h2><p class="sub">Todas las campañas · últimos ${daysN} días</p>
+    <div class="vb">${dl.map((x,i)=>`<div title="${fmtD(x.d)}: ${x.n} leads"><b>${i%3==daysN%3-1||i==daysN-1?x.n:''}</b><i class="${i==daysN-1?'top':''}" style="height:${x.n/mxl*100}%"></i><small>${i%5==(daysN-1)%5?x.d.getDate():''}</small></div>`).join('')}</div></div>
+   <div class="c t"><h2>Ventas por día de la semana</h2><p class="sub">Últimos ${per} días</p>
+    <div class="vb wk">${[1,2,3,4,5,6,0].map(i=>{const w=s.wd[i];return `<div><b>${(w.r/1e6).toFixed(1).replace('.',',')}</b><i class="${w==s.bestD?'top':''}" style="height:${w.r/mxw*100}%"></i><small>${w.n.slice(0,3)}</small></div>`}).join('')}</div><p class="muted" style="margin:8px 0 0">Millones de pesos</p></div>
+   <div class="c"><h2>Leads y ventas por campaña</h2><p class="sub">De qué pauta llegan y cuáles compran</p>
+    ${bars(s.camp.map(x=>[srcTag(x.c),x.l,`${x.v} compraron`]),Math.max(...s.camp.map(x=>x.l)),v=>v+' leads')}</div>
+   <div class="c"><h2>Productos que más generan</h2><p class="sub">Ventas en pesos · últimos ${per} días</p>
+    ${bars(s.byR.slice(0,6).map(x=>[esc(x.p.n),x.r]),s.byR[0].r,copM)}</div>
+   <div class="c w"><h2>Últimos leads</h2><p class="sub">Llegaron de las pautas · <a href="#leads">ver todos</a></p>${leadTable(LEADS.slice(0,6))}</div>
+  </div>`}
+function leadTable(L){return `<div class="tw"><table class="stack"><thead><tr><th>Lead</th><th>Llegó</th><th>Campaña</th><th>Producto de interés</th><th>Canal</th><th>Estado</th></tr></thead><tbody>${L.map(l=>`<tr><td>${esc(l.n)}<div class="muted">${esc(l.tel)} · ${esc(l.ciu)}</div></td><td>${fmtD(l.d)} ${l.d.toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'})}</td><td>${srcTag(l.camp)}<div class="muted">${l.camp.src}</div></td><td>${esc(l.prod.n)}</td><td>${l.canal}</td><td>${pill(l.st)}</td></tr>`).join('')}</tbody></table></div>`}
+function vLeads(){const s=stats();
+  let L=s.L.filter(l=>(!lf.camp||l.camp.id==lf.camp)&&(!lf.st||l.st==lf.st)&&(!lf.q||(l.n+' '+l.prod.n+' '+l.ciu).toLowerCase().includes(lf.q.toLowerCase())));
+  const cnt=ST.map(x=>[x,s.L.filter(l=>l.st==x).length]);
+  return `<div class="kp">${cnt.map(([x,n])=>`<div class="k"><span>${x}</span><b>${n}</b><small>${s.L.length?Math.round(n/s.L.length*100):0} % de los leads</small></div>`).join('')}</div>
+  <div class="grid">
+   <div class="c"><h2>Rendimiento por campaña</h2><p class="sub">Leads, compras y ventas atribuidas · últimos ${per} días</p>
+    <div class="tw"><table class="stack"><thead><tr><th>Campaña</th><th class="n">Leads</th><th class="n">Compraron</th><th class="n">Conversión</th><th class="n">Ventas</th></tr></thead><tbody>${s.camp.map(x=>`<tr><td>${srcTag(x.c)}<div class="muted">${x.c.src}</div></td><td class="n">${x.l}</td><td class="n">${x.v}</td><td class="n">${x.l?(x.v/x.l*100).toFixed(1).replace('.',','):0} %</td><td class="n">${copM(x.r)}</td></tr>`).join('')}</tbody></table></div></div>
+   <div class="c"><h2>Productos que más preguntan</h2><p class="sub">Producto de interés con el que llega el lead</p>${bars(s.leadProd.slice(0,6).map(x=>[esc(x.p.n),x.n]),s.leadProd[0].n,v=>v+' leads',1)}</div>
+   <div class="c w"><h2>Todos los leads</h2><p class="sub">${L.length} leads en los últimos ${per} días</p>
+    <div class="fl"><input id="lq" placeholder="Buscar nombre, producto o ciudad" value="${esc(lf.q)}"><select id="lc"><option value="">Todas las campañas</option>${CAMP.map(c=>`<option value="${c.id}" ${lf.camp==c.id?'selected':''}>${esc(c.n)}</option>`).join('')}</select><select id="ls"><option value="">Todos los estados</option>${ST.map(x=>`<option ${lf.st==x?'selected':''}>${x}</option>`).join('')}</select></div>
+    ${leadTable(L.slice(0,lshow))}${L.length>lshow?`<button class="btn alt more" id="lm">Ver más (${L.length-lshow} restantes)</button>`:''}</div></div>`}
+function vProductos(){const s=stats();const mx=s.byR[0].r;
+  return `<div class="hl">${[['Más vendido',s.byU[0],`${s.byU[0].u} unidades`],['El que más genera',s.byR[0],copM(s.byR[0].r)],['Menos vendido',s.byU[s.byU.length-1],`${s.byU[s.byU.length-1].u} unidades`]].map(([t,x,v])=>`<div class="h"><img src="${img(x.p.g[0])}" alt=""><div><span>${t}</span><b>${esc(x.p.n)}</b><small>${v}</small></div></div>`).join('')}</div>
+  <div class="grid"><div class="c w"><h2>Ranking de productos</h2><p class="sub">Últimos ${per} días · ordenado por ventas</p>
+   <div class="tw"><table class="stack"><thead><tr><th>Producto</th><th>Categoría</th><th class="n">Precio</th><th class="n">Unidades</th><th class="n">Ventas</th><th style="width:28%">Participación</th></tr></thead><tbody>
+   ${s.byR.map((x,i)=>`<tr><td><div style="display:flex;gap:12px;align-items:center"><img src="${img(x.p.g[0])}" alt="" style="width:40px;aspect-ratio:3/4;object-fit:cover">${i+1}. ${esc(x.p.n)}</div></td><td>${x.p.c}</td><td class="n">${cop(x.p.p)}</td><td class="n">${x.u}</td><td class="n">${copM(x.r)}</td><td><div class="r" style="grid-template-columns:1fr auto"><div class="tr"><i style="width:${x.r/mx*100}%"></i></div><em class="muted">${s.rev?(x.r/s.rev*100).toFixed(1).replace('.',','):0} %</em></div></td></tr>`).join('')}</tbody></table></div></div></div>`}
+function vClientes(){const cs=custStats();
+  const top=[...cs].sort((a,b)=>b.tot-a.tot)[0],rec=[...cs].sort((a,b)=>b.n-a.n||b.tot-a.tot)[0],lost=[...cs].filter(x=>x.seg=='Sin volver').sort((a,b)=>b.tot-a.tot)[0];
+  const segs=['Recurrente','Activa','Nueva','Sin volver'];
+  let L=cs.filter(x=>(!cf.seg||x.seg==cf.seg)&&(!cf.q||(x.c.n+' '+x.c.ciu).toLowerCase().includes(cf.q.toLowerCase()))).sort((a,b)=>b.tot-a.tot);
+  const card=(t,x,v)=>x?`<div class="h cust"><div class="av">${esc(ini(x.c.n))}</div><div><span>${t}</span><b>${esc(x.c.n)}</b><small>${v}</small></div></div>`:'';
+  return `<div class="hl">${card('Cliente que más ha comprado',top,`${copM(top.tot)} en ${top.n} pedidos`)}${card('Cliente más recurrente',rec,`${rec.n} pedidos · última hace ${rec.days} días`)}${card('Cliente que no ha vuelto',lost,lost?`${copM(lost.tot)} · última compra hace ${lost.days} días`:'')}</div>
+  <div class="kp">${segs.map(sg=>{const g=cs.filter(x=>x.seg==sg);return `<div class="k"><span>${sg=='Nueva'?'Nuevas':sg=='Activa'?'Activas':sg=='Recurrente'?'Recurrentes':'Sin volver (más de 60 días)'}</span><b>${g.length}</b><small>${copM(g.reduce((a,x)=>a+x.tot,0))} comprado en total</small></div>`}).join('')}</div>
+  <div class="grid">
+   <div class="c"><h2>Las que más compran</h2><p class="sub">Total comprado en los últimos 6 meses</p>${bars([...cs].sort((a,b)=>b.tot-a.tot).slice(0,6).map(x=>[esc(x.c.n),x.tot,`${x.n} ped.`]),top.tot,copM)}</div>
+   <div class="c"><h2>Para reactivar</h2><p class="sub">Compraron antes y llevan más de 60 días sin volver</p>${bars(cs.filter(x=>x.seg=='Sin volver').sort((a,b)=>b.tot-a.tot).slice(0,6).map(x=>[esc(x.c.n),x.days,copM(x.tot)]),180,v=>v+' días',1)}</div>
+   <div class="c w"><h2>Todas las clientes</h2><p class="sub">${L.length} clientes</p>
+    <div class="fl"><input id="cq" placeholder="Buscar nombre o ciudad" value="${esc(cf.q)}"><select id="cs"><option value="">Todos los segmentos</option>${segs.map(x=>`<option ${cf.seg==x?'selected':''}>${x}</option>`).join('')}</select></div>
+    <div class="tw"><table class="stack"><thead><tr><th>Cliente</th><th>Ciudad</th><th class="n">Pedidos</th><th class="n">Total comprado</th><th class="n">Ticket prom.</th><th>Última compra</th><th>Estado</th></tr></thead><tbody>
+    ${L.map(x=>`<tr><td>${esc(x.c.n)}${x.c.web?'<span class="tag">desde la tienda</span>':''}<div class="muted">${esc(x.c.tel)}</div></td><td>${esc(x.c.ciu)}</td><td class="n">${x.n}</td><td class="n">${cop(x.tot)}</td><td class="n">${cop(x.avg)}</td><td>${fmtD(x.last)} <span class="muted">· hace ${x.days} d</span></td><td>${pill(x.seg)}</td></tr>`).join('')}</tbody></table></div></div></div>`}
+
+const TITLES={resumen:'Resumen',leads:'Leads de pautas',productos:'Productos',clientes:'Clientes'};
+function render(){
+  const ok=(()=>{try{return sessionStorage.getItem('valma-admin')=='1'}catch(e){return window._ok}})();
+  if(!ok){$('#root').innerHTML=`<div class="login"><div class="lg"><div class="logo">VALMA</div><h1 style="font-weight:400;font-size:26px;margin:0">Panel del propietario</h1><p>Esta sección es solo para la dueña de la tienda. Las clientes ven únicamente la tienda.</p><button class="btn" id="enter">Entrar a la demostración</button><a class="btn alt" href="../">Ir a la tienda</a><p class="muted">En la versión real se ingresa con usuario y contraseña.</p></div></div>`;return}
+  const v={resumen:vResumen,leads:vLeads,productos:vProductos,clientes:vClientes}[view]();
+  $('#root').innerHTML=`<div class="app"><aside><div class="logo">VALMA</div><small>Panel del propietario</small>
+   ${NAV.map(([id,n,d])=>`<a href="#${id}" class="${id==view?'on':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>${n}</a>`).join('')}
+   <a class="sp" href="../" target="_blank"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></svg>Ver tienda</a><a href="#" id="out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg>Salir</a></aside>
+   <main><div class="top"><h1>${TITLES[view]}</h1><label class="muted" for="per">Periodo</label><select id="per">${[[7,'Últimos 7 días'],[30,'Últimos 30 días'],[90,'Últimos 90 días']].map(([d,n])=>`<option value="${d}" ${per==d?'selected':''}>${n}</option>`).join('')}</select></div>${v}</main></div>`}
+function route(){const h=location.hash.slice(1);if(TITLES[h])view=h;render();}
+addEventListener('hashchange',()=>{route();scrollTo(0,0)});
+document.addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t)return;
+  if(t.id=='enter'){try{sessionStorage.setItem('valma-admin','1')}catch(x){window._ok=1}render()}
+  if(t.id=='out'){e.preventDefault();try{sessionStorage.removeItem('valma-admin')}catch(x){}window._ok=0;render()}
+  if(t.id=='lm'){lshow+=40;render()}});
+let tm;document.addEventListener('input',e=>{const id=e.target.id;if(id!='lq'&&id!='cq')return;clearTimeout(tm);tm=setTimeout(()=>{if(id=='lq'){lf.q=e.target.value;lshow=40}else cf.q=e.target.value;const pos=e.target.selectionStart;render();const el=$('#'+id);el.focus();el.setSelectionRange(pos,pos)},250)});
+document.addEventListener('change',e=>{const id=e.target.id;
+  if(id=='per'){per=+e.target.value;lshow=40;render()}if(id=='lc'){lf.camp=e.target.value;lshow=40;render()}if(id=='ls'){lf.st=e.target.value;lshow=40;render()}if(id=='cs'){cf.seg=e.target.value;render()}});
+route();
+}
+</script>
+</body>
+</html>

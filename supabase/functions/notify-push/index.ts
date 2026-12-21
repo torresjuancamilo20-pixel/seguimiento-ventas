@@ -10,7 +10,8 @@ import webpush from "npm:web-push@3.6.7";
 //  - Resumen diario "Así vas de tu meta" a las 9 p. m. hora Colombia.
 //  - A los directores: cada registro nuevo en Nexus (de cualquier agente) y, a las 11:59 p. m., el total de leads del día.
 //  - A los directores: cada venta nueva confirmada en Nexus (movements/sales), con vendedor, producto, monto y avance del equipo.
-// ?dry=1 calcula todo sin enviar ni guardar estado. ?test=<agente> envía una notificación de prueba (&tipo=ftd|registro|venta).
+//  - A los directores: cada intento de compra (venta Pendiente / En proceso) y cada compra de puntos (intento y confirmada).
+// ?dry=1 calcula todo sin enviar ni guardar estado. ?test=<agente> envía una notificación de prueba (&tipo=ftd|registro|venta|intento|puntos).
 
 const SHEET_CSV = "https://docs.google.com/spreadsheets/d/1-xleSrkekqfKX1DUzWgjQHYIuJaCSbaq4YMl-VDtNjI/export?format=csv&gid=0";
 // Nombres del Sheet de facturación que no coinciden con el de la plataforma
@@ -106,6 +107,20 @@ async function productosNx(cfg: Record<string, string>, id: string) {
   return ls.length ? ls.join(" + ") : "Venta";
 }
 
+// Compras de puntos recientes (Nexus las lista de la más nueva a la más vieja): hasta 3 días atrás.
+async function puntosNexus(cfg: Record<string, string>): Promise<any[] | null> {
+  const corte = Date.now() - 3 * 864e5, out: any[] = [];
+  for (let p = 0; p < 5; p++) {
+    const j = await nexusGet(cfg, `/api/v1/movements/points-movements?page=${p}&size=100&type=COMPRA_PUNTOS`);
+    if (!j) return null;
+    const c = j.content || [];
+    out.push(...c);
+    if (!c.length || p + 1 >= (j.totalPages || 0) || Date.parse(c[c.length - 1].occurredAt) < corte) break;
+  }
+  return out.filter((m) => Date.parse(m.occurredAt) >= corte);
+}
+const intentoNx = (st: string) => st === "PENDIENTE" || st === "EN_PROCESO";
+
 Deno.serve(async (req: Request) => {
   const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
   const { data: cfgRows } = await sb.from("app_config").select("key,value");
@@ -175,6 +190,28 @@ Deno.serve(async (req: Request) => {
         const prod = await productosNx(cfg, ult.id);
         for (const s of lst) await enviar(s, { title: `🧪 Prueba · 💰 Venta de ${nombreCorto(vend) || "sin vendedor"} · ${prod} ${usd(+ult.payableAmount)}`,
           body: `Cliente: ${String(ult.user?.name || "").split(" ").slice(0, 2).join(" ")}. ${nombreCorto(vend)} lleva ${usd(por.get(vend) || 0)} este mes. Equipo: ${usd(eq)} de ${usd(META_EQUIPO)} (${Math.round(eq / META_EQUIPO * 100)}%).`, tag: "test-venta" });
+      }
+      return json({ ok: true, subs: lst.length, enviados, fallidos, log });
+    }
+    if (url.searchParams.get("tipo") === "intento") { // ?test=<agente>&tipo=intento: el último intento de compra en Nexus
+      const vs = await ventasNexus(cfg, ahoraCol().toISOString().slice(0, 7) + "-01T05:00:00Z");
+      if (!vs) return json({ ok: false, error: "no se pudo leer las ventas de Nexus" });
+      const v = vs.filter((x) => intentoNx(x.status) && (+x.payableAmount || 0) > 0).sort((a, b) => String(b.occurredAt).localeCompare(String(a.occurredAt)))[0];
+      if (v) {
+        const vend = v.sellers?.[0]?.name || "", prod = await productosNx(cfg, v.id);
+        for (const s of lst) await enviar(s, { title: `🧪 Prueba · 🛒 Intento de compra · ${prod} ${usd(+v.payableAmount)}`,
+          body: `${String(v.user?.name || "Un cliente").split(" ").slice(0, 2).join(" ")}${vend ? ` (cliente de ${nombreCorto(vend)})` : ""} está pagando${v.paymentMethod ? ` con ${String(v.paymentMethod).toLowerCase()}` : ""}. Aún no se confirma.`, tag: "test-intento" });
+      }
+      return json({ ok: true, subs: lst.length, enviados, fallidos, log });
+    }
+    if (url.searchParams.get("tipo") === "puntos") { // ?test=<agente>&tipo=puntos: la última compra de puntos (intento o confirmada)
+      const pts = await puntosNexus(cfg);
+      if (!pts) return json({ ok: false, error: "no se pudo leer los puntos de Nexus" });
+      const m = pts.sort((a, b) => String(b.occurredAt).localeCompare(String(a.occurredAt)))[0];
+      if (m) {
+        const conf = m.status === "CONFIRMADA", n = `${Math.round(+m.points || 0).toLocaleString("en-US")} puntos`, c = String(m.user?.fullName || "Un cliente").split(" ").slice(0, 2).join(" ");
+        for (const s of lst) await enviar(s, conf ? { title: `🧪 Prueba · 🪙 Compra de puntos · ${usd(+m.amount)}`, body: `${c} compró ${n}.`, tag: "test-pts" }
+          : { title: `🧪 Prueba · 🪙 Intento de compra de puntos · ${usd(+m.amount)}`, body: `${c} está comprando ${n}. Aún no se confirma.`, tag: "test-pts" });
       }
       return json({ ok: true, subs: lst.length, enviados, fallidos, log });
     }
@@ -362,7 +399,7 @@ Deno.serve(async (req: Request) => {
   // 6) Directores: cada venta nueva confirmada en Nexus (estado CONFIRMADA y monto > 0; las "Sin costo" no avisan).
   //    Se guarda cada venta avisada en push_estado (agente "_nxventa", clave = id). La primera corrida solo guarda la base.
   //    Una venta "En proceso" avisa cuando Nexus la confirma.
-  let ventasNuevas = 0;
+  let ventasNuevas = 0, intentosNuevos = 0, puntosNuevos = 0;
   if (directores.length) {
     const vs = await ventasNexus(cfg, mesIniUtc);
     if (vs) {
@@ -388,9 +425,56 @@ Deno.serve(async (req: Request) => {
         }
       }
       ventasNuevas = base ? 0 : nuevas.length;
+
+      // 6b) Intentos de compra: ventas nuevas en Pendiente / En proceso (con monto). Se avisa una vez por venta;
+      //     si luego se confirma, llega además el aviso de venta. Las de más de un día solo se marcan.
+      const baseI = !est.has("_equipo|nxint_base");
+      const intentos = vs.filter((v) => intentoNx(v.status) && (+v.payableAmount || 0) > 0 && !est.has("_nxint|" + v.id))
+        .sort((a, b) => String(a.occurredAt).localeCompare(String(b.occurredAt)));
+      for (const v of intentos) setEst("_nxint", v.id, +v.payableAmount || 0);
+      if (baseI) setEst("_equipo", "nxint_base", 1);
+      const intRec = baseI ? [] : intentos.filter((v) => Date.parse(v.occurredAt) > Date.now() - 864e5);
+      if (intRec.length > 5) {
+        const suma = intRec.reduce((a, v) => a + (+v.payableAmount || 0), 0);
+        for (const s of directores) await enviar(s, { title: `🛒 ${intRec.length} intentos de compra · ${usd(suma)}`, body: "Clientes iniciando el pago. Aún no se confirman.", tag: "intentos" });
+      } else for (const v of intRec) {
+        const vend = v.sellers?.[0]?.name || "", prod = await productosNx(cfg, v.id);
+        for (const s of directores) await enviar(s, {
+          title: `🛒 Intento de compra · ${prod} ${usd(+v.payableAmount)}`,
+          body: `${String(v.user?.name || "Un cliente").split(" ").slice(0, 2).join(" ")}${vend ? ` (cliente de ${nombreCorto(vend)})` : ""} está pagando${v.paymentMethod ? ` con ${String(v.paymentMethod).toLowerCase()}` : ""}. Aún no se confirma.`,
+          tag: `intento-${v.id}`,
+        });
+      }
+      intentosNuevos = intRec.length;
+    }
+
+    // 6c) Compras de puntos: aviso al intentar (Pendiente / En proceso) y al confirmarse.
+    //     push_estado "_nxpts": 1 = intento avisado, 2 = confirmada avisada. La primera corrida solo guarda la base.
+    const pts = await puntosNexus(cfg);
+    if (pts) {
+      const baseP = !est.has("_equipo|nxpts_base");
+      const cliVend = new Map<string, string>(); // vendedor del cliente, si tiene alguna venta este mes
+      for (const v of vs || []) if (v.user?.id && v.sellers?.[0]?.name) cliVend.set(v.user.id, v.sellers[0].name);
+      const avisos: { m: any; conf: boolean }[] = [];
+      for (const m of pts.sort((a, b) => String(a.occurredAt).localeCompare(String(b.occurredAt)))) {
+        const prev = est.get("_nxpts|" + m.id) || 0, nivel = m.status === "CONFIRMADA" ? 2 : intentoNx(m.status) ? 1 : 0;
+        if (nivel > prev) { if (!baseP) avisos.push({ m, conf: nivel === 2 }); setEst("_nxpts", m.id, nivel); }
+      }
+      if (baseP) setEst("_equipo", "nxpts_base", 1);
+      const quienP = (m: any) => { const v = cliVend.get(m.user?.id); return `${String(m.user?.fullName || "Un cliente").split(" ").slice(0, 2).join(" ")}${v ? ` (cliente de ${nombreCorto(v)})` : ""}`; };
+      const pts$ = (m: any) => `${Math.round(+m.points || 0).toLocaleString("en-US")} puntos`;
+      if (avisos.length > 5) {
+        const nC = avisos.filter((a) => a.conf).length;
+        for (const s of directores) await enviar(s, { title: `🪙 ${avisos.length} movimientos de compra de puntos`, body: `${nC} confirmadas y ${avisos.length - nC} intentos.`, tag: "puntos" });
+      } else for (const { m, conf } of avisos) {
+        for (const s of directores) await enviar(s, conf
+          ? { title: `🪙 Compra de puntos · ${usd(+m.amount)}`, body: `${quienP(m)} compró ${pts$(m)}.`, tag: `pts-${m.id}` }
+          : { title: `🪙 Intento de compra de puntos · ${usd(+m.amount)}`, body: `${quienP(m)} está comprando ${pts$(m)}. Aún no se confirma.`, tag: `pts-${m.id}` });
+      }
+      puntosNuevos = avisos.length;
     }
   }
 
   if (!dry && nuevosEst.length) await sb.from("push_estado").upsert(nuevosEst, { onConflict: "agente,clave" });
-  return json({ ok: true, dry, subs: subs.length, ftd_nuevos: nuevos.length, registros_nuevos: regs.length, leads_nuevos: leads.length, ventas_nuevas: ventasNuevas, enviados, fallidos, log: log.slice(0, 200) });
+  return json({ ok: true, dry, subs: subs.length, ftd_nuevos: nuevos.length, registros_nuevos: regs.length, leads_nuevos: leads.length, ventas_nuevas: ventasNuevas, intentos_nuevos: intentosNuevos, puntos_nuevos: puntosNuevos, enviados, fallidos, log: log.slice(0, 200) });
 });

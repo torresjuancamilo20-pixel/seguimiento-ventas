@@ -194,6 +194,17 @@ Deno.serve(async (req: Request) => {
       const mesT = ahoraCol().toISOString().slice(0, 7);
       const vs = await ventasNexus(cfg, mesT + "-01T05:00:00Z");
       if (!vs) return json({ ok: false, error: "no se pudo leer las ventas de Nexus (token vencido o API caída)" });
+      const idV = url.searchParams.get("id"); // ?id=<venta>: reenvía esa venta real (sin "Prueba"), con el formato del agente o del director
+      if (idV) {
+        const v = vs.find((x) => x.id === idV);
+        if (!v) return json({ ok: false, error: "venta no encontrada en el mes" });
+        const { por, eq } = totalesNx(vs), vend = v.sellers?.[0]?.name || "", prod = await productosNx(cfg, v.id);
+        const cli = String(v.user?.name || "").split(" ").slice(0, 2).join(" "), pct = Math.round(eq / META_EQUIPO * 100);
+        for (const s of lst) await enviar(s, s.rol === "director"
+          ? { title: `💰 Venta de ${nombreCorto(vend)} · ${prod} ${usd(+v.payableAmount)}`, body: `Cliente: ${cli}. ${nombreCorto(vend)} lleva ${usd(por.get(vend) || 0)} este mes. Equipo: ${usd(eq)} de ${usd(META_EQUIPO)} (${pct}%).`, tag: `venta-${v.id}` }
+          : { title: `💰 ¡Vendiste! ${prod} ${usd(+v.payableAmount)}`, body: `Cliente: ${cli}. Llevas ${usd(por.get(vend) || 0)} este mes. Equipo: ${usd(eq)} de ${usd(META_EQUIPO)} (${pct}%).`, tag: `venta-${v.id}` });
+        return json({ ok: true, vendedor: vend, subs: lst.length, enviados, fallidos, log });
+      }
       const ult = vs.filter(vendidoNx).sort((a, b) => String(b.confirmedAt).localeCompare(String(a.confirmedAt)))[0];
       if (ult) {
         const { por, eq } = totalesNx(vs), vend = ult.sellers?.[0]?.name || "";

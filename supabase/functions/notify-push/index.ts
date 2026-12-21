@@ -9,7 +9,8 @@ import webpush from "npm:web-push@3.6.7";
 //  - Hitos de la meta del mes (25/50/75/100% de FTD de IQ Option vs metas_agente.meta_ftd).
 //  - Resumen diario "Así vas de tu meta" a las 9 p. m. hora Colombia.
 //  - A los directores: cada registro nuevo en Nexus (de cualquier agente) y, a las 11:59 p. m., el total de leads del día.
-// ?dry=1 calcula todo sin enviar ni guardar estado. ?test=<agente> envía una notificación de prueba.
+//  - A los directores: cada venta nueva del Google Sheet de facturación (una celda agente × producto que sube).
+// ?dry=1 calcula todo sin enviar ni guardar estado. ?test=<agente> envía una notificación de prueba (&tipo=ftd|registro|venta).
 
 const SHEET_CSV = "https://docs.google.com/spreadsheets/d/1-xleSrkekqfKX1DUzWgjQHYIuJaCSbaq4YMl-VDtNjI/export?format=csv&gid=0";
 // Nombres del Sheet de facturación que no coinciden con el de la plataforma
@@ -18,6 +19,7 @@ const VENTAS_ALIAS: Record<string, string> = {
   "keiner suarez": "Keiner Santiago Suárez",
   "juliana facundo": "Keren Juliana Facundo Legendary",
 };
+const META_EQUIPO = 22000; // meta de facturación del equipo (USD), la misma de la barra Meta Legendary
 const HORA_RESUMEN = 21; // 9 p. m. Colombia
 const HORA_LEADS_DIR = 23, MIN_LEADS_DIR = 59; // 11:59 p. m. Colombia: total de leads del día al director
 
@@ -47,7 +49,8 @@ function parseCSV(t: string): string[][] {
   if (f.length || row.length) { row.push(f); rows.push(row); }
   return rows;
 }
-async function ventasSheet(): Promise<{ name: string; total: number }[]> {
+type FilaVenta = { name: string; total: number; celdas: { col: number; prod: string; v: number }[] };
+async function ventasSheet(): Promise<FilaVenta[]> {
   try {
     const r = await fetch(SHEET_CSV + "&_t=" + Date.now());
     if (!r.ok) return [];
@@ -56,11 +59,14 @@ async function ventasSheet(): Promise<{ name: string; total: number }[]> {
     if (hi < 0) return [];
     const h = rows[hi].map((c) => norm(c));
     const ni = h.indexOf("nombre"), ti = h.findIndex((c) => c.includes("total"));
+    const num = (v: string) => parseFloat(String(v || "").replace(/[^0-9.\-]/g, "")) || 0;
+    const prodCols = h.map((c, i) => i).filter((i) => i > ni && i !== ti && h[i]);
     return rows.slice(hi + 1).filter((r) => (r[ni] || "").trim() && norm(r[ni]) !== "total")
-      .map((r) => ({ name: r[ni].trim(), total: parseFloat(String(r[ti] || "").replace(/[^0-9.\-]/g, "")) || 0 }));
+      .map((r) => ({ name: r[ni].trim(), total: num(r[ti]),
+        celdas: prodCols.map((i) => ({ col: i, prod: rows[hi][i].trim(), v: num(r[i]) })) }));
   } catch { return []; }
 }
-function ventaDe(L: { name: string; total: number }[], ag: string) {
+function ventaDe(L: FilaVenta[], ag: string) {
   return L.find((v) => sameAgent(v.name, ag)) || L.find((v) => { const a = VENTAS_ALIAS[norm(v.name)]; return !!a && sameAgent(a, ag); }) || null;
 }
 
@@ -120,6 +126,18 @@ Deno.serve(async (req: Request) => {
         const bk = c.broker === "IQOPTION" ? "IQ Option" : c.broker === "EXNOVA" ? "Exnova" : (c.broker || "broker");
         const quien = c.titular ? String(c.titular).split(" ").slice(0, 2).join(" ") : "Un cliente";
         for (const s of lst) await enviar(s, { title: `🧪 Prueba · 📝 Registro de ${nombreCorto(c.agente) || "sin agente"} · ${bk}${c.cuenta ? ` · ID ${c.cuenta}` : ""}`, body: `${quien} se registró. (Notificación de prueba con el último registro)`, tag: "test-reg" });
+      }
+      return json({ ok: true, subs: lst.length, enviados, fallidos, log });
+    }
+    if (url.searchParams.get("tipo") === "venta") { // ?test=<agente>&tipo=venta: la venta más alta del Sheet, con el formato real, solo a esa persona
+      const vs = await ventasSheet();
+      const totEq = vs.reduce((x, f) => x + f.total, 0);
+      let mejor: { f: FilaVenta; prod: string; v: number } | null = null;
+      for (const f of vs) for (const c of f.celdas) if (c.v > 0 && (!mejor || c.v > mejor.v)) mejor = { f, prod: c.prod, v: c.v };
+      if (mejor) {
+        const t = mejor.prod.trim().toLowerCase(), pn = t.charAt(0).toUpperCase() + t.slice(1);
+        for (const s of lst) await enviar(s, { title: `🧪 Prueba · 💰 Venta de ${nombreCorto(mejor.f.name)} · ${pn} ${usd(mejor.v)}`,
+          body: `${nombreCorto(mejor.f.name)} lleva ${usd(mejor.f.total)} este mes. Equipo: ${usd(totEq)} de ${usd(META_EQUIPO)} (${Math.round(totEq / META_EQUIPO * 100)}%).`, tag: "test-venta" });
       }
       return json({ ok: true, subs: lst.length, enviados, fallidos, log });
     }
@@ -304,6 +322,42 @@ Deno.serve(async (req: Request) => {
     }
   }
 
+  // 6) Directores: cada venta nueva del Sheet de facturación. Se guarda el valor de cada celda (agente × columna) del mes
+  //    y se avisa cuando sube. La primera lectura del mes solo guarda la base. Si una celda queda vacía se ignora
+  //    (puede estar editándose); si baja a otro valor (corrección) solo se actualiza sin avisar.
+  let ventasNuevas = 0;
+  if (directores.length) {
+    const vs = await ventasSheet();
+    if (vs.length) {
+      const base = !est.has("_equipo|venta_base:" + mes);
+      const totEq = vs.reduce((a, f) => a + f.total, 0);
+      const nuevas: { f: FilaVenta; prod: string; monto: number }[] = [];
+      for (const f of vs) for (const c of f.celdas) {
+        const k = `venta:${mes}:${c.col}`, prev = est.get(f.name + "|" + k);
+        if (c.v <= 0) continue;
+        if (prev === undefined || c.v !== prev) {
+          if (!base && c.v > (prev || 0)) nuevas.push({ f, prod: c.prod, monto: c.v - (prev || 0) });
+          setEst(f.name, k, c.v);
+        }
+      }
+      if (base) setEst("_equipo", "venta_base:" + mes, 1);
+      const pct = Math.round(totEq / META_EQUIPO * 100);
+      const prodNom = (p: string) => { const t = p.trim().toLowerCase(); return t.charAt(0).toUpperCase() + t.slice(1); };
+      const quien = (n: string) => { const p = n.trim().split(/\s+/); return p[1] && vs.filter((x) => nombreCorto(x.name) === p[0]).length > 1 ? `${p[0]} ${p[1][0]}.` : p[0]; };
+      if (nuevas.length > 5) {
+        const suma = nuevas.reduce((a, n) => a + n.monto, 0);
+        for (const s of directores) await enviar(s, { title: `💰 ${nuevas.length} ventas nuevas · ${usd(suma)}`, body: `El equipo lleva ${usd(totEq)} de ${usd(META_EQUIPO)} este mes (${pct}%).`, tag: "ventas" });
+      } else for (const n of nuevas) {
+        for (const s of directores) await enviar(s, {
+          title: `💰 Venta de ${quien(n.f.name)} · ${prodNom(n.prod)} ${usd(n.monto)}`,
+          body: `${quien(n.f.name)} lleva ${usd(n.f.total)} este mes. Equipo: ${usd(totEq)} de ${usd(META_EQUIPO)} (${pct}%).`,
+          tag: `venta-${norm(n.f.name)}-${n.prod}-${Date.now()}`,
+        });
+      }
+      ventasNuevas = nuevas.length;
+    }
+  }
+
   if (!dry && nuevosEst.length) await sb.from("push_estado").upsert(nuevosEst, { onConflict: "agente,clave" });
-  return json({ ok: true, dry, subs: subs.length, ftd_nuevos: nuevos.length, registros_nuevos: regs.length, leads_nuevos: leads.length, enviados, fallidos, log: log.slice(0, 200) });
+  return json({ ok: true, dry, subs: subs.length, ftd_nuevos: nuevos.length, registros_nuevos: regs.length, leads_nuevos: leads.length, ventas_nuevas: ventasNuevas, enviados, fallidos, log: log.slice(0, 200) });
 });

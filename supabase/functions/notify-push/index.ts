@@ -9,7 +9,7 @@ import webpush from "npm:web-push@3.6.7";
 //  - Hitos de la meta del mes (25/50/75/100% de FTD de IQ Option vs metas_agente.meta_ftd).
 //  - Resumen diario "Así vas de tu meta" a las 9 p. m. hora Colombia.
 //  - A los directores: cada registro nuevo en Nexus (de cualquier agente) y, a las 11:59 p. m., el total de leads del día.
-//  - A los directores: cada venta nueva del Google Sheet de facturación (una celda agente × producto que sube).
+//  - A los directores: cada venta nueva confirmada en Nexus (movements/sales), con vendedor, producto, monto y avance del equipo.
 // ?dry=1 calcula todo sin enviar ni guardar estado. ?test=<agente> envía una notificación de prueba (&tipo=ftd|registro|venta).
 
 const SHEET_CSV = "https://docs.google.com/spreadsheets/d/1-xleSrkekqfKX1DUzWgjQHYIuJaCSbaq4YMl-VDtNjI/export?format=csv&gid=0";
@@ -68,6 +68,42 @@ async function ventasSheet(): Promise<FilaVenta[]> {
 }
 function ventaDe(L: FilaVenta[], ag: string) {
   return L.find((v) => sameAgent(v.name, ag)) || L.find((v) => { const a = VENTAS_ALIAS[norm(v.name)]; return !!a && sameAgent(a, ag); }) || null;
+}
+
+// Ventas del mes en Nexus. Usa el token que sync-nexus renueva cada minuto (no inicia sesión aquí).
+// Devuelve null si no hay token vigente o la API falla, para no tocar el estado en esa corrida.
+async function nexusGet(cfg: Record<string, string>, path: string): Promise<any | null> {
+  if (!cfg.nexus_token || +(cfg.nexus_token_exp || 0) < Date.now()) return null;
+  try {
+    const r = await fetch((cfg.nexus_api || "https://factechgroup.com") + path, { headers: {
+      Origin: "https://comunidadnexus.com.co", "User-Agent": "Mozilla/5.0", Authorization: `Bearer ${cfg.nexus_token}` }, signal: AbortSignal.timeout(20000) });
+    return r.ok ? await r.json() : null;
+  } catch { return null; }
+}
+async function ventasNexus(cfg: Record<string, string>, desdeUtc: string): Promise<any[] | null> {
+  const hasta = new Date(Date.now() + 864e5).toISOString().slice(0, 19) + "Z";
+  const out: any[] = [];
+  for (let p = 0; p < 30; p++) {
+    const j = await nexusGet(cfg, `/api/v1/movements/sales?page=${p}&size=100&from=${encodeURIComponent(desdeUtc)}&to=${encodeURIComponent(hasta)}`);
+    if (!j) return null;
+    out.push(...(j.content || []));
+    if (p + 1 >= (j.totalPages || 0)) break;
+  }
+  return out;
+}
+const vendidoNx = (v: any) => v.status === "CONFIRMADA" && (+v.payableAmount || 0) > 0;
+function totalesNx(vs: any[]) { // USD confirmados del mes por vendedor (si hay varios vendedores se reparte) y del equipo
+  const por = new Map<string, number>(); let eq = 0;
+  for (const v of vs) if (vendidoNx(v)) {
+    const m = +v.payableAmount || 0, ss = v.sellers || []; eq += m;
+    for (const s of ss) por.set(s.name, (por.get(s.name) || 0) + m / ss.length);
+  }
+  return { por, eq };
+}
+async function productosNx(cfg: Record<string, string>, id: string) {
+  const d = await nexusGet(cfg, `/api/v1/movements/${id}`);
+  const ls = (d?.lines || []).map((l: any) => l.productName).filter(Boolean);
+  return ls.length ? ls.join(" + ") : "Venta";
 }
 
 Deno.serve(async (req: Request) => {
@@ -129,15 +165,16 @@ Deno.serve(async (req: Request) => {
       }
       return json({ ok: true, subs: lst.length, enviados, fallidos, log });
     }
-    if (url.searchParams.get("tipo") === "venta") { // ?test=<agente>&tipo=venta: la venta más alta del Sheet, con el formato real, solo a esa persona
-      const vs = await ventasSheet();
-      const totEq = vs.reduce((x, f) => x + f.total, 0);
-      let mejor: { f: FilaVenta; prod: string; v: number } | null = null;
-      for (const f of vs) for (const c of f.celdas) if (c.v > 0 && (!mejor || c.v > mejor.v)) mejor = { f, prod: c.prod, v: c.v };
-      if (mejor) {
-        const t = mejor.prod.trim().toLowerCase(), pn = t.charAt(0).toUpperCase() + t.slice(1);
-        for (const s of lst) await enviar(s, { title: `🧪 Prueba · 💰 Venta de ${nombreCorto(mejor.f.name)} · ${pn} ${usd(mejor.v)}`,
-          body: `${nombreCorto(mejor.f.name)} lleva ${usd(mejor.f.total)} este mes. Equipo: ${usd(totEq)} de ${usd(META_EQUIPO)} (${Math.round(totEq / META_EQUIPO * 100)}%).`, tag: "test-venta" });
+    if (url.searchParams.get("tipo") === "venta") { // ?test=<agente>&tipo=venta: la última venta confirmada en Nexus, con el formato real, solo a esa persona
+      const mesT = ahoraCol().toISOString().slice(0, 7);
+      const vs = await ventasNexus(cfg, mesT + "-01T05:00:00Z");
+      if (!vs) return json({ ok: false, error: "no se pudo leer las ventas de Nexus (token vencido o API caída)" });
+      const ult = vs.filter(vendidoNx).sort((a, b) => String(b.confirmedAt).localeCompare(String(a.confirmedAt)))[0];
+      if (ult) {
+        const { por, eq } = totalesNx(vs), vend = ult.sellers?.[0]?.name || "";
+        const prod = await productosNx(cfg, ult.id);
+        for (const s of lst) await enviar(s, { title: `🧪 Prueba · 💰 Venta de ${nombreCorto(vend) || "sin vendedor"} · ${prod} ${usd(+ult.payableAmount)}`,
+          body: `Cliente: ${String(ult.user?.name || "").split(" ").slice(0, 2).join(" ")}. ${nombreCorto(vend)} lleva ${usd(por.get(vend) || 0)} este mes. Equipo: ${usd(eq)} de ${usd(META_EQUIPO)} (${Math.round(eq / META_EQUIPO * 100)}%).`, tag: "test-venta" });
       }
       return json({ ok: true, subs: lst.length, enviados, fallidos, log });
     }
@@ -322,39 +359,35 @@ Deno.serve(async (req: Request) => {
     }
   }
 
-  // 6) Directores: cada venta nueva del Sheet de facturación. Se guarda el valor de cada celda (agente × columna) del mes
-  //    y se avisa cuando sube. La primera lectura del mes solo guarda la base. Si una celda queda vacía se ignora
-  //    (puede estar editándose); si baja a otro valor (corrección) solo se actualiza sin avisar.
+  // 6) Directores: cada venta nueva confirmada en Nexus (estado CONFIRMADA y monto > 0; las "Sin costo" no avisan).
+  //    Se guarda cada venta avisada en push_estado (agente "_nxventa", clave = id). La primera corrida solo guarda la base.
+  //    Una venta "En proceso" avisa cuando Nexus la confirma.
   let ventasNuevas = 0;
   if (directores.length) {
-    const vs = await ventasSheet();
-    if (vs.length) {
-      const base = !est.has("_equipo|venta_base:" + mes);
-      const totEq = vs.reduce((a, f) => a + f.total, 0);
-      const nuevas: { f: FilaVenta; prod: string; monto: number }[] = [];
-      for (const f of vs) for (const c of f.celdas) {
-        const k = `venta:${mes}:${c.col}`, prev = est.get(f.name + "|" + k);
-        if (c.v <= 0) continue;
-        if (prev === undefined || c.v !== prev) {
-          if (!base && c.v > (prev || 0)) nuevas.push({ f, prod: c.prod, monto: c.v - (prev || 0) });
-          setEst(f.name, k, c.v);
+    const vs = await ventasNexus(cfg, mesIniUtc);
+    if (vs) {
+      const base = !est.has("_equipo|nxventa_base");
+      const nuevas = vs.filter((v) => vendidoNx(v) && !est.has("_nxventa|" + v.id))
+        .sort((a, b) => String(a.confirmedAt).localeCompare(String(b.confirmedAt)));
+      for (const v of nuevas) setEst("_nxventa", v.id, +v.payableAmount || 0);
+      if (base) setEst("_equipo", "nxventa_base", 1);
+      else if (nuevas.length) {
+        const { por, eq } = totalesNx(vs), pct = Math.round(eq / META_EQUIPO * 100);
+        const vendedores = [...por.keys()];
+        const quien = (n: string) => { const p = (n || "").trim().split(/\s+/); return p[1] && vendedores.filter((x) => nombreCorto(x) === p[0]).length > 1 ? `${p[0]} ${p[1][0]}.` : (p[0] || "Sin vendedor"); };
+        if (nuevas.length > 5) {
+          const suma = nuevas.reduce((a, v) => a + (+v.payableAmount || 0), 0);
+          for (const s of directores) await enviar(s, { title: `💰 ${nuevas.length} ventas nuevas · ${usd(suma)}`, body: `El equipo lleva ${usd(eq)} de ${usd(META_EQUIPO)} este mes (${pct}%).`, tag: "ventas" });
+        } else for (const v of nuevas) {
+          const vend = v.sellers?.[0]?.name || "", prod = await productosNx(cfg, v.id);
+          for (const s of directores) await enviar(s, {
+            title: `💰 Venta de ${quien(vend)} · ${prod} ${usd(+v.payableAmount)}`,
+            body: `Cliente: ${String(v.user?.name || "").split(" ").slice(0, 2).join(" ")}. ${quien(vend)} lleva ${usd(por.get(vend) || 0)} este mes. Equipo: ${usd(eq)} de ${usd(META_EQUIPO)} (${pct}%).`,
+            tag: `venta-${v.id}`,
+          });
         }
       }
-      if (base) setEst("_equipo", "venta_base:" + mes, 1);
-      const pct = Math.round(totEq / META_EQUIPO * 100);
-      const prodNom = (p: string) => { const t = p.trim().toLowerCase(); return t.charAt(0).toUpperCase() + t.slice(1); };
-      const quien = (n: string) => { const p = n.trim().split(/\s+/); return p[1] && vs.filter((x) => nombreCorto(x.name) === p[0]).length > 1 ? `${p[0]} ${p[1][0]}.` : p[0]; };
-      if (nuevas.length > 5) {
-        const suma = nuevas.reduce((a, n) => a + n.monto, 0);
-        for (const s of directores) await enviar(s, { title: `💰 ${nuevas.length} ventas nuevas · ${usd(suma)}`, body: `El equipo lleva ${usd(totEq)} de ${usd(META_EQUIPO)} este mes (${pct}%).`, tag: "ventas" });
-      } else for (const n of nuevas) {
-        for (const s of directores) await enviar(s, {
-          title: `💰 Venta de ${quien(n.f.name)} · ${prodNom(n.prod)} ${usd(n.monto)}`,
-          body: `${quien(n.f.name)} lleva ${usd(n.f.total)} este mes. Equipo: ${usd(totEq)} de ${usd(META_EQUIPO)} (${pct}%).`,
-          tag: `venta-${norm(n.f.name)}-${n.prod}-${Date.now()}`,
-        });
-      }
-      ventasNuevas = nuevas.length;
+      ventasNuevas = base ? 0 : nuevas.length;
     }
   }
 

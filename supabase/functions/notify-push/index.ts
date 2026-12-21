@@ -11,6 +11,7 @@ import webpush from "npm:web-push@3.6.7";
 //  - A los directores: cada registro nuevo en Nexus (de cualquier agente) y, a las 11:59 p. m., el total de leads del día.
 //  - A los directores: cada venta nueva confirmada en Nexus (movements/sales), con vendedor, producto, monto y avance del equipo.
 //  - A los directores: cada intento de compra (venta Pendiente / En proceso) y cada compra de puntos (intento y confirmada).
+//    Al agente vendedor le llegan los mismos avisos, solo de sus clientes.
 // ?dry=1 calcula todo sin enviar ni guardar estado. ?test=<agente> envía una notificación de prueba (&tipo=ftd|registro|venta|intento|puntos).
 
 const SHEET_CSV = "https://docs.google.com/spreadsheets/d/1-xleSrkekqfKX1DUzWgjQHYIuJaCSbaq4YMl-VDtNjI/export?format=csv&gid=0";
@@ -120,6 +121,14 @@ async function puntosNexus(cfg: Record<string, string>): Promise<any[] | null> {
   return out.filter((m) => Date.parse(m.occurredAt) >= corte);
 }
 const intentoNx = (st: string) => st === "PENDIENTE" || st === "EN_PROCESO";
+// Vendedor de Nexus vs agente suscrito: todas las palabras del nombre más corto están en el otro
+// (una inicial cuenta: "Carlos S" = "Carlos Silva"; "Evelin Gómez" = "Evelin Tatiana Gómez Zamudio").
+function mismoVendedor(a: string, b: string) {
+  let x = norm(a).split(" ").filter(Boolean), y = norm(b).split(" ").filter(Boolean);
+  if (x.length > y.length) [x, y] = [y, x];
+  if (x.length < 2 || x[0] !== y[0]) return false;
+  return x.every((t) => y.some((u) => u === t || (t.length === 1 && u.startsWith(t))));
+}
 
 Deno.serve(async (req: Request) => {
   const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
@@ -155,6 +164,7 @@ Deno.serve(async (req: Request) => {
   }
   const subsDe = (ag: string) => subs.filter((s) => s.rol !== "director" && sameAgent(s.agente, ag));
   const directores = subs.filter((s) => s.rol === "director");
+  const subsVend = (n: string) => n ? subs.filter((s) => s.rol !== "director" && mismoVendedor(n, s.agente)) : [];
 
   // Prueba manual
   const test = url.searchParams.get("test");
@@ -415,9 +425,14 @@ Deno.serve(async (req: Request) => {
         if (nuevas.length > 5) {
           const suma = nuevas.reduce((a, v) => a + (+v.payableAmount || 0), 0);
           for (const s of directores) await enviar(s, { title: `💰 ${nuevas.length} ventas nuevas · ${usd(suma)}`, body: `El equipo lleva ${usd(eq)} de ${usd(META_EQUIPO)} este mes (${pct}%).`, tag: "ventas" });
-        } else for (const v of nuevas) {
-          const vend = v.sellers?.[0]?.name || "", prod = await productosNx(cfg, v.id);
-          for (const s of directores) await enviar(s, {
+        }
+        for (const v of nuevas.slice(0, 20)) {
+          const vend = v.sellers?.[0]?.name || "", dests = subsVend(vend), dir = nuevas.length <= 5;
+          if (!dests.length && !dir) continue;
+          const prod = await productosNx(cfg, v.id), cli = String(v.user?.name || "").split(" ").slice(0, 2).join(" ");
+          for (const s of dests) await enviar(s, { title: `💰 ¡Vendiste! ${prod} ${usd(+v.payableAmount)}`,
+            body: `Cliente: ${cli}. Llevas ${usd(por.get(vend) || 0)} este mes. Equipo: ${usd(eq)} de ${usd(META_EQUIPO)} (${pct}%).`, tag: `venta-${v.id}` });
+          if (dir) for (const s of directores) await enviar(s, {
             title: `💰 Venta de ${quien(vend)} · ${prod} ${usd(+v.payableAmount)}`,
             body: `Cliente: ${String(v.user?.name || "").split(" ").slice(0, 2).join(" ")}. ${quien(vend)} lleva ${usd(por.get(vend) || 0)} este mes. Equipo: ${usd(eq)} de ${usd(META_EQUIPO)} (${pct}%).`,
             tag: `venta-${v.id}`,
@@ -437,9 +452,15 @@ Deno.serve(async (req: Request) => {
       if (intRec.length > 5) {
         const suma = intRec.reduce((a, v) => a + (+v.payableAmount || 0), 0);
         for (const s of directores) await enviar(s, { title: `🛒 ${intRec.length} intentos de compra · ${usd(suma)}`, body: "Clientes iniciando el pago. Aún no se confirman.", tag: "intentos" });
-      } else for (const v of intRec) {
-        const vend = v.sellers?.[0]?.name || "", prod = await productosNx(cfg, v.id);
-        for (const s of directores) await enviar(s, {
+      }
+      for (const v of intRec.slice(0, 20)) {
+        const vend = v.sellers?.[0]?.name || "", dests = subsVend(vend), dir = intRec.length <= 5;
+        if (!dests.length && !dir) continue;
+        const prod = await productosNx(cfg, v.id), cli = String(v.user?.name || "Un cliente").split(" ").slice(0, 2).join(" ");
+        const met = v.paymentMethod ? ` con ${String(v.paymentMethod).toLowerCase()}` : "";
+        for (const s of dests) await enviar(s, { title: `🛒 Tu cliente está comprando · ${prod} ${usd(+v.payableAmount)}`,
+          body: `${cli} está pagando${met}. Aún no se confirma: acompáñalo para que termine la compra.`, tag: `intento-${v.id}` });
+        if (dir) for (const s of directores) await enviar(s, {
           title: `🛒 Intento de compra · ${prod} ${usd(+v.payableAmount)}`,
           body: `${String(v.user?.name || "Un cliente").split(" ").slice(0, 2).join(" ")}${vend ? ` (cliente de ${nombreCorto(vend)})` : ""} está pagando${v.paymentMethod ? ` con ${String(v.paymentMethod).toLowerCase()}` : ""}. Aún no se confirma.`,
           tag: `intento-${v.id}`,
@@ -466,8 +487,13 @@ Deno.serve(async (req: Request) => {
       if (avisos.length > 5) {
         const nC = avisos.filter((a) => a.conf).length;
         for (const s of directores) await enviar(s, { title: `🪙 ${avisos.length} movimientos de compra de puntos`, body: `${nC} confirmadas y ${avisos.length - nC} intentos.`, tag: "puntos" });
-      } else for (const { m, conf } of avisos) {
-        for (const s of directores) await enviar(s, conf
+      }
+      for (const { m, conf } of avisos.slice(0, 20)) {
+        const vend = cliVend.get(m.user?.id) || "", cli = String(m.user?.fullName || "Un cliente").split(" ").slice(0, 2).join(" ");
+        for (const s of subsVend(vend)) await enviar(s, conf
+          ? { title: `🪙 Tu cliente compró puntos · ${usd(+m.amount)}`, body: `${cli} compró ${pts$(m)}.`, tag: `pts-${m.id}` }
+          : { title: `🪙 Tu cliente está comprando puntos · ${usd(+m.amount)}`, body: `${cli} está comprando ${pts$(m)}. Aún no se confirma.`, tag: `pts-${m.id}` });
+        if (avisos.length <= 5) for (const s of directores) await enviar(s, conf
           ? { title: `🪙 Compra de puntos · ${usd(+m.amount)}`, body: `${quienP(m)} compró ${pts$(m)}.`, tag: `pts-${m.id}` }
           : { title: `🪙 Intento de compra de puntos · ${usd(+m.amount)}`, body: `${quienP(m)} está comprando ${pts$(m)}. Aún no se confirma.`, tag: `pts-${m.id}` });
       }

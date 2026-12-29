@@ -2338,15 +2338,22 @@ function nxRango(){
  if(NX_PER==='todo')return ['2026-07-01',hoy];
  return [hoy.slice(0,8)+'01',hoy];
 }
+// Carga solo desde el inicio del periodo elegido (por defecto, el mes en curso). Los meses anteriores se traen al elegir otro filtro.
+let NX_DESDE='';
+function bogInicioUTC(f){return f+'T05:00:00Z';} // 00:00 de Bogotá
+// El servidor corta cada respuesta en 1000 filas: pagina hasta traerlas todas.
+async function fetchTodas(url){let out=[],off=0;for(let i=0;i<60;i++){const r=await fetch(url+'&limit=1000&offset='+off,{headers:HDRS});const j=await r.json();if(!Array.isArray(j))break;out=out.concat(j);if(j.length<1000)break;off+=1000;}return out;}
 async function loadNexus(){
- const r=await fetch(SUPABASE_URL+'/rest/v1/metricas_diarias?select=fecha,agente,leads,registros_nexus,ftd_nexus,nexus_at&fecha=gte.2026-07-01&order=fecha.desc&limit=20000',{headers:HDRS});
- const j=await r.json(); NX_ROWS=Array.isArray(j)?j:[];
+ const desde=nxRango()[0]; NX_DESDE=desde;
+ NX_ROWS=await fetchTodas(SUPABASE_URL+'/rest/v1/metricas_diarias?select=fecha,agente,leads,registros_nexus,ftd_nexus,nexus_at&fecha=gte.'+desde+'&order=fecha.desc');
  // FTD por broker (IQ Option / Exnova) desde el detalle de cuentas
- try{const r2=await fetch(SUPABASE_URL+'/rest/v1/nexus_cuentas?select=agente,broker,ftd_at&ftd_at=not.is.null&limit=20000',{headers:HDRS});const j2=await r2.json();
+ try{const j2=await fetchTodas(SUPABASE_URL+'/rest/v1/nexus_cuentas?select=agente,broker,ftd_at&ftd_at=gte.'+encodeURIComponent(bogInicioUTC(desde))+'&order=id');
   NX_BRK={};(Array.isArray(j2)?j2:[]).forEach(c=>{const f=fechaBog(c.ftd_at),k=(c.agente||'')+'|'+f;NX_BRK[k]=NX_BRK[k]||{iq:0,ex:0};if(c.broker==='IQOPTION')NX_BRK[k].iq++;else if(c.broker==='EXNOVA')NX_BRK[k].ex++;});}catch(e){NX_BRK={};}
 }
 let NX_BRK={};
-function nxSet(p){NX_PER=p;if(p==='rango'&&!NX_FROM){const h=bogotaHoy();NX_FROM=h.slice(0,8)+'01';NX_TO=h;}renderNexus();}
+function nxSet(p){NX_PER=p;if(p==='rango'&&!NX_FROM){const h=bogotaHoy();NX_FROM=h.slice(0,8)+'01';NX_TO=h;}nxAsegurar();}
+// Si el periodo pide fechas anteriores a lo ya cargado, las trae; si no, solo vuelve a pintar.
+function nxAsegurar(){if(NX_ROWS!==null&&NX_DESDE&&nxRango()[0]<NX_DESDE){NX_ROWS=null;renderNexus();loadNexus().then(renderNexus).catch(()=>{NX_ROWS=[];renderNexus();});}else renderNexus();}
 function nxSelIdx(i){const x=NX_LIST[i];const a=x?x.a:'';NX_SEL=(NX_SEL===a?'':a);renderNexus();}
 let NX_LIST=[];
 function nxCop(v){return v>0?'$'+Math.round(v).toLocaleString('es-CO'):'<span class=z>—</span>';}
@@ -2392,7 +2399,7 @@ function renderNexus(){
   <div class="panel scroll" style="margin-top:14px"><div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:14px 14px 4px"><b style="font-size:15px">Por día · ${NX_SEL?esc(NX_SEL):'todo el equipo'}</b>${NX_SEL?`<button class="icobtn" onclick="NX_SEL='';renderNexus()" style="margin-left:auto">Ver todo el equipo ✕</button>`:'<span style="color:var(--mut);font-size:12px">Toca un agente para ver solo sus días</span>'}</div>
   <table><thead><tr><th>Fecha</th><th>Leads</th><th>Registros</th><th>FTD</th><th style="color:${IQC}">FTD IQ</th><th style="color:${EXC}">FTD Exnova</th><th>Lead→FTD</th><th>Costo leads</th></tr></thead><tbody>${tdia||'<tr><td colspan="8" style="text-align:center;color:var(--mut)">Sin datos</td></tr>'}</tbody></table></div>
   <div class="note"><b>Leads</b>: leads de pauta asignados en la plataforma (GHL), a $${cpl} COP cada uno. <b>Registros</b> y <b>FTD</b>: cuentas de broker en Nexus del link de cada agente; registros por fecha de registro y FTD por fecha del primer depósito (hora Colombia). <b>Costo/FTD</b> = Leads × $${cpl} ÷ FTD. En la tabla por día, <b>Costo leads</b> = Leads del día × $${cpl}. Nexus también incluye registros que no vienen de pauta (referidos, orgánicos).</div>`;
- if($('nxFrom'))$('nxFrom').onchange=e=>{NX_FROM=e.target.value;renderNexus();};
+ if($('nxFrom'))$('nxFrom').onchange=e=>{NX_FROM=e.target.value;nxAsegurar();};
  if($('nxTo'))$('nxTo').onchange=e=>{NX_TO=e.target.value;renderNexus();};
 }
 
@@ -2423,23 +2430,26 @@ function ncExportar(rows){
 const NC_BROKERS=[['IQOPTION','IQ Option','#38bdf8'],['EXNOVA','Exnova','#f59e0b'],['EXOPTION','ExOption','#a78bfa']];
 function ncBrokerNom(b){const x=NC_BROKERS.find(k=>k[0]===b);return x?x[1]:(b||'—');}
 function ncBrokerCol(b){const x=NC_BROKERS.find(k=>k[0]===b);return x?x[2]:'#94a3b8';}
+// Carga solo las cuentas del periodo elegido (por defecto, FTD o registro desde el 1 del mes en curso). Los meses anteriores se traen al elegir otro filtro.
+let NC_DESDE='';
 async function loadNexusClientes(){
  const pm=loadNcMarcas();
+ const desde=ncRango()[0]; NC_DESDE=desde; const dU=encodeURIComponent(bogInicioUTC(desde));
  const sel='select=id,agente,broker,cuenta,estado,titular,registrado_at,ftd_at,monto_ftd,depositos_total,operaciones,ultima_operacion_at,updated_at';
- const base=SUPABASE_URL+'/rest/v1/nexus_cuentas?'+sel+'&order=ftd_at.desc.nullslast,registrado_at.desc&limit=20000';
+ const base=SUPABASE_URL+'/rest/v1/nexus_cuentas?'+sel+'&or=(ftd_at.gte.'+dU+',registrado_at.gte.'+dU+')&order=ftd_at.desc.nullslast,registrado_at.desc,id';
  if(ROLE==='director'){
-  const r=await fetch(base,{headers:HDRS});const j=await r.json();NC_ROWS=Array.isArray(j)?j:[];
+  NC_ROWS=await fetchTodas(base);
   try{const r2=await fetch(SUPABASE_URL+'/rest/v1/nexus_resumen?clave=eq.equipo_mes&select=datos,updated_at',{headers:HDRS});const j2=await r2.json();NC_RES=(j2&&j2[0])||null;}catch(e){NC_RES=null;}
  }else{
-  const r=await fetch(base+'&agente=eq.'+encodeURIComponent(ME),{headers:HDRS});let j=await r.json();j=Array.isArray(j)?j:[];
+  let j=await fetchTodas(base+'&agente=eq.'+encodeURIComponent(ME));
   if(!j.length){ // el nombre en Nexus puede variar un poco: emparejar como en el resto de la app
-   const r2=await fetch(base,{headers:HDRS});const all=await r2.json();j=(Array.isArray(all)?all:[]).filter(x=>sameAgent(x.agente,ME));
+   const all=await fetchTodas(base);j=all.filter(x=>sameAgent(x.agente,ME));
   }
   NC_ROWS=j;
  }
  await pm;
 }
-function ncSet(k,v){if(k==='per')NC_PER=v;else if(k==='est')NC_EST=(NC_EST===v?'':v);else if(k==='ag')NC_AG=v;else if(k==='brk')NC_BRK=v;else if(k==='marca')NC_MARCA=(NC_MARCA===v?'':v);renderNexusClientes();}
+function ncSet(k,v){if(k==='per'){NC_PER=v;if(NC_ROWS!==null&&NC_DESDE&&ncRango()[0]<NC_DESDE){NC_ROWS=null;renderNexusClientes();loadNexusClientes().then(renderNexusClientes).catch(()=>{NC_ROWS=[];renderNexusClientes();});return;}}else if(k==='est')NC_EST=(NC_EST===v?'':v);else if(k==='ag')NC_AG=v;else if(k==='brk')NC_BRK=v;else if(k==='marca')NC_MARCA=(NC_MARCA===v?'':v);renderNexusClientes();}
 function ncUsd(v){v=+v||0;return v?'$'+(Math.round(v*100)/100).toLocaleString('en-US'):'<span class=z>$0</span>';}
 function ncDias(iso){return iso?Math.floor((Date.now()-Date.parse(iso))/864e5):null;}
 function ncEstado(c){

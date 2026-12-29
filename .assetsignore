@@ -5,3 +5,5 @@ wrangler.jsonc
 .assetsignore
 .git
 supabase
+partnerx-multisector/
+partnerx-multisector-v2/

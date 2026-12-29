@@ -1,0 +1,102 @@
+import type { IndustryConfig } from './types';
+import { baseModules, baseRoles, commonHead, commonIntegrations, commonTail, pick, role } from './common';
+
+const B1 = 'b1', B2 = 'b2';
+
+export const beauty: IndustryConfig = {
+  id: 'beauty-health',
+  product: 'Partner X Beauty & Health',
+  sector: 'Belleza, estética y salud',
+  tagline: 'Más citas efectivas, menos sillas vacías.',
+  pitch: 'Agenda por profesional y cabina, confirmaciones automáticas y fidelización por ciclo de servicio.',
+  company: 'Estudio Áurea · Demo',
+  accent: '#FF6D29',
+  icon: 'Sparkles',
+  terms: { booking: 'Cita', bookings: 'Citas', resource: 'Profesional', resources: 'Profesionales', staff: 'Profesional', staffPlural: 'Profesionales', service: 'Servicio', services: 'Servicios', agenda: 'Agenda inteligente' },
+  hours: [8, 20],
+  branches: [{ id: B1, name: 'Sede Centro', city: 'Neiva' }, { id: B2, name: 'Sede Pitalito', city: 'Pitalito' }],
+  roles: baseRoles([
+    role('reception', 'Recepcionista', pick({ agenda: 'vce', clientes: 'vce', conversaciones: 'vce', finanzas: 'vc' })),
+    role('pro', 'Profesional', pick({ agenda: 'v', clientes: 'v', comisiones: 'v' })),
+  ]),
+  staff: [
+    { id: 's1', name: 'Mariana Silva', roleId: 'owner', branchId: B1, active: true, serves: false },
+    { id: 's2', name: 'Carolina Ríos', roleId: 'pro', branchId: B1, active: true, serves: true },
+    { id: 's3', name: 'Natalia Gómez', roleId: 'pro', branchId: B1, active: true, serves: true },
+    { id: 's4', name: 'Sebastián Duarte', roleId: 'pro', branchId: B1, active: true, serves: true },
+    { id: 's5', name: 'Dra. Isabel Camacho', roleId: 'pro', branchId: B1, active: true, serves: true },
+    { id: 's6', name: 'Luisa Fernanda Paz', roleId: 'pro', branchId: B2, active: true, serves: true },
+    { id: 's7', name: 'Tatiana Vela', roleId: 'reception', branchId: B1, active: true, serves: false },
+    { id: 's8', name: 'Hernán Bonilla', roleId: 'finance', branchId: B1, active: true, serves: false },
+  ],
+  resources: [
+    { id: 'r1', name: 'Carolina Ríos', kind: 'Uñas', branchId: B1, staffId: 's2' },
+    { id: 'r2', name: 'Natalia Gómez', kind: 'Peluquería', branchId: B1, staffId: 's3' },
+    { id: 'r3', name: 'Sebastián Duarte', kind: 'Barbería', branchId: B1, staffId: 's4' },
+    { id: 'r4', name: 'Dra. Isabel Camacho', kind: 'Odontología estética', branchId: B1, staffId: 's5' },
+    { id: 'r5', name: 'Luisa Fernanda Paz', kind: 'Estética facial', branchId: B2, staffId: 's6' },
+  ],
+  catalog: [
+    { id: 'c1', name: 'Manicure semipermanente', category: 'Uñas', price: 65000, durationMin: 60, active: true, staffIds: ['s2'], resourceKinds: ['Mesa de uñas'], cancellationPolicy: 'Reprogramación sin costo hasta 3 horas antes.' },
+    { id: 'c2', name: 'Uñas acrílicas', category: 'Uñas', price: 120000, durationMin: 120, active: true, deposit: 40000, staffIds: ['s2'], resourceKinds: ['Mesa de uñas'] },
+    { id: 'c3', name: 'Corte y cepillado', category: 'Peluquería', price: 70000, durationMin: 60, active: true, staffIds: ['s3'], resourceKinds: ['Silla de peluquería'] },
+    { id: 'c4', name: 'Color completo', category: 'Peluquería', price: 220000, durationMin: 150, active: true, deposit: 60000, staffIds: ['s3'], resourceKinds: ['Silla de peluquería'] },
+    { id: 'c5', name: 'Corte de barba y cabello', category: 'Barbería', price: 45000, durationMin: 45, active: true, staffIds: ['s4'], resourceKinds: ['Silla de barbería'] },
+    { id: 'c6', name: 'Valoración odontológica', category: 'Odontología', price: 80000, durationMin: 30, active: true, staffIds: ['s5'], resourceKinds: ['Consultorio 1'] },
+    { id: 'c7', name: 'Limpieza dental', category: 'Odontología', price: 150000, durationMin: 60, active: true, deposit: 50000, staffIds: ['s5'], resourceKinds: ['Consultorio 1'] },
+    { id: 'c8', name: 'Limpieza facial profunda', category: 'Estética', price: 160000, durationMin: 90, active: true, deposit: 50000, staffIds: ['s6'], resourceKinds: ['Cabina 1'] },
+  ],
+  pipeline: ['Nuevo contacto', 'Consulta inicial', 'Servicio seleccionado', 'Cita agendada', 'Cita confirmada', 'Servicio realizado', 'Seguimiento', 'Recompra'],
+  channels: ['WhatsApp', 'Instagram', 'Meta Ads', 'Google', 'Referido', 'Sitio web'],
+  nav: [
+    ...commonHead,
+    { key: 'agenda', label: 'Agenda inteligente', icon: 'CalendarClock', module: 'agenda', group: 'operacion' },
+    { key: 'catalogo', label: 'Servicios', icon: 'ListChecks', module: 'agenda', group: 'operacion' },
+    ...commonTail,
+  ],
+  expenseCategories: ['Nómina y colaboradores', 'Arriendos', 'Servicios públicos', 'Insumos', 'Mantenimiento', 'Publicidad', 'Proveedores', 'Gastos administrativos', 'Otros'],
+  expenseBase: { 'Nómina y colaboradores': 9800000, Arriendos: 4200000, 'Servicios públicos': 1100000, Insumos: 3400000, Mantenimiento: 600000, Publicidad: 1500000, Proveedores: 1200000, 'Gastos administrativos': 700000, Otros: 300000 },
+  segments: ['Clientes nuevos', 'Clientes recurrentes', 'Clientes VIP', 'Clientes inactivos', 'Cumpleaños próximos', 'Citas pendientes', 'Próxima visita recomendada', 'Inasistencias'],
+  integrations: [
+    ...commonIntegrations(),
+    { id: 'agendapro', name: 'Software de agenda existente', category: 'Agendamiento', status: 'requiere_implementacion', permissions: ['Leer disponibilidad', 'Crear citas'], syncs: ['Citas', 'Profesionales', 'Servicios'], errors: [], existing: false, note: 'Adaptador según el sistema que use el establecimiento. Sujeto a disponibilidad de API.' },
+  ],
+  pedro: {
+    active: true,
+    tone: 'Cálido y profesional. Usa el nombre del cliente.',
+    personality: 'Coordinadora de agenda que conoce cada servicio, su duración y la profesional indicada.',
+    hours: 'Atiende 24/7. Transfiere a recepción de 8:00 a. m. a 8:00 p. m.',
+    knowledge: ['Catálogo de servicios y duración', 'Precios y anticipos', 'Cuidados antes y después (texto aprobado)', 'Políticas de cancelación'],
+    faqs: [
+      { q: '¿Cuánto dura el semipermanente?', a: 'Entre 2 y 3 semanas según el cuidado. Recomendamos mantenimiento cada 3 semanas.' },
+      { q: '¿Atienden sin cita?', a: 'Sólo si hay disponibilidad. Te recomiendo agendar para asegurar tu espacio.' },
+    ],
+    rules: ['Alcance administrativo y comercial: no emite diagnósticos ni prescribe tratamientos.', 'Preguntas clínicas → transferir a la profesional de salud.', 'Solicitar anticipo en servicios de más de 90 minutos.'],
+    cancellation: 'Reprogramación sin costo hasta 3 horas antes. Inasistencia sin aviso: se pierde el anticipo.',
+    paymentMethods: ['Transferencia', 'Tarjeta', 'Efectivo'],
+    handoff: ['Pregunta clínica o de salud', 'Reclamo sobre un servicio', 'Solicitud de descuento no autorizado', 'El cliente pide una persona'],
+    promos: ['Cumpleaños: 15 % en un servicio durante el mes del cumpleaños'],
+  },
+  script: {
+    title: 'Agendamiento y mantenimiento de uñas', client: 'Daniela Ospina',
+    lines: [
+      { from: 'cliente', text: 'Hola! Quiero agendar uñas semipermanentes para el sábado' },
+      { from: 'pedro', text: '¡Hola, Daniela! Con gusto. El sábado Carolina tiene disponible:\n• 9:00 a. m.\n• 11:30 a. m.\n• 3:00 p. m.\nEl manicure semipermanente cuesta $65.000 y dura 1 hora.', action: 'Consultó agenda · Carolina Ríos · sábado' },
+      { from: 'cliente', text: 'A las 11:30 porfa' },
+      { from: 'pedro', text: 'Listo: sábado 11:30 a. m. con Carolina Ríos · Manicure semipermanente · $65.000. ¿Te la confirmo?' },
+      { from: 'cliente', text: 'Sí' },
+      { from: 'pedro', text: 'Cita confirmada. El viernes te envío un recordatorio. Si necesitas moverla, me escribes por aquí.', action: 'Cita creada · confirmada' },
+      { from: 'sistema', text: 'Recordatorio programado 24 h antes · Próxima visita sugerida: +21 días' },
+      { from: 'pedro', text: 'Hola, Daniela. Ya van 3 semanas desde tu manicure. ¿Te agendo el mantenimiento con Carolina esta semana?', action: 'Fidelización · ciclo de mantenimiento' },
+    ],
+  },
+  extraScripts: [
+    { title: 'Pregunta clínica transferida', client: 'Ricardo Gutiérrez', lines: [
+      { from: 'cliente', text: 'Me duele una muela desde ayer, ¿qué me tomo?' },
+      { from: 'pedro', text: 'Lamento la molestia, Ricardo. No puedo darte indicaciones médicas, pero te comunico con la Dra. Isabel Camacho y te ofrezco la primera cita disponible de valoración: hoy 4:30 p. m.', action: 'Transferido a profesional de salud' },
+      { from: 'agente', text: 'Hola Ricardo, soy la Dra. Camacho. Te espero hoy a las 4:30 para valorarte.' },
+    ] },
+  ],
+  dailyVolume: 26,
+  modules: baseModules({ agendamientos: true }),
+};

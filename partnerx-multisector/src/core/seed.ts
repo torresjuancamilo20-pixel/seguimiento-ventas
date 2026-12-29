@@ -53,6 +53,12 @@ function demand(ind: IndustryId, wd: number, h: number, kind = ''): number {
     const hr = h < 12 ? 0.25 : h < 15 ? 1 : h < 18 ? 0.25 : h < 22 ? 0.95 : 0.3;
     return day * hr;
   }
+  if (ind === 'construction') {
+    // las salas de ventas reciben más visitas el fin de semana
+    const day = [0.5, 0.45, 0.5, 0.55, 0.65, 1, 0.8][wd];
+    const hr = h < 9 ? 0.4 : h < 12 ? 0.95 : h < 14 ? 0.5 : h < 17 ? 0.85 : 0.4;
+    return day * hr;
+  }
   const day = [1, 0.95, 0.9, 0.9, 0.8, 0.4, 0.25][wd];
   const hr = h < 9 ? 0.4 : h < 12 ? 0.9 : h < 14 ? 0.5 : h < 19 ? 0.85 : 0.6;
   return day * hr;
@@ -63,17 +69,19 @@ function hashStr(s: string) { let h = 2166136261; for (const c of s) { h ^= c.ch
 
 export function generate(industry: IndustryId, anchorISO: string): DataSet {
   const cfg = INDUSTRIES[industry];
+  const FN = industry === 'digital-business' || industry === 'construction';
+  const CONS = industry === 'construction';
   const r = mulberry32(hashStr(industry + anchorISO.slice(0, 10)));
   const now = new Date(anchorISO);
   const today = startOfDay(now);
   const from = addDays(today, -HISTORY_DAYS);
   let seq = 0; const id = (p: string) => `${p}${(++seq).toString(36)}`;
   const servers = cfg.staff.filter(s => s.serves);
-  const sellers = cfg.staff.filter(s => ['director', 'exec', 'reception', 'cashier'].includes(s.roleId) || (industry === 'digital-business' && s.serves));
+  const sellers = cfg.staff.filter(s => ['director', 'exec', 'reception', 'cashier'].includes(s.roleId) || (FN && s.serves));
   const sellerPool = sellers.length ? sellers : servers;
 
   // ---------- Clientes ----------
-  const nClients = { sports: 520, 'beauty-health': 460, restaurants: 900, 'digital-business': 1150 }[industry];
+  const nClients = { sports: 520, 'beauty-health': 460, restaurants: 900, 'digital-business': 1150, construction: 640 }[industry];
   const clients: Client[] = [];
   for (let i = 0; i < nClients; i++) {
     // la mitad de la base existía antes del período visible (clientes antiguos)
@@ -108,7 +116,7 @@ export function generate(industry: IndustryId, anchorISO: string): DataSet {
   const orders: Order[] = [];
   const incomes: Income[] = [];
   const pedroLog: PedroActivity[] = [];
-  const method = (): PaymentMethod => weighted(r, [['Transferencia', 5], ['Tarjeta', 3], ['Efectivo', industry === 'digital-business' ? 0.2 : 3], ['Pasarela', industry === 'digital-business' ? 5 : 0.5]]);
+  const method = (): PaymentMethod => weighted(r, [['Transferencia', 5], ['Tarjeta', 3], ['Efectivo', FN ? 0.2 : 3], ['Pasarela', FN ? 5 : 0.5]]);
   const origin = (): Origin => weighted(r, [['pedro', 46], ['humano', 38], ['integracion', industry === 'sports' ? 8 : 2], ['web', 8]]);
 
   const addIncome = (b: { clientId: string; concept: string; refType: Income['refType']; refId: string; serviceId?: string; total: number; paid?: number; date: string; ownerId: string; branchId: string; origin: Origin; m?: PaymentMethod }) => {
@@ -124,7 +132,7 @@ export function generate(industry: IndustryId, anchorISO: string): DataSet {
   };
 
   // ---------- Reservas / citas / presentaciones ----------
-  if (industry === 'sports' || industry === 'beauty-health' || industry === 'digital-business') {
+  if (industry === 'sports' || industry === 'beauty-health' || FN) {
     const [h0, h1] = cfg.hours;
     for (let d = -HISTORY_DAYS; d <= FUTURE_DAYS; d++) {
       const day = addDays(today, d); const wd = weekdayIdx(day);
@@ -133,34 +141,34 @@ export function generate(industry: IndustryId, anchorISO: string): DataSet {
         let h = h0 * 60;
         while (h < h1 * 60) {
           const hour = Math.floor(h / 60);
-          const svc = industry === 'digital-business' ? null : pickOne(r, services.length ? services : cfg.catalog);
-          const dur = industry === 'digital-business' ? 30 : svc!.durationMin ?? 60;
+          const svc = FN ? null : pickOne(r, services.length ? services : cfg.catalog);
+          const dur = FN ? (CONS ? 60 : 30) : svc!.durationMin ?? 60;
           let p = demand(industry, wd, hour, res.kind);
-          if (industry === 'digital-business') p *= 0.42;
+          if (FN) p *= CONS ? 0.5 : 0.42;
           if (d > 0) p *= Math.max(0.25, 1 - d / (FUTURE_DAYS + 4)); // el futuro aún se está llenando
-          if (h + dur > h1 * 60 || r() > p) { h += industry === 'beauty-health' ? 30 : industry === 'digital-business' ? 30 : 60; continue; }
+          if (h + dur > h1 * 60 || r() > p) { h += industry === 'beauty-health' ? 30 : FN ? 30 : 60; continue; }
           const start = new Date(day); start.setHours(0, h, 0, 0);
           const cl = pickClient(start, res.branchId);
           const past = start.getTime() + dur * 60000 < now.getTime();
           const inProgress = !past && start <= now;
           let status: Booking['status'];
-          if (past) status = weighted(r, industry === 'beauty-health' ? [['realizada', 86], ['cancelada', 7], ['no_asistio', 7]] : industry === 'digital-business' ? [['realizada', 78], ['cancelada', 8], ['no_asistio', 14]] : [['realizada', 91], ['cancelada', 7], ['no_asistio', 2]]);
+          if (past) status = weighted(r, industry === 'beauty-health' ? [['realizada', 86], ['cancelada', 7], ['no_asistio', 7]] : FN ? [['realizada', 78], ['cancelada', 8], ['no_asistio', 14]] : [['realizada', 91], ['cancelada', 7], ['no_asistio', 2]]);
           else if (inProgress) status = 'en_atencion';
           else status = weighted(r, [['confirmada', d <= 2 ? 75 : 55], ['pendiente', d <= 2 ? 20 : 42], ['cancelada', 3]]);
-          const price = industry === 'digital-business' ? 0 : svc!.price;
+          const price = FN ? 0 : svc!.price;
           const org = origin();
-          const ownerId = industry === 'digital-business' ? res.staffId! : pickOne(r, sellerPool).id;
-          const deposit = industry === 'digital-business' ? 0 : (svc!.deposit ?? (industry === 'sports' && hour >= 18 ? Math.round(price / 2) : 0));
+          const ownerId = FN ? res.staffId! : pickOne(r, sellerPool).id;
+          const deposit = FN ? 0 : (svc!.deposit ?? (industry === 'sports' && hour >= 18 ? Math.round(price / 2) : 0));
           const payStatus: Booking['payStatus'] = status === 'realizada' || status === 'en_atencion' ? 'pagado' : status === 'cancelada' || status === 'no_asistio' ? (deposit ? 'anticipo' : 'pendiente') : deposit ? (r() < 0.75 ? 'anticipo' : r() < 0.5 ? 'verificacion' : 'pendiente') : 'pendiente';
           const b: Booking = {
             id: id('bk'), clientId: cl.id, resourceId: res.id, serviceId: svc?.id ?? 'presentacion', staffId: res.staffId ?? ownerId,
-            start: start.toISOString(), durationMin: dur, price, deposit, status, payStatus: industry === 'digital-business' ? 'pendiente' : payStatus,
+            start: start.toISOString(), durationMin: dur, price, deposit, status, payStatus: FN ? 'pendiente' : payStatus,
             origin: org, ownerId, branchId: res.branchId,
           };
           bookings.push(b);
-          if (industry !== 'digital-business' && (status === 'realizada' || status === 'en_atencion')) {
+          if (!FN && (status === 'realizada' || status === 'en_atencion')) {
             addIncome({ clientId: cl.id, concept: `${svc!.name} · ${res.name}`, refType: industry === 'sports' ? 'reserva' : 'cita', refId: b.id, serviceId: svc!.id, total: price, date: start.toISOString(), ownerId: b.ownerId, branchId: b.branchId, origin: org });
-          } else if (industry !== 'digital-business' && deposit && (payStatus === 'anticipo')) {
+          } else if (!FN && deposit && (payStatus === 'anticipo')) {
             const depDate = new Date(Math.min(start.getTime() - 86400000, now.getTime() - 3600000));
             addIncome({ clientId: cl.id, concept: `Anticipo · ${svc!.name}`, refType: industry === 'sports' ? 'reserva' : 'cita', refId: b.id, serviceId: svc!.id, total: deposit, date: depDate.toISOString(), ownerId: b.ownerId, branchId: b.branchId, origin: org });
           }
@@ -232,19 +240,20 @@ export function generate(industry: IndustryId, anchorISO: string): DataSet {
   }
 
   // ---------- Negocios digitales: ventas desde presentaciones ----------
-  if (industry === 'digital-business') {
+  if (FN) {
     for (const b of bookings) {
       if (b.status !== 'realizada') continue;
-      if (r() < 0.31) {
-        const p = weighted(r, cfg.catalog.map((c, k) => [c, [3, 4, 2, 1][k]] as [typeof c, number]));
+      if (r() < (CONS ? 0.17 : 0.31)) {
+        const pool = CONS ? cfg.catalog.filter(x => (b.branchId === 'b2') === (x.category === 'Mirador del Valle')) : cfg.catalog;
+        const p = weighted(r, pool.map((c, k) => [c, [3, 4, 2, 1][k] ?? 1] as [typeof c, number]));
         const date = new Date(new Date(b.start).getTime() + (r() < 0.6 ? 40 : 40 + r() * 4 * 1440) * 60000);
         if (date > now) continue;
-        addIncome({ clientId: b.clientId, concept: p.name, refType: 'venta', refId: b.id, serviceId: p.id, total: p.price, date: date.toISOString(), ownerId: b.ownerId, branchId: b.branchId, origin: b.origin === 'pedro' ? 'humano' : b.origin });
+        addIncome({ clientId: b.clientId, concept: CONS ? `Separación · ${p.name} · ${p.category}` : p.name, refType: 'venta', refId: b.id, serviceId: p.id, total: CONS ? p.deposit ?? 0 : p.price, date: date.toISOString(), ownerId: b.ownerId, branchId: b.branchId, origin: b.origin === 'pedro' ? 'humano' : b.origin });
         (b as Booking & { sold?: string }).sold = p.id;
       }
     }
     // ventas directas de membresía (sin presentación, cerradas por Pedro)
-    for (let d = -HISTORY_DAYS; d <= 0; d++) {
+    if (!CONS) for (let d = -HISTORY_DAYS; d <= 0; d++) {
       const k = Math.floor(r() * 3);
       for (let j = 0; j < k; j++) {
         const at = addDays(today, d); at.setHours(8 + Math.floor(r() * 13), Math.floor(r() * 60));
@@ -270,11 +279,11 @@ export function generate(industry: IndustryId, anchorISO: string): DataSet {
   for (const c of clients) {
     const s = byClient.get(c.id);
     const early = () => P[Math.min(P.length - 1, Math.floor(r() * 3))];
-    if (industry === 'digital-business') {
-      if (s?.buys) c.stage = s.buys > 1 || r() < 0.3 ? 'Fidelización' : 'Venta';
-      else if (s?.done) c.stage = r() < 0.7 ? 'Seguimiento' : 'Presentación';
-      else if (s?.future || s?.pending) c.stage = 'Agendado';
-      else c.stage = weighted(r, [['Nuevo lead', 4], ['Contactado', 3], ['Calificado', 2]]);
+    if (FN) {
+      if (s?.buys) c.stage = s.buys > 1 || r() < 0.3 ? P[7] : P[6];
+      else if (s?.done) c.stage = r() < 0.7 ? P[5] : P[4];
+      else if (s?.future || s?.pending) c.stage = P[3];
+      else c.stage = weighted(r, [[P[0], 4], [P[1], 3], [P[2], 2]]);
     } else if (industry === 'restaurants') {
       c.stage = !s ? early() : s.done > 1 ? 'Recompra' : s.done === 1 ? 'Entregado' : s.pending ? 'Pedido en curso' : early();
     } else {
@@ -288,7 +297,7 @@ export function generate(industry: IndustryId, anchorISO: string): DataSet {
     // etiquetas
     const ageDays = (now.getTime() - new Date(c.createdAt).getTime()) / 86400000;
     if (s?.done && s.done >= 6) c.tags.push('VIP');
-    if (r() < 0.25) c.tags.push(industry === 'sports' ? pickOne(r, ['Pádel', 'Fútbol 5', 'Torneos']) : industry === 'beauty-health' ? pickOne(r, ['Uñas', 'Color', 'Barba', 'Facial']) : industry === 'restaurants' ? pickOne(r, ['Domicilio frecuente', 'Familia', 'Eventos']) : pickOne(r, ['Emprendedor', 'Empresa', 'Estudiante']));
+    if (r() < 0.25) c.tags.push(industry === 'sports' ? pickOne(r, ['Pádel', 'Fútbol 5', 'Torneos']) : industry === 'beauty-health' ? pickOne(r, ['Uñas', 'Color', 'Barba', 'Facial']) : industry === 'restaurants' ? pickOne(r, ['Domicilio frecuente', 'Familia', 'Eventos']) : CONS ? pickOne(r, ['Vivienda propia', 'Inversión', 'Subsidio']) : pickOne(r, ['Emprendedor', 'Empresa', 'Estudiante']));
     if (ageDays < 3) c.nextFollowUp = addDays(now, 1).toISOString();
   }
 
@@ -351,7 +360,7 @@ export function generate(industry: IndustryId, anchorISO: string): DataSet {
   const recentPedro = bookings.filter(b => b.origin === 'pedro' && Math.abs(new Date(b.start).getTime() - now.getTime()) < 3 * 86400000).slice(-14);
   for (const b of recentPedro) {
     const cl = clients.find(c => c.id === b.clientId)!;
-    pedroLog.push({ at: new Date(Math.min(now.getTime() - 600000 * (1 + Math.floor(r() * 30)), new Date(b.start).getTime() - 3600000)).toISOString(), kind: industry === 'digital-business' ? 'reserva' : 'reserva', text: `${industry === 'digital-business' ? 'Agendó presentación' : `Registró ${cfg.terms.booking.toLowerCase()}`} para ${cl.name}` });
+    pedroLog.push({ at: new Date(Math.min(now.getTime() - 600000 * (1 + Math.floor(r() * 30)), new Date(b.start).getTime() - 3600000)).toISOString(), kind: FN ? 'reserva' : 'reserva', text: `${FN ? (CONS ? 'Agendó visita a sala de ventas' : 'Agendó presentación') : `Registró ${cfg.terms.booking.toLowerCase()}`} para ${cl.name}` });
   }
   for (const o of orders.filter(o => o.origin === 'pedro').slice(-10)) pedroLog.push({ at: o.createdAt, kind: 'pedido', text: `Tomó el pedido #${o.number} (${o.mode === 'domicilio' ? 'domicilio' : 'para recoger'})` });
   pedroLog.push(
@@ -401,6 +410,10 @@ export function defaultRules(cfg: IndustryConfig, at: string): CommissionRule[] 
     ];
     case 'restaurants': return [
       { ...base, id: 'cr1', name: 'Repartidores · por domicilio entregado', scope: 'general', type: 'fijo', value: 2500, pedroGeneratesHuman: true, trigger: 'al_realizar', payCycle: 'inmediato' },
+    ];
+    case 'construction': return [
+      { ...base, id: 'cr1', name: 'Asesores · por separación', scope: 'ejecutivo', type: 'fijo', value: 600000, pedroGeneratesHuman: false, trigger: 'al_pagar', payCycle: 'mensual' },
+      { ...base, id: 'cr2', name: 'Inmobiliaria aliada · separaciones referidas', scope: 'ejecutivo', targetId: 's6', type: 'fijo', value: 1000000, pedroGeneratesHuman: false, trigger: 'al_pagar', payCycle: 'mensual' },
     ];
     default: return [
       { ...base, id: 'cr1', name: 'Ejecutivos · ventas cerradas', scope: 'ejecutivo', type: 'porcentaje', value: 10, pedroGeneratesHuman: false, trigger: 'al_pagar', payCycle: 'mensual' },
@@ -459,6 +472,11 @@ function openersFor(ind: IndustryId): [string, string, string][] {
       ['Me regalas la carta porfa', 'Hola, {n}. Aquí está la carta de hoy. ¿Domicilio o para recoger?', 'Compartió carta'],
       ['Tienen mesa para 4 hoy?', 'Hola, {n}. Hoy a las 8:00 p. m. tengo la Mesa 5. ¿La reservo?', 'Consultó mesas'],
       ['¿Hasta qué hora hacen domicilios?', 'Hola, {n}. Tomamos pedidos hasta las 10:30 p. m.', 'Respondió horario'],
+    ];
+    case 'construction': return [
+      ['Precio de los apartamentos de Reserva del Río?', 'Hola, {n}. Hay apartamentos de 2 y 3 alcobas desde $248.000.000. ¿Buscas para vivir o para invertir?', 'Calificación iniciada'],
+      ['Cuánto es la separación?', 'Hola, {n}. Depende del inmueble: desde $5.000.000. Un asesor te entrega el plan de pagos completo.', 'Respondió separación'],
+      ['Puedo ir a ver el apartamento modelo el sábado?', 'Claro, {n}. El sábado tengo visitas a las 10:00 a. m. y a las 11:30 a. m. ¿Cuál te sirve?', 'Consultó agenda de sala de ventas'],
     ];
     default: return [
       ['Info del curso por favor', 'Hola, {n}. Con gusto. Para orientarte mejor: ¿qué te gustaría lograr con el curso?', 'Calificación iniciada'],

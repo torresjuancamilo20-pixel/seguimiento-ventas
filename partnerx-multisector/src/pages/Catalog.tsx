@@ -13,8 +13,8 @@ export function Catalog() {
   const isSports = cfg.id === 'sports';
   return (
     <>
-      <PageHead eyebrow="Operación" title={isSports ? 'Canchas y tarifas' : cfg.id === 'digital-business' ? 'Productos' : 'Catálogo de servicios'}
-        sub={isSports ? 'Tarifas por deporte y duración, espacios habilitados y políticas de cancelación.' : cfg.id === 'digital-business' ? 'Cursos, programas, membresías y mentorías que Pedro y el equipo pueden ofrecer.' : 'Servicios, categorías, precios, duración, profesionales autorizados, recursos, anticipos, cancelación y comisiones.'}
+      <PageHead eyebrow="Operación" title={isSports ? 'Canchas y tarifas' : cfg.id === 'digital-business' ? 'Productos' : cfg.id === 'construction' ? 'Inventario de inmuebles' : 'Catálogo de servicios'}
+        sub={isSports ? 'Tarifas por deporte y duración, espacios habilitados y políticas de cancelación.' : cfg.id === 'construction' ? 'Tipologías por proyecto, precio publicado y valor de separación que Pedro y los asesores pueden ofrecer.' : cfg.id === 'digital-business' ? 'Cursos, programas, membresías y mentorías que Pedro y el equipo pueden ofrecer.' : 'Servicios, categorías, precios, duración, profesionales autorizados, recursos, anticipos, cancelación y comisiones.'}
         actions={can('agenda', 'c') && <Btn kind="primary" icon="Plus" onClick={() => setEdit({ id: uid('c'), name: '', category: '', price: 0, durationMin: 60, active: true })}>Nuevo</Btn>} />
       {isSports && <Panel title="Espacios" desc="Canchas por sucursal" className="">
         <Table rows={d.resources} pageSize={10} cols={[
@@ -27,8 +27,9 @@ export function Catalog() {
           <Table rows={d.catalog} pageSize={15} onRow={can('agenda', 'e') ? r => setEdit(r) : undefined} cols={[
             { h: cfg.terms.service, c: r => <div><div>{r.name}</div>{r.description && <div className="faint xs">{r.description}</div>}</div> },
             { h: 'Categoría', c: r => <Badge>{r.category}</Badge> },
-            ...(cfg.id !== 'digital-business' ? [{ h: 'Duración', c: (r: CatalogItem) => `${r.durationMin ?? 60} min` }] : []),
+            ...(!(cfg.id === 'digital-business' || cfg.id === 'construction') ? [{ h: 'Duración', c: (r: CatalogItem) => `${r.durationMin ?? 60} min` }] : []),
             { h: 'Precio', c: r => money(r.price), num: true },
+            ...(cfg.id === 'construction' ? [{ h: 'Separación', c: (r: CatalogItem) => (r.deposit ? money(r.deposit) : '—'), num: true }] : []),
             ...(cfg.id === 'beauty-health' ? [
               { h: 'Anticipo', c: (r: CatalogItem) => (r.deposit ? money(r.deposit) : '—'), num: true },
               { h: 'Profesionales', c: (r: CatalogItem) => <span className="faint">{(r.staffIds ?? []).map(id => L.staff.get(id)?.name.split(' ')[0]).join(', ')}</span> },
@@ -57,7 +58,7 @@ function CatalogForm({ item, onClose }: { item: CatalogItem; onClose: () => void
         <Field label="Nombre"><input className="input" value={f.name} onChange={e => setF({ ...f, name: e.target.value })} /></Field>
         <Field label="Categoría"><input className="input" list="cats" value={f.category} onChange={e => setF({ ...f, category: e.target.value })} /><datalist id="cats">{cats.map(c => <option key={c} value={c} />)}</datalist></Field>
         <Field label="Precio (COP)"><input className="input" type="number" value={f.price} onChange={e => setF({ ...f, price: +e.target.value })} /></Field>
-        {cfg.id !== 'digital-business' && <Field label="Duración (min)"><input className="input" type="number" step={15} value={f.durationMin ?? 60} onChange={e => setF({ ...f, durationMin: +e.target.value })} /></Field>}
+        {!(cfg.id === 'digital-business' || cfg.id === 'construction') && <Field label="Duración (min)"><input className="input" type="number" step={15} value={f.durationMin ?? 60} onChange={e => setF({ ...f, durationMin: +e.target.value })} /></Field>}
         {cfg.id === 'beauty-health' && <>
           <Field label="Anticipo (COP)"><input className="input" type="number" value={f.deposit ?? 0} onChange={e => setF({ ...f, deposit: +e.target.value })} /></Field>
           <Field label="Recurso necesario" help="Cabina, consultorio o puesto"><input className="input" value={f.resourceKinds?.[0] ?? ''} onChange={e => setF({ ...f, resourceKinds: [e.target.value] })} /></Field>

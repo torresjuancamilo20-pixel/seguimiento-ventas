@@ -8,6 +8,7 @@ const HIGHLIGHTS: Record<string, string[]> = {
   'beauty-health': ['Agenda por profesional y cabina', 'Confirmaciones y control de inasistencias', 'Fidelización por ciclo de servicio', 'Comisiones por profesional'],
   restaurants: ['Panel de cocina (KDS)', 'Domicilios y repartidores', 'Reservas de mesas y carta digital', 'Pedro toma pedidos por WhatsApp'],
   'digital-business': ['La versión actual de Partner X', 'Tablero y embudo comercial', 'Seguimiento a 24 h, 3, 7 y 30 días', 'Rendimiento por ejecutivo'],
+  construction: ['Leads por proyecto y tipología', 'Visitas a sala de ventas y apartamento modelo', 'Separaciones y seguimiento hasta la promesa', 'Comisiones por asesor e inmobiliaria aliada'],
 };
 
 const CORE = [
@@ -27,7 +28,7 @@ export function Landing() {
       </div>
       <section className="landing-hero">
         <div className="eyebrow">Partner X multisector</div>
-        <h1>Una plataforma. <em>Cuatro industrias.</em> Un ecosistema inteligente.</h1>
+        <h1>Una plataforma. <em>Cinco industrias.</em> Un ecosistema inteligente.</h1>
         <p>El mismo núcleo de Partner X, configurado para cada modelo de negocio: clientes, atención con Pedro, operación y administración en un solo lugar. Elige una industria para recorrer la demo.</p>
       </section>
       <div className="ind-grid">

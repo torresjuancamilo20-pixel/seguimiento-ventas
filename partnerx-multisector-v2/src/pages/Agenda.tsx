@@ -77,7 +77,7 @@ export function ResourceCalendar({ tables, header }: { tables?: boolean; header?
                   <div key={b.id} className={`ev ${b.status}`} style={{ top: top + 1, height: hgt }} onClick={() => setDetail(b.id)} title={`${cl?.name} · ${time(b.start)}`}>
                     {b.origin === 'pedro' && <span className="pedro" />}
                     <b>{cl?.name}</b>
-                    <span className="faint">{time(b.start)}{hgt > 40 ? ` · ${isMesa ? `${b.guests} pers.` : b.serviceId === 'presentacion' ? 'Presentación' : L.catalog.get(b.serviceId)?.name ?? ''}` : ''}</span>
+                    <span className="faint">{time(b.start)}{hgt > 40 ? ` · ${isMesa ? `${b.guests} pers.` : b.serviceId === 'presentacion' ? (cfg.id === 'construction' ? 'Visita a sala de ventas' : 'Presentación') : L.catalog.get(b.serviceId)?.name ?? ''}` : ''}</span>
                   </div>
                 );
               })}
@@ -134,14 +134,14 @@ function BookingForm({ init, isMesa, onClose }: { init: Partial<Booking>; isMesa
   const svcFor = (rid: string) => d.catalog.filter(c => { const r = L.resource.get(rid); return !c.resourceKinds || !r || c.resourceKinds.includes(r.kind) || (c.staffIds && r.staffId && c.staffIds.includes(r.staffId)); });
   const [f, setF] = useState(() => {
     const s = new Date(init.start ?? new Date().toISOString());
-    const svc = init.serviceId ?? (isMesa ? 'mesa' : cfg.id === 'digital-business' ? 'presentacion' : svcFor(res0.id)[0]?.id ?? '');
+    const svc = init.serviceId ?? (isMesa ? 'mesa' : (cfg.id === 'digital-business' || cfg.id === 'construction') ? 'presentacion' : svcFor(res0.id)[0]?.id ?? '');
     return {
       clientId: init.clientId ?? '', q: init.clientId ? L.client.get(init.clientId)?.name ?? '' : '',
       resourceId: init.resourceId ?? res0.id, serviceId: svc,
       date: `${s.getFullYear()}-${String(s.getMonth() + 1).padStart(2, '0')}-${String(s.getDate()).padStart(2, '0')}`,
       time: `${String(s.getHours()).padStart(2, '0')}:${String(s.getMinutes()).padStart(2, '0')}`,
-      durationMin: init.durationMin ?? (isMesa ? 90 : cfg.id === 'digital-business' ? 30 : d.catalog.find(c => c.id === svc)?.durationMin ?? 60),
-      price: init.price ?? (isMesa || cfg.id === 'digital-business' ? 0 : d.catalog.find(c => c.id === svc)?.price ?? 0),
+      durationMin: init.durationMin ?? (isMesa ? 90 : cfg.id === 'construction' ? 60 : cfg.id === 'digital-business' ? 30 : d.catalog.find(c => c.id === svc)?.durationMin ?? 60),
+      price: init.price ?? (isMesa || (cfg.id === 'digital-business' || cfg.id === 'construction') ? 0 : d.catalog.find(c => c.id === svc)?.price ?? 0),
       deposit: init.deposit ?? d.catalog.find(c => c.id === svc)?.deposit ?? 0,
       status: (init.status ?? 'confirmada') as BookingStatus, payStatus: (init.payStatus ?? 'pendiente') as PayStatus, origin: (init.origin ?? 'humano') as Origin,
       ownerId: init.ownerId ?? d.staff.find(s => s.serves)?.id ?? d.staff[0].id, guests: init.guests ?? 2, notes: init.notes ?? '',
@@ -176,13 +176,13 @@ function BookingForm({ init, isMesa, onClose }: { init: Partial<Booking>; isMesa
             {matches.length > 0 && <div className="col" style={{ gap: 2, marginTop: 4 }}>{matches.map(c => <button key={c.id} className="btn ghost sm" style={{ justifyContent: 'flex-start' }} onClick={() => setF({ ...f, clientId: c.id, q: c.name })}>{c.name} <span className="faint">· {c.phone}</span></button>)}</div>}
           </>}
         </Field>
-        <Field label={isMesa ? 'Mesa' : cfg.terms.resource}><select className="select" value={f.resourceId} onChange={e => { const s2 = svcFor(e.target.value)[0]; setF({ ...f, resourceId: e.target.value, ...(isMesa || cfg.id === 'digital-business' || !s2 ? {} : { serviceId: s2.id, durationMin: s2.durationMin ?? 60, price: s2.price, deposit: s2.deposit ?? 0 }) }); }}>{d.resources.map(r => <option key={r.id} value={r.id}>{r.name}{r.capacity ? ` · ${r.capacity} pers.` : ''}</option>)}</select></Field>
-        {!isMesa && cfg.id !== 'digital-business' && <Field label={cfg.terms.service}><select className="select" value={f.serviceId} onChange={e => { const s2 = d.catalog.find(c => c.id === e.target.value)!; setF({ ...f, serviceId: s2.id, durationMin: s2.durationMin ?? 60, price: s2.price, deposit: s2.deposit ?? 0 }); }}>{svcs.map(s2 => <option key={s2.id} value={s2.id}>{s2.name} · {money(s2.price)}</option>)}</select></Field>}
+        <Field label={isMesa ? 'Mesa' : cfg.terms.resource}><select className="select" value={f.resourceId} onChange={e => { const s2 = svcFor(e.target.value)[0]; setF({ ...f, resourceId: e.target.value, ...(isMesa || (cfg.id === 'digital-business' || cfg.id === 'construction') || !s2 ? {} : { serviceId: s2.id, durationMin: s2.durationMin ?? 60, price: s2.price, deposit: s2.deposit ?? 0 }) }); }}>{d.resources.map(r => <option key={r.id} value={r.id}>{r.name}{r.capacity ? ` · ${r.capacity} pers.` : ''}</option>)}</select></Field>
+        {!isMesa && !(cfg.id === 'digital-business' || cfg.id === 'construction') && <Field label={cfg.terms.service}><select className="select" value={f.serviceId} onChange={e => { const s2 = d.catalog.find(c => c.id === e.target.value)!; setF({ ...f, serviceId: s2.id, durationMin: s2.durationMin ?? 60, price: s2.price, deposit: s2.deposit ?? 0 }); }}>{svcs.map(s2 => <option key={s2.id} value={s2.id}>{s2.name} · {money(s2.price)}</option>)}</select></Field>}
         {isMesa && <Field label="Comensales" help={res?.capacity ? `Capacidad de la mesa: ${res.capacity}` : undefined}><input className="input" type="number" min={1} value={f.guests} onChange={e => setF({ ...f, guests: +e.target.value })} /></Field>}
         <Field label="Fecha"><input className="input" type="date" value={f.date} onChange={e => setF({ ...f, date: e.target.value })} /></Field>
         <Field label="Hora de inicio"><input className="input" type="time" step={900} value={f.time} onChange={e => setF({ ...f, time: e.target.value })} /></Field>
         <Field label="Duración (minutos)" help={`Termina a las ${time(new Date(new Date(startISO).getTime() + f.durationMin * 60000))}`}><input className="input" type="number" step={15} min={15} value={f.durationMin} onChange={e => setF({ ...f, durationMin: +e.target.value })} /></Field>
-        {!isMesa && cfg.id !== 'digital-business' && <>
+        {!isMesa && !(cfg.id === 'digital-business' || cfg.id === 'construction') && <>
           <Field label="Precio (COP)"><input className="input" type="number" value={f.price} onChange={e => setF({ ...f, price: +e.target.value })} /></Field>
           <Field label="Anticipo (COP)" help={f.deposit ? `Saldo pendiente: ${money(f.price - f.deposit)}` : undefined}><input className="input" type="number" value={f.deposit} onChange={e => setF({ ...f, deposit: +e.target.value })} /></Field>
           <Field label="Estado del pago"><select className="select" value={f.payStatus} onChange={e => setF({ ...f, payStatus: e.target.value as PayStatus })}>{(['pendiente', 'anticipo', 'verificacion', 'pagado'] as PayStatus[]).map(s2 => <option key={s2} value={s2}>{s2 === 'verificacion' ? 'En verificación' : s2[0].toUpperCase() + s2.slice(1)}</option>)}</select></Field>

@@ -3,6 +3,7 @@
 Versión 2 del prototipo, con el estilo visual de la plataforma Partner X actual. La v1 (`partnerx-multisector/`, publicada en `/partnerx/`) no se modificó.
 
 - Código: `partnerx-multisector-v2/` → compila a `partnerx-v2/` y se publica en `/partnerx-v2/`.
+- Industrias: Sports, Beauty & Health, Restaurants, Digital Business y Constructoras (`/partnerx-v2/#/demo/construction/inicio`).
 - Mismo núcleo, datos ficticios y reglas que la v1: CRM, Pedro, administración con motor de comisiones, BI e integraciones propuestas.
 
 ## Qué cambia frente a la v1

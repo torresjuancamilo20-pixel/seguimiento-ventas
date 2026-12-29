@@ -14,7 +14,7 @@ export function Home() {
   const s = useMemo(() => series(c), [c]);
   const recs = useMemo(() => recommendations(c), [c]);
   const fin = useMemo(() => finance(c), [c]);
-  const occ = useMemo(() => (d.industry === 'restaurants' || d.industry === 'digital-business' ? null : occupancy(c)), [c, d.industry]);
+  const occ = useMemo(() => (d.industry === 'restaurants' || (d.industry === 'digital-business' || d.industry === 'construction') ? null : occupancy(c)), [c, d.industry]);
   const today = new Date();
   const todays = useMemo(() => {
     if (d.industry === 'restaurants') return d.orders.filter(o => !['entregado', 'despachado', 'cancelado'].includes(o.status)).sort((a, b) => a.createdAt.localeCompare(b.createdAt)).slice(0, 7);
@@ -28,8 +28,8 @@ export function Home() {
         actions={<><Link className="btn" to={`/demo/${cfg.id}/comercial`}><Icon name="TrendingUp" size={15} />Panel comercial</Link><Link className="btn primary" to={`/demo/${cfg.id}/${d.industry === 'restaurants' ? 'pedidos' : 'agenda'}`}><Icon name="Plus" size={15} />{d.industry === 'restaurants' ? 'Nuevo pedido' : `Nueva ${cfg.terms.booking.toLowerCase()}`}</Link></>} />
       <KpiGrid kpis={k} compare={compare} big />
       <div className="mt">
-        <Panel title="Ingresos y operación" desc={`${c.r.label} · ingresos registrados y ${cfg.terms.bookings.toLowerCase()} ${d.industry === 'digital-business' ? '(ventas)' : ''}`}>
-          <RevenueChart data={s} opsLabel={d.industry === 'restaurants' ? 'Pedidos' : d.industry === 'digital-business' ? 'Ventas' : cfg.terms.bookings} compare={compare} />
+        <Panel title="Ingresos y operación" desc={`${c.r.label} · ingresos registrados y ${cfg.terms.bookings.toLowerCase()} ${d.industry === 'digital-business' ? '(ventas)' : d.industry === 'construction' ? '(separaciones)' : ''}`}>
+          <RevenueChart data={s} opsLabel={d.industry === 'restaurants' ? 'Pedidos' : d.industry === 'construction' ? 'Separaciones' : d.industry === 'digital-business' ? 'Ventas' : cfg.terms.bookings} compare={compare} />
         </Panel>
       </div>
       <div className="grid g3 mt">

@@ -1,6 +1,6 @@
 # Partner X Multisector · prototipo navegable
 
-Demostración conceptual de producto de FACTECH: cuatro espacios de Partner X (Sports, Beauty & Health, Restaurants y Digital Business) sobre un mismo núcleo comercial, operativo, administrativo y de IA (Pedro).
+Demostración conceptual de producto de FACTECH: cinco espacios de Partner X (Sports, Beauty & Health, Restaurants, Digital Business y Constructoras) sobre un mismo núcleo comercial, operativo, administrativo y de IA (Pedro).
 
 > Todo es ficticio: empresas, clientes, teléfonos y cifras. No se envían mensajes, no se realizan cobros y no hay conexiones a servicios de producción.
 
@@ -13,6 +13,7 @@ Demostración conceptual de producto de FACTECH: cuatro espacios de Partner X (S
 | Partner X Beauty & Health | `/partnerx/#/demo/beauty-health/inicio` |
 | Partner X Restaurants | `/partnerx/#/demo/restaurants/inicio` |
 | Partner X Digital Business | `/partnerx/#/demo/digital-business/inicio` |
+| Partner X Constructoras | `/partnerx/#/demo/construction/inicio` |
 
 ## Desarrollo
 
@@ -30,7 +31,7 @@ Stack: React 18 + TypeScript (estricto), Vite, React Router (HashRouter), Zustan
 - `src/core/store.ts`: estado global. Sólo se persiste en `localStorage` el registro de acciones del usuario; al cargar se regenera el conjunto y se reaplican las acciones. Cada acción escribe en la auditoría.
 - `src/core/metrics.ts`: todos los indicadores se calculan desde los registros (rango, período anterior y sucursal), con su definición visible en el tooltip del indicador.
 - `src/industries/*.ts`: configuración por industria (menú, recursos, catálogo, roles, pipeline, integraciones, Pedro, guiones de demostración).
-- `src/pages/*`: pantallas reutilizadas por las cuatro industrias.
+- `src/pages/*`: pantallas reutilizadas por las cinco industrias.
 
 ## Entregables
 
@@ -62,3 +63,10 @@ Stack: React 18 + TypeScript (estricto), Vite, React Router (HashRouter), Zustan
 ### Modo día / modo noche
 - En la barra superior (v1 y v2) hay un selector Día / Noche. Día es el estilo actual de Partner X; Noche recupera la paleta de la primera versión (naranja FACTECH sobre negro), incluidas las gráficas.
 - La preferencia se guarda en el navegador (`px-theme`). Los estilos del modo noche están en `src/styles/night.css` y se activan con la clase `night` en `<html>`.
+
+### Partner X Constructoras
+- Nueva industria: «Constructora Horizonte Andino · Demo» (empresa ficticia), con dos proyectos (Reserva del Río, Neiva; Mirador del Valle, Pitalito).
+- Embudo: Nuevo lead → Contactado → Calificado → Visita agendada → Visita realizada → Seguimiento → Separación → Promesa firmada.
+- Visitas a sala de ventas por asesor, inventario de inmuebles con precio publicado y valor de separación, separaciones y comisiones por asesor e inmobiliaria aliada.
+- El ingreso que registra la demo es la separación, no el valor total del inmueble. Pedro no promete valorización, rentabilidad ni aprobación de crédito o subsidio.
+- Integraciones propuestas (no existentes): portales inmobiliarios, fiduciaria y ERP de inventario.

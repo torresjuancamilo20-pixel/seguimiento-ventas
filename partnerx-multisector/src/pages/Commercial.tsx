@@ -13,6 +13,7 @@ const QUESTION: Record<string, string> = {
   'beauty-health': '¿Cuántas citas efectivas estoy generando y cuántos clientes vuelven?',
   restaurants: '¿Cuánto estoy vendiendo, por qué canal y quién vuelve a pedir?',
   'digital-business': '¿Cómo avanza mi embudo y qué tan efectivo es mi equipo comercial?',
+  construction: '¿Cuántos leads de mis proyectos llegan a la sala de ventas y terminan en separación?',
 };
 
 export function Commercial() {
@@ -35,7 +36,7 @@ export function Commercial() {
       <KpiGrid kpis={kpis} compare={compare} />
       <div className="grid g-21 mt">
         <Panel title={c.ind === 'restaurants' ? 'Evolución de ventas y pedidos' : `Evolución de ${cfg.terms.bookings.toLowerCase()} e ingresos`} desc="Ingresos registrados por día; línea clara: operaciones no canceladas">
-          <RevenueChart data={s} opsLabel={c.ind === 'restaurants' ? 'Pedidos' : c.ind === 'digital-business' ? 'Ventas' : cfg.terms.bookings} compare={compare} />
+          <RevenueChart data={s} opsLabel={c.ind === 'restaurants' ? 'Pedidos' : c.ind === 'construction' ? 'Separaciones' : c.ind === 'digital-business' ? 'Ventas' : cfg.terms.bookings} compare={compare} />
         </Panel>
         <Panel title="Embudo comercial" desc="Leads del período por etapa alcanzada (etapas configurables)">
           <Funnel steps={f} />

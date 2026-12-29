@@ -36,7 +36,7 @@ export function ops(d: DataSet): Op[] {
       status: o.status === 'entregado' || o.status === 'despachado' ? 'done' : o.status === 'cancelado' ? 'cancel' : 'active',
     }));
   }
-  if (d.industry === 'digital-business') {
+  if (d.industry === 'digital-business' || d.industry === 'construction') {
     return d.incomes.filter(i => i.refType === 'venta' && i.status === 'activo').map(i => ({ id: i.id, clientId: i.clientId, date: i.date, value: i.total, origin: i.origin, ownerId: i.ownerId, branchId: i.branchId, status: 'done', serviceId: i.serviceId }));
   }
   return d.bookings.map(b => ({
@@ -85,7 +85,7 @@ const DEF = {
 function convRate(c: Ctx, r: Range) {
   const leads = c.leadsIn(r); if (!leads.length) return 0;
   const withOp = new Set(c.all.filter(o => o.status !== 'cancel').map(o => o.clientId));
-  if (c.ind === 'digital-business') c.d.bookings.forEach(b => { if (b.status !== 'cancelada') withOp.add(b.clientId); });
+  if (c.ind === 'digital-business' || c.ind === 'construction') c.d.bookings.forEach(b => { if (b.status !== 'cancelada') withOp.add(b.clientId); });
   return leads.filter(l => withOp.has(l.id)).length / leads.length;
 }
 
@@ -138,8 +138,18 @@ export function commercialKpis(c: Ctx): Kpi[] {
     common.ingresos, common.ticket, common.nuevos, common.recurrentes, common.recompra,
     k('conv', 'Conversación → pedido', rr => { const cv = c.d.conversations.filter(x => c.inR(x.lastAt, rr)); const buyers = new Set(c.opsIn(rr).map(o => o.clientId)); return cv.length ? cv.filter(x => buyers.has(x.clientId)).length / cv.length : 0; }, 'pct', 'Conversaciones del período cuyo cliente hizo un pedido en el período ÷ conversaciones del período.'),
   ];
-  // digital
+  // digital y constructoras
   const pres = (rr: Range, f: (s: string) => boolean) => c.d.bookings.filter(b => c.inR(b.start, rr) && f(b.status)).length;
+  if (c.ind === 'construction') return [
+    common.leads,
+    k('calif', 'Leads calificados', rr => c.leadsIn(rr).filter(l => c.d.pipeline.indexOf(l.stage) >= 2).length, 'n', 'Leads del período que llegaron a la etapa "Calificado" o posterior.'),
+    k('agend', 'Visitas agendadas', rr => pres(rr, s => s !== 'cancelada'), 'n', 'Visitas a sala de ventas con fecha en el período, no canceladas.'),
+    k('pres', 'Visitas realizadas', rr => pres(rr, s => s === 'realizada'), 'n', 'Visitas a sala de ventas marcadas como realizadas.'),
+    k('ventas', 'Separaciones', rr => c.doneValue(rr).count, 'n', 'Inmuebles separados en el período.'),
+    { ...common.conversion, label: 'Conversión lead → visita' },
+    { ...common.ingresos, label: 'Recaudo por separaciones', def: 'Suma de separaciones registradas en el período (no es el valor total de los inmuebles vendidos).' }, { ...common.ticket, label: 'Separación promedio' },
+    k('pedro', 'Visitas agendadas por Pedro', rr => c.d.bookings.filter(b => c.inR(b.start, rr) && b.origin === 'pedro' && b.status !== 'cancelada').length, 'n', DEF.pedro),
+  ];
   return [
     common.leads,
     k('calif', 'Leads calificados', rr => c.leadsIn(rr).filter(l => c.d.pipeline.indexOf(l.stage) >= 2).length, 'n', 'Leads del período que llegaron a la etapa "Calificado" o posterior.'),
@@ -156,7 +166,7 @@ export function commercialKpis(c: Ctx): Kpi[] {
 export function headline(c: Ctx): Kpi[] {
   const all = commercialKpis(c);
   const pick = (ids: string[]) => ids.map(id => all.find(k => k.id === id)!).filter(Boolean);
-  return c.ind === 'restaurants' ? pick(['ingresos', 'ped', 'ticket', 'pedro']) : c.ind === 'digital-business' ? pick(['ingresos', 'ventas', 'conv', 'agend']) : pick(['ingresos', c.ind === 'sports' ? 'conf' : 'real', 'ticket', 'pedro']);
+  return c.ind === 'restaurants' ? pick(['ingresos', 'ped', 'ticket', 'pedro']) : (c.ind === 'digital-business' || c.ind === 'construction') ? pick(['ingresos', 'ventas', 'conv', 'agend']) : pick(['ingresos', c.ind === 'sports' ? 'conf' : 'real', 'ticket', 'pedro']);
 }
 
 export function series(c: Ctx) {

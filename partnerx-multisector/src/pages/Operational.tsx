@@ -12,6 +12,7 @@ const QUESTION: Record<string, string> = {
   'beauty-health': '¿Cómo está funcionando hoy mi agenda y mi equipo?',
   restaurants: '¿Cómo va la operación de cocina, salón y domicilios?',
   'digital-business': '¿Qué tan activo y efectivo está mi equipo comercial?',
+  construction: '¿Cómo están mis salas de ventas y qué tan efectivos son mis asesores?',
 };
 
 export function Operational() {
@@ -22,7 +23,7 @@ export function Operational() {
       {c.ind === 'sports' && <SportsOps c={c} />}
       {c.ind === 'beauty-health' && <BeautyOps c={c} />}
       {c.ind === 'restaurants' && <RestaurantOps c={c} />}
-      {c.ind === 'digital-business' && <DigitalOps c={c} />}
+      {(c.ind === 'digital-business' || c.ind === 'construction') && <DigitalOps c={c} />}
     </>
   );
 }
@@ -237,17 +238,18 @@ function DigitalOps({ c }: { c: Ctx }) {
   const due = pres.filter(b => b.status === 'realizada' || b.status === 'no_asistio');
   const pending = c.d.bookings.filter(b => (b.status === 'confirmada' || b.status === 'pendiente') && new Date(b.start).getTime() > Date.now());
   const noFollow = c.d.clients.filter(x => x.stage === c.d.pipeline[0] && Date.now() - new Date(x.createdAt).getTime() > DAY);
-  const opp = c.d.clients.filter(x => x.stage === 'Seguimiento' || x.stage === 'Presentación');
+  const P = c.d.pipeline; const CONS = c.ind === 'construction';
+  const opp = c.d.clients.filter(x => x.stage === P[5] || x.stage === P[4]);
   const resp = c.d.conversations.map(x => { const a = x.messages.find(m => m.from === 'cliente'); const b = x.messages.find(m => m.from !== 'cliente' && m.from !== 'sistema' && a && m.at > a.at); return a && b ? (new Date(b.at).getTime() - new Date(a.at).getTime()) / 60000 : null; }).filter((v): v is number => v != null);
   const renewals = c.d.incomes.filter(i => i.serviceId === 'c3' && i.status === 'activo' && (Date.now() - new Date(i.date).getTime()) / DAY >= 23 && (Date.now() - new Date(i.date).getTime()) / DAY <= 30);
   const kpis: Kpi[] = [
-    { id: 'pa', label: 'Agendamientos pendientes', value: pending.length, fmt: 'n', def: 'Presentaciones futuras confirmadas o por confirmar.' },
-    { id: 'cu', label: 'Cumplimiento de citas', value: due.length ? due.filter(b => b.status === 'realizada').length / due.length : 0, fmt: 'pct', def: 'Presentaciones realizadas ÷ presentaciones que debían realizarse en el período.' },
+    { id: 'pa', label: CONS ? 'Visitas pendientes' : 'Agendamientos pendientes', value: pending.length, fmt: 'n', def: CONS ? 'Visitas a sala de ventas futuras, confirmadas o por confirmar.' : 'Presentaciones futuras confirmadas o por confirmar.' },
+    { id: 'cu', label: CONS ? 'Cumplimiento de visitas' : 'Cumplimiento de citas', value: due.length ? due.filter(b => b.status === 'realizada').length / due.length : 0, fmt: 'pct', def: CONS ? 'Visitas realizadas ÷ visitas que debían realizarse en el período.' : 'Presentaciones realizadas ÷ presentaciones que debían realizarse en el período.' },
     { id: 'tr', label: 'Tiempo promedio de respuesta', value: resp.length ? resp.reduce((s, v) => s + v, 0) / resp.length : 0, fmt: 'min', def: 'Minutos entre el primer mensaje del cliente y la primera respuesta (Pedro o asesor) en las conversaciones registradas.', invert: true },
     { id: 'ns', label: 'Leads sin seguimiento', value: noFollow.length, fmt: 'n', def: 'Leads en "Nuevo lead" con más de 24 horas sin pasar de etapa.', invert: true },
-    { id: 'op', label: 'Oportunidades pendientes', value: opp.length, fmt: 'n', def: 'Contactos en "Presentación" o "Seguimiento".' },
-    { id: 'pe', label: 'Agendamientos de Pedro', value: pres.filter(b => b.origin === 'pedro' && b.status !== 'cancelada').length, fmt: 'n', def: 'Presentaciones del período agendadas por Pedro.' },
-    { id: 'rn', label: 'Renovaciones próximas', value: renewals.length, fmt: 'n', def: 'Membresías mensuales que cumplen ciclo en los próximos 7 días.' },
+    { id: 'op', label: 'Oportunidades pendientes', value: opp.length, fmt: 'n', def: `Contactos en "${P[4]}" o "${P[5]}".` },
+    { id: 'pe', label: CONS ? 'Visitas agendadas por Pedro' : 'Agendamientos de Pedro', value: pres.filter(b => b.origin === 'pedro' && b.status !== 'cancelada').length, fmt: 'n', def: CONS ? 'Visitas del período agendadas por Pedro.' : 'Presentaciones del período agendadas por Pedro.' },
+    CONS ? { id: 'rn', label: 'Separaciones sin promesa', value: c.d.clients.filter(x => x.stage === P[6]).length, fmt: 'n', def: `Compradores en "${P[6]}" que aún no firman la promesa de compraventa.` } : { id: 'rn', label: 'Renovaciones próximas', value: renewals.length, fmt: 'n', def: 'Membresías mensuales que cumplen ciclo en los próximos 7 días.' },
     { id: 'ld', label: 'Leads del período', value: leads.length, fmt: 'n', def: 'Contactos nuevos del período.' },
   ];
   const team = c.d.staff.filter(s => s.serves).map(s => {
@@ -255,28 +257,28 @@ function DigitalOps({ c }: { c: Ctx }) {
     const myPres = pres.filter(b => b.staffId === s.id);
     const myDue = myPres.filter(b => b.status === 'realizada' || b.status === 'no_asistio');
     const sales = c.incomesIn().filter(i => i.refType === 'venta' && i.ownerId === s.id);
-    return { s, open: myLeads.filter(x => !['Venta', 'Fidelización'].includes(x.stage)).length, newLeads: myLeads.filter(x => c.inR(x.createdAt)).length, pres: myPres.length, show: myDue.length ? myDue.filter(b => b.status === 'realizada').length / myDue.length : 0, sales: sales.length, revenue: sales.reduce((x, i) => x + i.total, 0) };
+    return { s, open: myLeads.filter(x => ![P[6], P[7]].includes(x.stage)).length, newLeads: myLeads.filter(x => c.inR(x.createdAt)).length, pres: myPres.length, show: myDue.length ? myDue.filter(b => b.status === 'realizada').length / myDue.length : 0, sales: sales.length, revenue: sales.reduce((x, i) => x + i.total, 0) };
   }).sort((a, b) => b.revenue - a.revenue);
   const stages = c.d.pipeline.map(st => ({ label: st, v: c.d.clients.filter(x => x.stage === st).length }));
   return (
     <>
       <KpiGrid kpis={kpis} compare={compare} />
       <div className="grid g-21 mt">
-        <Panel title="Rendimiento por ejecutivo" desc={`${c.r.label} · carga de trabajo = leads abiertos asignados`} flush>
+        <Panel title={CONS ? 'Rendimiento por asesor' : 'Rendimiento por ejecutivo'} desc={`${c.r.label} · carga de trabajo = leads abiertos asignados`} flush>
           <Table rows={team} cols={[
-            { h: 'Ejecutivo', c: r => <span className="row"><Avatar name={r.s.name} size="sm" />{r.s.name}</span> },
+            { h: CONS ? 'Asesor' : 'Ejecutivo', c: r => <span className="row"><Avatar name={r.s.name} size="sm" />{r.s.name}</span> },
             { h: 'Carga', c: r => <span className="row" style={{ flexWrap: 'nowrap' }}><span className="num" style={{ width: 34 }}>{r.open}</span><span style={{ width: 70 }}><Bar v={r.open / Math.max(...team.map(t => t.open), 1)} /></span></span> },
             { h: 'Leads nuevos', c: r => n(r.newLeads), num: true },
-            { h: 'Presentaciones', c: r => n(r.pres), num: true },
+            { h: CONS ? 'Visitas' : 'Presentaciones', c: r => n(r.pres), num: true },
             { h: 'Cumplimiento', c: r => pct(r.show, 0), num: true },
-            { h: 'Ventas', c: r => n(r.sales), num: true },
-            { h: 'Facturación', c: r => money(r.revenue), num: true },
+            { h: CONS ? 'Separaciones' : 'Ventas', c: r => n(r.sales), num: true },
+            { h: CONS ? 'Recaudo' : 'Facturación', c: r => money(r.revenue), num: true },
           ]} />
         </Panel>
         <Panel title="Rendimiento por etapa" desc="Contactos actuales en cada etapa"><Bars data={stages} keys={[['v', 'Contactos', C.orange]]} horizontal height={300} /></Panel>
       </div>
       <div className="grid g3 mt">
-        <Panel title="Agendamientos pendientes" actions={<Link className="btn sm ghost" to={`/demo/${cfg.id}/agenda`}>Agenda</Link>} flush>
+        <Panel title={CONS ? 'Visitas pendientes' : 'Agendamientos pendientes'} actions={<Link className="btn sm ghost" to={`/demo/${cfg.id}/agenda`}>Agenda</Link>} flush>
           <div style={{ padding: '0 16px 8px' }}>{pending.sort((a, b) => a.start.localeCompare(b.start)).slice(0, 7).map(b => <div className="list-row" key={b.id}><span className="faint small num" style={{ width: 104 }}>{dateShort(b.start)} · {time(b.start)}</span><span className="ellipsis small" style={{ flex: 1 }}>{L.client.get(b.clientId)?.name}</span><span className="faint xs">{L.staff.get(b.staffId!)?.name.split(' ')[0]}</span></div>)}</div>
         </Panel>
         <Panel title="Leads sin seguimiento" desc="Más de 24 h en «Nuevo lead»" flush>

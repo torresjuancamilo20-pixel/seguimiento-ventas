@@ -1,7 +1,7 @@
-// Modelo de dominio común a las cuatro industrias.
+// Modelo de dominio común a las cinco industrias.
 // Un solo núcleo: cada industria se diferencia por configuración, no por un sistema distinto.
 
-export type IndustryId = 'sports' | 'beauty-health' | 'restaurants' | 'digital-business';
+export type IndustryId = 'sports' | 'beauty-health' | 'restaurants' | 'digital-business' | 'construction';
 
 export type Channel = 'WhatsApp' | 'Instagram' | 'Meta Ads' | 'Google' | 'Referido' | 'Sitio web' | 'Integración';
 export type Origin = 'pedro' | 'humano' | 'integracion' | 'web';

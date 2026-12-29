@@ -45,7 +45,7 @@ function Center() {
     const share = (l: typeof ops) => { const all = l.filter(o => o.status !== 'cancel').length; return all ? byPedro(l).length / all : 0; };
     return { cur, prev, pc, pcP: pedroConv(prev), clients, attributed, attributedP: byPedro(opsP), val: value(byPedro(ops)), valP: value(byPedro(opsP)), tr: transfers(cur), trP: transfers(prev), avg, share: share(ops), shareP: share(opsP), gaps: gaps.length };
   }, [c, d]);
-  const term = d.industry === 'restaurants' ? 'Pedidos' : d.industry === 'digital-business' ? 'Ventas' : cfg.terms.bookings;
+  const term = d.industry === 'restaurants' ? 'Pedidos' : d.industry === 'construction' ? 'Separaciones' : d.industry === 'digital-business' ? 'Ventas' : cfg.terms.bookings;
   const kpis: Kpi[] = [
     { id: 'cl', label: 'Clientes atendidos', value: stats.clients.size, fmt: 'n', def: 'Clientes distintos con una operación creada por Pedro o una conversación atendida por Pedro en el período.' },
     { id: 'a', label: `${term} atribuidas a Pedro`, value: stats.attributed.length, prev: stats.attributedP.length, fmt: 'n', def: 'Operaciones no canceladas cuyo origen registrado es Pedro.' },

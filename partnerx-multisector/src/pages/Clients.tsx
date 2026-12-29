@@ -104,7 +104,7 @@ export function ClientDrawer({ client, onClose }: { client: Client; onClose: () 
   const camps = d.campaigns.filter(c => c.status !== 'borrador' && c.status !== 'programada').slice(0, 2);
   const timeline = useMemo(() => {
     const ev: { at: string; icon: string; text: string; sub?: string }[] = [{ at: client.createdAt, icon: 'UserPlus', text: `Llegó por ${client.channel}`, sub: `Asignado a ${L.staff.get(client.ownerId)?.name}` }];
-    for (const b of bookings) ev.push({ at: b.start, icon: 'CalendarCheck', text: `${b.serviceId === 'presentacion' ? 'Presentación' : L.catalog.get(b.serviceId)?.name ?? cfg.terms.booking} · ${L.resource.get(b.resourceId)?.name ?? ''}`, sub: `${b.status}${b.origin === 'pedro' ? ' · gestionada por Pedro' : ''}` });
+    for (const b of bookings) ev.push({ at: b.start, icon: 'CalendarCheck', text: `${b.serviceId === 'presentacion' ? (cfg.id === 'construction' ? 'Visita a sala de ventas' : 'Presentación') : L.catalog.get(b.serviceId)?.name ?? cfg.terms.booking} · ${L.resource.get(b.resourceId)?.name ?? ''}`, sub: `${b.status}${b.origin === 'pedro' ? ' · gestionada por Pedro' : ''}` });
     for (const o of orders) ev.push({ at: o.createdAt, icon: 'ReceiptText', text: `Pedido #${o.number} · ${money(o.subtotal + o.deliveryFee)}`, sub: `${o.mode} · ${o.status}` });
     for (const i of incomes) ev.push({ at: i.date, icon: 'BadgeDollarSign', text: `Pago ${money(i.paid)} · ${i.method}`, sub: `${i.concept} · ${i.reconciliation}` });
     for (const c of convs) ev.push({ at: c.lastAt, icon: 'MessagesSquare', text: `Conversación por ${c.channel}`, sub: c.outcome ?? (c.handler === 'pedro' ? 'Atendida por Pedro' : 'Atendida por asesor') });

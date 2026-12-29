@@ -16,8 +16,8 @@ export function Home() {
   const compare = useStore(s => s.compare); const branch = useStore(s => s.branch); const rev = useStore(s => s.rev);
   const [open, setOpen] = useState(false);
   const today = new Date();
-  const isRest = d.industry === 'restaurants'; const isDig = d.industry === 'digital-business';
-  const opsWord = isRest ? 'Pedidos' : isDig ? 'Ventas' : cfg.terms.bookings;
+  const isRest = d.industry === 'restaurants'; const isDig = d.industry === 'digital-business' || d.industry === 'construction'; const isCons = d.industry === 'construction';
+  const opsWord = isRest ? 'Pedidos' : isCons ? 'Separaciones' : isDig ? 'Ventas' : cfg.terms.bookings;
 
   // Contextos fijos: mes en curso y hoy (independientes del filtro de fechas, como en Partner X).
   const cm = useMemo(() => new Ctx(d, resolveRange('mes', ['', '']), branch), [d, branch, rev]);
@@ -54,7 +54,7 @@ export function Home() {
   const byPedro = active.filter(x => x.origin === 'pedro').length;
   const hour = today.getHours(); const greet = hour < 12 ? 'Buenos días' : hour < 19 ? 'Buenas tardes' : 'Buenas noches';
   const mName = MONTHS[today.getMonth()]; const next = MONTHS[(today.getMonth() + 1) % 12];
-  const banner = isRest ? 'Pedidos en curso' : isDig ? 'Agendamientos de hoy' : `${cfg.terms.bookings} de hoy`;
+  const banner = isRest ? 'Pedidos en curso' : isCons ? 'Visitas de hoy' : isDig ? 'Agendamientos de hoy' : `${cfg.terms.bookings} de hoy`;
   const go = (p: string) => `/demo/${cfg.id}/${p}`;
   const top3 = staff.slice(0, 3); const pod = [top3[1], top3[0], top3[2]];
   const maxCh = Math.max(1, ...chans.map(x => x.leads));
